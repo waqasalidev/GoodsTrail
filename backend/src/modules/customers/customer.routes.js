@@ -8,6 +8,8 @@ import { sendSuccess } from '../../utils/apiResponse.js';
 import { AppError } from '../../utils/AppError.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
 import { Customer } from './customer.model.js';
+import { SalesOrder } from '../salesOrders/salesOrder.model.js';
+import { recordAudit } from '../auditLogs/auditLog.service.js';
 
 const router = Router();
 router.use(authenticate);
@@ -26,7 +28,7 @@ const customerSchema = z.object({
       postalCode: z.string().optional(),
     })
     .optional(),
-  status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED']).optional(),
   notes: z.string().optional(),
 });
 
@@ -37,6 +39,8 @@ router.get(
     const { page, limit, skip, sort } = getPaginationParams(req.query);
     const filter = { organizationId: req.organizationId };
     if (req.query.status) filter.status = req.query.status;
+    else if (req.query.includeArchived !== 'true') filter.isArchived = false;
+
     if (req.query.search) {
       filter.$or = [
         { name: { $regex: req.query.search, $options: 'i' } },
@@ -60,8 +64,53 @@ router.post(
     const customer = await Customer.create({
       ...req.body,
       organizationId: req.organizationId,
+      createdBy: req.user._id,
     });
+
+    await recordAudit({
+      organizationId: req.organizationId,
+      userId: req.user._id,
+      action: 'CUSTOMER_CREATED',
+      entityType: 'Customer',
+      entityId: customer._id,
+      metadata: { name: customer.name },
+    });
+
     return sendSuccess(res, { statusCode: 201, message: 'Customer created', data: customer });
+  })
+);
+
+router.get(
+  '/:id',
+  requirePermission(PERMISSIONS.CUSTOMERS_READ),
+  asyncHandler(async (req, res) => {
+    const customer = await Customer.findOne({
+      _id: req.params.id,
+      organizationId: req.organizationId,
+    }).lean();
+    if (!customer) throw new AppError('Customer not found', 404, 'CUSTOMER_NOT_FOUND');
+
+    const orders = await SalesOrder.find({
+      organizationId: req.organizationId,
+      customerId: customer._id,
+    })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .populate('warehouseId', 'name code')
+      .lean();
+
+    const totalSpent = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+
+    return sendSuccess(res, {
+      data: {
+        customer,
+        metrics: {
+          totalOrders: orders.length,
+          totalSpent: Math.round(totalSpent * 100) / 100,
+        },
+        recentOrders: orders,
+      },
+    });
   })
 );
 
@@ -70,13 +119,41 @@ router.patch(
   requirePermission(PERMISSIONS.CUSTOMERS_WRITE),
   validate(customerSchema.partial()),
   asyncHandler(async (req, res) => {
+    const update = { ...req.body };
+    if (update.status === 'ARCHIVED') update.isArchived = true;
+    else if (update.status === 'ACTIVE') update.isArchived = false;
+
     const customer = await Customer.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
-      { $set: req.body },
+      { $set: update },
       { new: true, runValidators: true }
     ).lean();
     if (!customer) throw new AppError('Customer not found', 404, 'CUSTOMER_NOT_FOUND');
     return sendSuccess(res, { message: 'Customer updated', data: customer });
+  })
+);
+
+router.delete(
+  '/:id',
+  requirePermission(PERMISSIONS.CUSTOMERS_WRITE),
+  asyncHandler(async (req, res) => {
+    const customer = await Customer.findOneAndUpdate(
+      { _id: req.params.id, organizationId: req.organizationId },
+      { $set: { isArchived: true, status: 'ARCHIVED' } },
+      { new: true }
+    ).lean();
+    if (!customer) throw new AppError('Customer not found', 404, 'CUSTOMER_NOT_FOUND');
+
+    await recordAudit({
+      organizationId: req.organizationId,
+      userId: req.user._id,
+      action: 'CUSTOMER_ARCHIVED',
+      entityType: 'Customer',
+      entityId: customer._id,
+      metadata: { name: customer.name },
+    });
+
+    return sendSuccess(res, { message: 'Customer archived', data: customer });
   })
 );
 

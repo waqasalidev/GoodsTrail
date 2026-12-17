@@ -69,8 +69,9 @@ Error responses follow:
 - `GET /batches/:id/traceability` — Full batch chain-of-custody timeline.
 
 ### Orders, Transfers & Recalls
-- `GET /purchase-orders`, `POST /purchase-orders`, `POST /purchase-orders/:id/submit`, `POST /purchase-orders/:id/approve`, `POST /purchase-orders/:id/receive`, `POST /purchase-orders/:id/complete`
-- `GET /sales-orders`, `POST /sales-orders`, `POST /sales-orders/:id/confirm`, `POST /sales-orders/:id/reserve`, `POST /sales-orders/:id/dispatch`, `POST /sales-orders/:id/deliver`
+- `GET /purchase-orders`, `POST /purchase-orders`, `GET /purchase-orders/:id`, `PATCH /purchase-orders/:id`, `POST /purchase-orders/:id/submit`, `POST /purchase-orders/:id/approve`, `POST /purchase-orders/:id/receive` (supports partial receiving & `idempotencyKey`), `POST /purchase-orders/:id/cancel`, `POST /purchase-orders/:id/complete`
+- `GET /sales-orders`, `POST /sales-orders`, `GET /sales-orders/:id`, `PATCH /sales-orders/:id`, `POST /sales-orders/:id/confirm` (reserves stock), `POST /sales-orders/:id/fulfill` (supports partial fulfillment), `POST /sales-orders/:id/cancel` (releases remaining reservations), `POST /sales-orders/:id/reserve`, `POST /sales-orders/:id/dispatch`, `POST /sales-orders/:id/deliver`
+- `GET /customers`, `POST /customers`, `GET /customers/:id`, `PATCH /customers/:id`, `DELETE /customers/:id` (safe archival)
 - `GET /transfers`, `POST /transfers`, `POST /transfers/:id/approve`, `POST /transfers/:id/dispatch`, `POST /transfers/:id/receive`
 - `GET /recalls`, `POST /recalls`, `PATCH /recalls/:id/status`
 

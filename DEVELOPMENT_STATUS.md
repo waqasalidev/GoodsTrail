@@ -48,9 +48,15 @@ Last Updated: 2026-12-17
   - Added `/api/v1/inventory/summary`, `/adjustments`, `/movements`, `/movements/:id`, `/product/:productId`, `/warehouse/:warehouseId`, `/reserve`, `/release`, and `/:id`.
   - Upgraded `InventoryPage.jsx` with 6 overview KPIs, stock status filters, controlled adjustment modal, and immutable movement ledger tab.
 
+- **Prompt 12 — Purchase Orders, Sales Orders & Order Lifecycle**:
+  - Added atomic `Counter` sequence generator (`sequence.js`) for concurrency-safe `PO-00001` / `SO-00001` order numbers.
+  - Implemented full PO lifecycle (`DRAFT`, `SUBMITTED`, `APPROVED`, `PARTIALLY_RECEIVED`, `RECEIVED`, `COMPLETED`, `CANCELLED`) with partial receiving, over-receive guard, idempotency, and audit logs.
+  - Implemented full SO lifecycle (`DRAFT`, `CONFIRMED`, `RESERVED`, `PARTIALLY_FULFILLED`, `FULFILLED`, `DISPATCHED`, `DELIVERED`, `CANCELLED`) with stock reservation on confirm, partial fulfillment, and reservation release on cancel.
+  - Added `GET /customers/:id` & `DELETE /customers/:id` archival, and upgraded `PurchaseOrdersPage.jsx`, `SalesOrdersPage.jsx`, `CustomersPage.jsx`, and `CustomerDetailsPage.jsx`.
+
 ## Verification Results
-- `npm run test:backend`: 39/39 tests passed across 8 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`).
-- `npm run build:frontend`: Passed (20.41s, 2,231 modules transformed).
+- `npm run test:backend`: 43/43 tests passed across 9 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`).
+- `npm run build:frontend`: Passed.
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.
