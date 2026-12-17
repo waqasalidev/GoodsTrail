@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { connectSocket, disconnectSocket } from '../services/socket';
 import { logoutState } from '../store/authSlice';
@@ -13,20 +14,21 @@ import { MainContent } from './components/MainContent';
 export function AppShell() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user, accessToken } = useSelector((s) => s.auth);
 
   useEffect(() => {
     if (accessToken) {
-      connectSocket(accessToken);
+      connectSocket(accessToken, user?.organizationId, queryClient);
       api
-        .get('/notifications?limit=1&unreadOnly=true')
+        .get('/notifications/unread-count')
         .then((res) => {
-          dispatch(setUnreadNotifications(res.data?.meta?.unreadCount || 0));
+          dispatch(setUnreadNotifications(res.data?.data?.unreadCount || 0));
         })
         .catch(() => {});
     }
     return () => disconnectSocket();
-  }, [accessToken, dispatch]);
+  }, [accessToken, user?.organizationId, dispatch, queryClient]);
 
   const handleLogout = async () => {
     try {

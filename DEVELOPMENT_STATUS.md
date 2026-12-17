@@ -64,9 +64,14 @@ Last Updated: 2026-12-17
   - Added `quarantineBatchStock` to `inventory.service.js` and full Recall lifecycle (`/api/v1/recalls`, `/:id`, `/:id/activate`, `/:id/resolve`, `/:id/cancel`) with audit logs.
   - Built `ScannerPage.jsx` (`/scanner`), `RecallDetailsPage.jsx` (`/recalls/:id`), printable `QrModal.jsx`, and upgraded `RecallsPage.jsx`.
 
+- **Prompt 15 — Real-Time Notifications & Socket.IO Integration**:
+  - Hardened `sockets/index.js` with JWT verification + `ACTIVE` `Membership` check, joining `org:<organizationId>` and `user:<userId>` rooms while blocking unauthorized room subscriptions.
+  - Upgraded `Notification` model (`recipientUserId`, `eventType`, `priority`, `readAt`, `dedupeKey` partial unique index) and `notification.service.js` / `notification.routes.js` (`/unread-count`, `PATCH /read-all`, `PATCH /:id/read`, `DELETE /:id`).
+  - Integrated Socket.IO client with TanStack Query cache invalidation in `socket.js`, `AppShell.jsx`, and `NotificationsPage.jsx`.
+
 ## Verification Results
-- `npm run test:backend`: 49/49 tests passed across 11 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`, `batches.fefo`, `codes.recalls`).
-- `npm run build:frontend`: Passed.
+- `npm run test:backend`: 52/52 tests passed across 12 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`, `batches.fefo`, `codes.recalls`, `notifications.socket`).
+- `npm run build:frontend`: Passed (46.41s, 2,234 modules transformed).
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.

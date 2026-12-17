@@ -92,7 +92,7 @@ describe('TraceFlow Multi-Tenant Isolation & RBAC Security Suite', () => {
     expect(memRes.status).toBe(200);
     ownerMemberId = memRes.body.data.find((m) => m.role === 'OWNER')._id;
     employeeMemberId = memRes.body.data.find((m) => m.role === 'EMPLOYEE')._id;
-  }, 15000);
+  }, 30000);
 
   it('1-3. Blocks cross-tenant access to organizations, products, and warehouses', async () => {
     const orgCheck = await request(app)

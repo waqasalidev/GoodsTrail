@@ -4,32 +4,46 @@ import { addToast, incrementUnread } from '../store/uiSlice';
 
 let socket = null;
 
-export const connectSocket = (token) => {
+export const connectSocket = (token, organizationId = null, queryClient = null) => {
   if (!token) return null;
-  if (socket?.connected) return socket;
+  if (socket) {
+    socket.off('notification:new');
+    if (socket.connected) {
+      socket.on('notification:new', (notif) => handleIncoming(notif, queryClient));
+      return socket;
+    }
+  }
 
   const url = import.meta.env.VITE_SOCKET_URL || '/';
   socket = io(url, {
-    auth: { token },
+    auth: { token, organizationId },
     withCredentials: true,
+    reconnection: true,
+    reconnectionAttempts: 10,
   });
 
-  socket.on('notification:new', (notif) => {
-    store.dispatch(incrementUnread());
-    store.dispatch(
-      addToast({
-        type: notif.severity === 'CRITICAL' ? 'error' : notif.severity === 'WARNING' ? 'warning' : 'info',
-        title: notif.title,
-        message: notif.message,
-      })
-    );
-  });
-
+  socket.on('notification:new', (notif) => handleIncoming(notif, queryClient));
   return socket;
+};
+
+const handleIncoming = (notif, queryClient) => {
+  store.dispatch(incrementUnread());
+  store.dispatch(
+    addToast({
+      type: notif.severity === 'CRITICAL' ? 'error' : notif.severity === 'WARNING' ? 'warning' : 'info',
+      title: notif.title,
+      message: notif.message,
+    })
+  );
+  if (queryClient) {
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  }
 };
 
 export const disconnectSocket = () => {
   if (socket) {
+    socket.off('notification:new');
     socket.disconnect();
     socket = null;
   }

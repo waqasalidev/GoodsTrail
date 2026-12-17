@@ -83,6 +83,7 @@ Error responses follow:
 - `GET /dashboard/stock-movements` — Daily inbound/outbound movement trends.
 - `GET /dashboard/low-stock` — Paginated low-stock & out-of-stock alerts.
 - `GET /dashboard/recent-activity` — Paginated organization activity feed (`StockMovement` + `AuditLog`).
-- `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
+- `GET /notifications` (paginated, supports `unreadOnly=true`, `eventType`), `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `DELETE /notifications/:id`
+- Socket.IO: authenticated handshake (`auth: { token, organizationId }`), joins `org:<organizationId>` and `user:<userId>` rooms, emits `notification:new`.
 - `GET /analytics/dashboard`
 - `GET /audit-logs`

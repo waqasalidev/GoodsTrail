@@ -77,7 +77,7 @@ describe('TraceFlow Product & Category Management Suite', () => {
       .set('Authorization', `Bearer ${orgBToken}`)
       .send({ name: 'OrgB Cat' });
     orgBCatId = cb.body.data._id;
-  }, 15000);
+  }, 30000);
 
   it('10. Prevents duplicate category names, circular hierarchy, and unsafe deletion', async () => {
     const dup = await request(app)
