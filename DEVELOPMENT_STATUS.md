@@ -96,3 +96,11 @@ Last Updated: 2026-12-17
 - Implemented `/api/v1/settings` for organization settings, personal user preferences, integration status, and test email.
 - Upgraded `frontend/src/pages/SettingsPage.jsx` with 4 working tabs (Organization, My Preferences, Integrations, File Attachments) and `FileAttachmentsPanel.jsx`.
 - Added `INTEGRATIONS.md`, updated `backend/.env.example`, and added `backend/tests/integrations.settings.test.js`.
+
+
+---
+
+## Prompt 18/20 — Comprehensive Testing, QA & Bug Fixing (Completed)
+- Added `backend/tests/qa.security.audit.test.js` (7 tests) verifying NoSQL injection resistance, `400 INVALID_ID` handling, cross-tenant IDOR blocking, `/auth/me` privilege escalation prevention, Helmet headers, and order/inventory state guards.
+- Verified 15/15 backend test suites (79/79 tests) and frontend Vite production build.
+- Created `TRACEFLOW_QA_REPORT.md`.

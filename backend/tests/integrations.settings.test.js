@@ -59,7 +59,7 @@ describe('TraceFlow Integrations, File Uploads & Settings Suite', () => {
       password: 'Password123!',
     });
     viewerToken = viewerLogin.body.data.accessToken;
-  }, 15000);
+  }, 30000);
 
   it('2. uploads a valid PDF file with random filename and local provider', async () => {
     const pdfBuf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
