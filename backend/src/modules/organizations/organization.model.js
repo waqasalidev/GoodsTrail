@@ -15,10 +15,20 @@ const organizationSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    logoUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     industry: {
       type: String,
       trim: true,
       default: 'Supply Chain & Logistics',
+    },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
     },
     email: {
       type: String,
@@ -36,6 +46,21 @@ const organizationSchema = new mongoose.Schema(
       country: String,
       postalCode: String,
     },
+    subscription: {
+      plan: {
+        type: String,
+        enum: ['FREE', 'STARTER', 'PRO', 'ENTERPRISE'],
+        default: 'FREE',
+      },
+      status: {
+        type: String,
+        enum: ['ACTIVE', 'TRIALING', 'PAST_DUE', 'CANCELLED'],
+        default: 'ACTIVE',
+      },
+      seatsLimit: { type: Number, default: 10 },
+      warehousesLimit: { type: Number, default: 3 },
+      currentPeriodEnd: Date,
+    },
     settings: {
       allowNegativeStock: { type: Boolean, default: false },
       defaultAllocationStrategy: {
@@ -46,6 +71,12 @@ const organizationSchema = new mongoose.Schema(
       currency: { type: String, default: 'USD' },
       lowStockAlertEnabled: { type: Boolean, default: true },
       expiryAlertDays: { type: Number, default: 30 },
+    },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'],
+      default: 'ACTIVE',
+      index: true,
     },
     isActive: {
       type: Boolean,

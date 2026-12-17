@@ -1,5 +1,7 @@
 import { User } from './user.model.js';
 import { Role } from '../roles/role.model.js';
+import { Membership } from '../../models/Membership.js';
+import { DEFAULT_ROLE_PERMISSIONS } from '../../utils/permissions.js';
 import { AppError } from '../../utils/AppError.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
 import { recordAudit } from '../auditLogs/auditLog.service.js';
@@ -46,6 +48,15 @@ export const createUser = async (organizationId, payload, actorId) => {
     roleId: roleDoc?._id,
     assignedWarehouses: payload.assignedWarehouses || [],
     isEmailVerified: true,
+  });
+
+  await Membership.create({
+    organizationId,
+    userId: user._id,
+    role: payload.role,
+    roleId: roleDoc?._id,
+    permissions: roleDoc?.permissions || DEFAULT_ROLE_PERMISSIONS[payload.role] || [],
+    status: 'ACTIVE',
   });
 
   await recordAudit({

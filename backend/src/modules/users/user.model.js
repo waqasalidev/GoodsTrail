@@ -47,6 +47,12 @@ const userSchema = new mongoose.Schema(
         ref: 'Warehouse',
       },
     ],
+    accountStatus: {
+      type: String,
+      enum: ['ACTIVE', 'SUSPENDED', 'PENDING'],
+      default: 'ACTIVE',
+      index: true,
+    },
     isEmailVerified: {
       type: Boolean,
       default: false,

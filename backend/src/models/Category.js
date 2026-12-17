@@ -20,6 +20,11 @@ const categorySchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    parentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Category',
+      default: null,
+    },
     description: {
       type: String,
       trim: true,
@@ -34,5 +39,6 @@ const categorySchema = new mongoose.Schema(
 );
 
 categorySchema.index({ organizationId: 1, slug: 1 }, { unique: true });
+categorySchema.index({ organizationId: 1, name: 1 });
 
 export const Category = mongoose.model('Category', categorySchema);

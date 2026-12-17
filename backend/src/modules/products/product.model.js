@@ -26,6 +26,11 @@ const productSchema = new mongoose.Schema(
       default: 'General',
       index: true,
     },
+    categoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Category',
+      index: true,
+    },
     description: {
       type: String,
       trim: true,
@@ -70,6 +75,7 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ organizationId: 1, sku: 1 }, { unique: true });
+productSchema.index({ organizationId: 1, isArchived: 1, createdAt: -1 });
 productSchema.index({ organizationId: 1, name: 'text', sku: 'text', category: 'text' });
 
 export const Product = mongoose.model('Product', productSchema);

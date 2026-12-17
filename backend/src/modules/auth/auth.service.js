@@ -6,6 +6,7 @@ import { DEFAULT_ROLE_PERMISSIONS, ROLES } from '../../utils/permissions.js';
 import { Organization } from '../organizations/organization.model.js';
 import { Role } from '../roles/role.model.js';
 import { User } from '../users/user.model.js';
+import { Membership } from '../../models/Membership.js';
 import { RefreshToken } from './refreshToken.model.js';
 import { recordAudit } from '../auditLogs/auditLog.service.js';
 import { sendEmail } from '../../utils/email.js';
@@ -98,6 +99,18 @@ export const registerOrganizationAndOwner = async (payload, meta = {}) => {
     roleId: ownerRole?._id,
     emailVerificationToken: hashToken(verificationToken),
     isEmailVerified: false,
+  });
+
+  organization.ownerId = user._id;
+  await organization.save();
+
+  await Membership.create({
+    organizationId: organization._id,
+    userId: user._id,
+    role: ROLES.OWNER,
+    roleId: ownerRole?._id,
+    permissions: ownerRole?.permissions || DEFAULT_ROLE_PERMISSIONS[ROLES.OWNER],
+    status: 'ACTIVE',
   });
 
   await sendEmail({
