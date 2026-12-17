@@ -258,6 +258,50 @@ export const logoutUser = async (rawRefreshToken) => {
   }
 };
 
+export const logoutAllSessions = async (userId) => {
+  await RefreshToken.updateMany(
+    { userId, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+  return { revokedAll: true };
+};
+
+export const updateMyProfile = async (userId, { name }) => {
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { $set: { name } },
+    { new: true, runValidators: true }
+  ).populate('organizationId', 'name slug settings');
+
+  if (!user) throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    isEmailVerified: user.isEmailVerified,
+    organizationId: user.organizationId._id.toString(),
+  };
+};
+
+export const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
+  const user = await User.findById(userId).select('+passwordHash');
+  if (!user || !(await user.comparePassword(currentPassword))) {
+    throw new AppError('Current password is incorrect', 401, 'INVALID_CREDENTIALS');
+  }
+
+  user.passwordHash = await User.hashPassword(newPassword);
+  await user.save();
+
+  await RefreshToken.updateMany(
+    { userId: user._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+
+  return { changed: true };
+};
+
 export const requestPasswordReset = async (email) => {
   const user = await User.findOne({ email: email.toLowerCase() });
   if (!user) {

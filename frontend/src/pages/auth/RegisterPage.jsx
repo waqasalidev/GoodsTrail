@@ -7,13 +7,19 @@ import { z } from 'zod';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
 
-const schema = z.object({
-  organizationName: z.string().min(2, 'Organization name is required'),
-  industry: z.string().optional(),
-  name: z.string().min(2, 'Your name is required'),
-  email: z.string().email('Valid email required'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-});
+const schema = z
+  .object({
+    organizationName: z.string().min(2, 'Organization name is required'),
+    industry: z.string().optional(),
+    name: z.string().min(2, 'Your name is required'),
+    email: z.string().email('Valid email required'),
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+    confirmPassword: z.string().min(8, 'Please confirm your password'),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export function RegisterPage() {
   const dispatch = useDispatch();
@@ -109,6 +115,21 @@ export function RegisterPage() {
             />
             {errors.password && (
               <p className="text-xs text-rose-600 mt-1">{errors.password.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              {...register('confirmPassword')}
+              className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm"
+              placeholder="Repeat your password"
+            />
+            {errors.confirmPassword && (
+              <p className="text-xs text-rose-600 mt-1">{errors.confirmPassword.message}</p>
             )}
           </div>
 

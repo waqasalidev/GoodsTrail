@@ -73,12 +73,29 @@ export const logout = asyncHandler(async (req, res) => {
   return sendSuccess(res, { message: 'Logged out successfully' });
 });
 
+export const logoutAll = asyncHandler(async (req, res) => {
+  await authService.logoutAllSessions(req.user._id);
+  res.clearCookie('refreshToken', { path: '/api/v1/auth' });
+  return sendSuccess(res, { message: 'All sessions revoked' });
+});
+
 export const me = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     data: {
       user: req.user,
     },
   });
+});
+
+export const updateMe = asyncHandler(async (req, res) => {
+  const user = await authService.updateMyProfile(req.user._id, req.body);
+  return sendSuccess(res, { message: 'Profile updated', data: { user } });
+});
+
+export const changePassword = asyncHandler(async (req, res) => {
+  const result = await authService.changeUserPassword(req.user._id, req.body);
+  res.clearCookie('refreshToken', { path: '/api/v1/auth' });
+  return sendSuccess(res, { message: 'Password changed successfully', data: result });
 });
 
 export const forgotPassword = asyncHandler(async (req, res) => {

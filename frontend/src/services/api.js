@@ -52,10 +52,9 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = store.getState().auth.refreshToken;
         const { data } = await axios.post(
           `${baseURL}/auth/refresh`,
-          { refreshToken },
+          {},
           { withCredentials: true }
         );
         const payload = data.data;

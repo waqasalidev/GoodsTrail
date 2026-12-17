@@ -3,8 +3,9 @@
 1. **Tenant Isolation**: `req.organizationId` is derived solely from the verified JWT and server-side `User` + `Organization` lookup in `middleware/auth.js`. Client-supplied `organizationId` values are ignored.
 2. **Authentication & Token Hygiene**:
    - Passwords hashed with `bcryptjs` (12 salt rounds); `passwordHash` has `select: false`.
-   - Short-lived JWT access tokens (`15m`) + rotating refresh tokens (`7d`) stored as SHA-256 hashes in MongoDB.
-   - Refresh token reuse detection revokes the entire token family immediately.
+   - Short-lived JWT access tokens (`15m`, `JWT_ACCESS_SECRET`) kept in frontend memory only (never in `localStorage`) + rotating refresh tokens (`7d`, `JWT_REFRESH_SECRET`) stored as SHA-256 hashes in MongoDB and delivered via `HttpOnly`, `SameSite` cookies (`COOKIE_SECURE=true` in production).
+   - Refresh token reuse detection revokes the entire token family immediately; `POST /auth/logout-all` revokes all active user sessions.
+   - `PATCH /auth/me` strictly permits safe profile fields (`name`) and rejects privilege/status escalation fields.
 3. **Authorization (RBAC)**: Permission-based middleware (`requirePermission(...)`) enforces granular permissions on every route.
 4. **Input Validation & Sanitization**:
    - Every request body is validated with `zod` schemas.

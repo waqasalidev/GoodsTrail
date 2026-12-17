@@ -28,12 +28,15 @@ Error responses follow:
 - `GET /health` & `GET /api/v1/health` — Returns `{ status, dbConnected, database, environment, timestamp }` plus `X-Request-Id` header.
 
 ### Authentication (`/auth`)
-- `POST /auth/register` — Register new organization + owner account.
-- `POST /auth/login` — Authenticate and receive access + refresh tokens.
+- `POST /auth/register` — Register new organization + owner account (supports `confirmPassword`).
+- `POST /auth/login` — Authenticate and receive access token + HttpOnly refresh cookie.
 - `POST /auth/refresh` — Rotate refresh token (with reuse detection).
-- `POST /auth/logout` — Revoke refresh token family.
+- `POST /auth/logout` — Revoke current refresh token family and clear cookie.
+- `POST /auth/logout-all` — Revoke all active refresh token sessions for the user.
 - `GET /auth/me` — Current authenticated user & permissions.
-- `POST /auth/forgot-password` — Request password reset token.
+- `PATCH /auth/me` — Safe profile update (`name` only; rejects role/status fields).
+- `POST /auth/change-password` — Verify current password, update hash, and revoke sessions.
+- `POST /auth/forgot-password` — Request expiring single-use password reset token (dev-only response in non-production when SMTP is unconfigured).
 - `POST /auth/reset-password` — Reset password using token.
 - `POST /auth/verify-email` — Verify email with token.
 

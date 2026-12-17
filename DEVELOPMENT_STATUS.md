@@ -17,9 +17,15 @@ Last Updated: 2026-12-17
   - Standardized error envelope (`{ success: false, message, code, errors }`) and `GET /api/v1/health`.
   - Registered all 18 `/api/v1` route groups (returning `501 NOT_IMPLEMENTED` for unimplemented stubs like `categories`, `reports`, `settings`, and standalone `traceability`).
 
+- **Prompt 6 — Authentication & Authorization**:
+  - Added `requireAuth`, `optionalAuth`, and `requireVerifiedEmail` middleware in `backend/src/middleware/auth.js`.
+  - Added `POST /api/v1/auth/logout-all`, `PATCH /api/v1/auth/me` (strictly rejecting privilege escalation fields), and `POST /api/v1/auth/change-password`.
+  - Removed refresh/access token storage from `localStorage` in `frontend/src/store/authSlice.js`; access tokens live in Redux memory and refresh silently via the `HttpOnly` cookie on page reload.
+  - Added `confirmPassword` validation to `RegisterPage.jsx`.
+
 ## Verification Results
-- `npm run build:frontend`: Passed (`vite build` succeeded in 15.30s, 2180 modules transformed).
-- `npm run test:backend`: 13/13 tests passed across `tests/infrastructure.test.js` (4 tests) and `tests/workflows.test.js` (9 tests).
+- `npm run test:backend`: 18/18 tests passed across `infrastructure.test.js` (4), `auth.security.test.js` (5), and `workflows.test.js` (9).
+- `npm run build:frontend`: Passed (verified after final frontend edits).
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.
