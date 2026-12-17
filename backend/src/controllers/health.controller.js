@@ -1,12 +1,18 @@
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
 
 export const getHealthStatus = (_req, res) => {
-  const dbState = mongoose.connection.readyState;
+  const dbConnected = mongoose.connection.readyState === 1;
   return res.status(200).json({
     success: true,
-    service: 'TraceFlow API',
-    status: 'ok',
-    dbConnected: dbState === 1,
-    timestamp: new Date().toISOString(),
+    message: 'Health check completed',
+    data: {
+      service: 'TraceFlow API',
+      status: 'ok',
+      dbConnected,
+      database: dbConnected ? 'connected' : 'disconnected',
+      environment: env.nodeEnv,
+      timestamp: new Date().toISOString(),
+    },
   });
 };

@@ -1,25 +1,51 @@
 import http from 'http';
+import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { createApp } from './app.js';
 import { initSocketServer } from './sockets/index.js';
 import { startScheduledJobs } from './jobs/index.js';
 
+let httpServer = null;
+let jobInterval = null;
+
+const shutdown = async (signal) => {
+  console.log(JSON.stringify({ level: 'info', message: `Received ${signal}, shutting down gracefully...` }));
+  if (jobInterval) clearInterval(jobInterval);
+  if (httpServer) {
+    await new Promise((resolve) => httpServer.close(resolve));
+  }
+  await mongoose.connection.close();
+  process.exit(0);
+};
+
 const startServer = async () => {
   await connectDB(env.mongodbUri);
-  console.log('Connected to MongoDB');
+  console.log(JSON.stringify({ level: 'info', message: 'Connected to MongoDB' }));
 
   const app = createApp();
-  const httpServer = http.createServer(app);
+  httpServer = http.createServer(app);
   initSocketServer(httpServer);
-  startScheduledJobs();
+  jobInterval = startScheduledJobs();
 
   httpServer.listen(env.port, () => {
-    console.log(`TraceFlow API running on port ${env.port} (${env.nodeEnv})`);
+    console.log(
+      JSON.stringify({
+        level: 'info',
+        message: `TraceFlow API running on port ${env.port} (${env.nodeEnv})`,
+      })
+    );
   });
 };
 
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('unhandledRejection', (err) => {
+  console.error(JSON.stringify({ level: 'error', message: 'Unhandled Rejection', error: err?.message }));
+  shutdown('unhandledRejection');
+});
+
 startServer().catch((err) => {
-  console.error('Failed to start TraceFlow server:', err);
+  console.error(JSON.stringify({ level: 'fatal', message: 'Failed to start TraceFlow server', error: err?.message }));
   process.exit(1);
 });

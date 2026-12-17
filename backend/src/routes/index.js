@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getHealthStatus } from '../controllers/health.controller.js';
+import { createNotImplementedRouter } from './notImplemented.routes.js';
 import authRoutes from '../modules/auth/auth.routes.js';
 import organizationRoutes from '../modules/organizations/organization.routes.js';
 import userRoutes from '../modules/users/user.routes.js';
@@ -23,23 +24,37 @@ import auditLogRoutes from '../modules/auditLogs/auditLog.routes.js';
 const router = Router();
 
 router.get('/health', getHealthStatus);
+
+// Core & Admin
 router.use('/auth', authRoutes);
 router.use('/organizations', organizationRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
-router.use('/warehouses', warehouseRoutes);
-router.use('/locations', locationRoutes);
+router.use('/settings', createNotImplementedRouter('Settings'));
+
+// Catalog & Network
 router.use('/products', productRoutes);
+router.use('/categories', createNotImplementedRouter('Categories'));
 router.use('/suppliers', supplierRoutes);
 router.use('/customers', customerRoutes);
+router.use('/warehouses', warehouseRoutes);
+router.use('/locations', locationRoutes);
+
+// Inventory, Batches & Traceability
 router.use('/inventory', inventoryRoutes);
 router.use('/batches', batchRoutes);
 router.use('/stock-movements', stockMovementRoutes);
+router.use('/traceability', createNotImplementedRouter('Traceability'));
+
+// Orders, Transfers & Recalls
 router.use('/purchase-orders', purchaseOrderRoutes);
 router.use('/sales-orders', salesOrderRoutes);
 router.use('/transfers', transferRoutes);
 router.use('/recalls', recallRoutes);
+
+// Notifications, Reports & Audit
 router.use('/notifications', notificationRoutes);
+router.use('/reports', createNotImplementedRouter('Reports'));
 router.use('/analytics', analyticsRoutes);
 router.use('/audit-logs', auditLogRoutes);
 

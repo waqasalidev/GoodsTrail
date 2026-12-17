@@ -13,7 +13,7 @@ export const errorHandler = (err, req, res, _next) => {
       statusCode: 400,
       message: 'Validation failed',
       code: 'VALIDATION_ERROR',
-      details: err.errors.map((e) => ({
+      errors: err.errors.map((e) => ({
         path: e.path.join('.'),
         message: e.message,
       })),
@@ -26,7 +26,7 @@ export const errorHandler = (err, req, res, _next) => {
       statusCode: 409,
       message: `Duplicate value for ${fields.join(', ') || 'unique field'}`,
       code: 'DUPLICATE_KEY',
-      details: { fields },
+      errors: [{ fields }],
     });
   }
 
@@ -50,8 +50,18 @@ export const errorHandler = (err, req, res, _next) => {
   const message = err instanceof AppError ? err.message : 'Internal server error';
   const code = err instanceof AppError ? err.code : 'INTERNAL_ERROR';
 
-  if (statusCode >= 500 && env.nodeEnv !== 'test') {
-    console.error('[Server Error]', err);
+  if (statusCode >= 500 && env.logLevel !== 'silent') {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        requestId: req.requestId,
+        method: req.method,
+        route: req.originalUrl.split('?')[0],
+        message: err?.message,
+        stack: env.nodeEnv === 'production' ? undefined : err?.stack,
+        timestamp: new Date().toISOString(),
+      })
+    );
   }
 
   return sendError(res, {

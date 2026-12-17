@@ -12,10 +12,20 @@ All responses follow a consistent envelope:
 }
 ```
 
+Error responses follow:
+```json
+{
+  "success": false,
+  "message": "Something went wrong",
+  "code": "VALIDATION_ERROR",
+  "errors": [{ "path": "email", "message": "Invalid email" }]
+}
+```
+
 ## Endpoints
 
 ### Health
-- `GET /health` — Service & MongoDB connection health check.
+- `GET /health` & `GET /api/v1/health` — Returns `{ status, dbConnected, database, environment, timestamp }` plus `X-Request-Id` header.
 
 ### Authentication (`/auth`)
 - `POST /auth/register` — Register new organization + owner account.
