@@ -104,3 +104,11 @@ Last Updated: 2026-12-17
 - Added `backend/tests/qa.security.audit.test.js` (7 tests) verifying NoSQL injection resistance, `400 INVALID_ID` handling, cross-tenant IDOR blocking, `/auth/me` privilege escalation prevention, Helmet headers, and order/inventory state guards.
 - Verified 15/15 backend test suites (79/79 tests) and frontend Vite production build.
 - Created `TRACEFLOW_QA_REPORT.md`.
+
+
+---
+
+## Prompt 19/20 — Production Readiness, Deployment & CI/CD (Completed)
+- Hardened `backend/src/config/db.js` (connection retries + timeouts), `backend/src/server.js` (`0.0.0.0` binding + forced shutdown guard), and `backend/package.json` (`engines.node >= 20.0.0`).
+- Added `frontend/vercel.json`, `render.yaml`, `.github/workflows/ci.yml`, `DEPLOYMENT_GUIDE.md`, and `PRODUCTION_READINESS_REPORT.md`.
+- Configured Vite `manualChunks` in `frontend/vite.config.js` to split vendor bundles cleanly.

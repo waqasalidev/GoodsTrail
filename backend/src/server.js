@@ -8,14 +8,22 @@ import { startScheduledJobs } from './jobs/index.js';
 
 let httpServer = null;
 let jobInterval = null;
+let isShuttingDown = false;
 
 const shutdown = async (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
   console.log(JSON.stringify({ level: 'info', message: `Received ${signal}, shutting down gracefully...` }));
+  const forceTimer = setTimeout(() => process.exit(1), 10000);
+  forceTimer.unref();
+
   if (jobInterval) clearInterval(jobInterval);
   if (httpServer) {
     await new Promise((resolve) => httpServer.close(resolve));
   }
-  await mongoose.connection.close();
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.connection.close();
+  }
   process.exit(0);
 };
 
@@ -28,11 +36,11 @@ const startServer = async () => {
   initSocketServer(httpServer);
   jobInterval = startScheduledJobs();
 
-  httpServer.listen(env.port, () => {
+  httpServer.listen(env.port, '0.0.0.0', () => {
     console.log(
       JSON.stringify({
         level: 'info',
-        message: `TraceFlow API running on port ${env.port} (${env.nodeEnv})`,
+        message: `TraceFlow API running on 0.0.0.0:${env.port} (${env.nodeEnv})`,
       })
     );
   });
