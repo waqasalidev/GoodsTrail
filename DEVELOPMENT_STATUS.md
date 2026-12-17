@@ -32,8 +32,13 @@ Last Updated: 2026-12-17
   - Built 6 MongoDB aggregation endpoints under `/api/v1/dashboard` (`overview`, `inventory-summary`, `order-summary`, `stock-movements`, `low-stock`, `recent-activity`) with `warehouseId`, `category`, `startDate`, `endDate`, and pagination support.
   - Installed `@tanstack/react-query` and connected `DashboardPage.jsx` to live APIs with `FilterBar` filters, 8 real KPI cards, 4 Recharts analytics charts, Low-Stock Alerts table, and Recent Activity feed (removed all mock data).
 
+- **Prompt 9 — Product & Category Management**:
+  - Built `/api/v1/categories` CRUD with duplicate name prevention, circular hierarchy detection, dependency protection (`reassignTo`), and audit logging.
+  - Enhanced `/api/v1/products` with `barcode` (partial unique index), `brand`, `reorderLevel`, `maxStockLevel`, `status`, search (name/SKU/barcode), filtering (`categoryId`, `brand`, `status`, `lowStock`), sorting, pagination, and safe archival.
+  - Built `CategoriesPage.jsx` (`/categories`) and upgraded `ProductsPage.jsx` & `ProductDetailsPage.jsx` with TanStack Query cache invalidation.
+
 ## Verification Results
-- `npm run test:backend`: 27/27 tests passed across 5 suites (`infrastructure.test.js`, `auth.security.test.js`, `workflows.test.js`, `tenant.rbac.test.js`, `dashboard.test.js`).
+- `npm run test:backend`: 31/31 tests passed across 6 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`).
 - `npm run build:frontend`: Passed.
 
 ## Deployment Status

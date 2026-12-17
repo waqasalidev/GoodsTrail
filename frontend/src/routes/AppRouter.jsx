@@ -8,6 +8,7 @@ import { OnboardingPage } from '../pages/auth/OnboardingPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { ProductDetailsPage } from '../pages/ProductDetailsPage';
+import { CategoriesPage } from '../pages/CategoriesPage';
 import { WarehousesPage } from '../pages/WarehousesPage';
 import { WarehouseDetailsPage } from '../pages/WarehouseDetailsPage';
 import { SuppliersPage } from '../pages/SuppliersPage';
@@ -53,6 +54,7 @@ export function AppRouter() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/:id" element={<ProductDetailsPage />} />
+          <Route path="categories" element={<CategoriesPage />} />
           <Route path="warehouses" element={<WarehousesPage />} />
           <Route path="warehouses/:id" element={<WarehouseDetailsPage />} />
           <Route path="suppliers" element={<SuppliersPage />} />

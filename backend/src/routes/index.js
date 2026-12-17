@@ -8,6 +8,7 @@ import roleRoutes from '../modules/roles/role.routes.js';
 import warehouseRoutes from '../modules/warehouses/warehouse.routes.js';
 import locationRoutes from '../modules/locations/location.routes.js';
 import productRoutes from '../modules/products/product.routes.js';
+import categoryRoutes from '../modules/categories/category.routes.js';
 import supplierRoutes from '../modules/suppliers/supplier.routes.js';
 import customerRoutes from '../modules/customers/customer.routes.js';
 import inventoryRoutes from '../modules/inventory/inventory.routes.js';
@@ -35,7 +36,7 @@ router.use('/settings', createNotImplementedRouter('Settings'));
 
 // Catalog & Network
 router.use('/products', productRoutes);
-router.use('/categories', createNotImplementedRouter('Categories'));
+router.use('/categories', categoryRoutes);
 router.use('/suppliers', supplierRoutes);
 router.use('/customers', customerRoutes);
 router.use('/warehouses', warehouseRoutes);

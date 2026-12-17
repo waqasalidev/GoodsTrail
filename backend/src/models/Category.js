@@ -30,15 +30,25 @@ const categorySchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'INACTIVE'],
+      default: 'ACTIVE',
+      index: true,
+    },
     isActive: {
       type: Boolean,
       default: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   { timestamps: true }
 );
 
 categorySchema.index({ organizationId: 1, slug: 1 }, { unique: true });
-categorySchema.index({ organizationId: 1, name: 1 });
+categorySchema.index({ organizationId: 1, name: 1 }, { unique: true });
 
 export const Category = mongoose.model('Category', categorySchema);

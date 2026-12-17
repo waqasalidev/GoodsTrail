@@ -49,7 +49,8 @@ Error responses follow:
 - `GET /roles`, `POST /roles`, `PATCH /roles/:id`
 
 ### Master Data
-- `GET /products`, `POST /products`, `GET /products/:id`, `GET /products/:id/qr`, `PATCH /products/:id`, `DELETE /products/:id`
+- `GET /categories`, `POST /categories`, `GET /categories/:id`, `PATCH /categories/:id`, `DELETE /categories/:id` (hierarchical categories, circular reference guard, dependency check with optional `?reassignTo=`).
+- `GET /products`, `POST /products`, `GET /products/:id`, `GET /products/:id/qr`, `PATCH /products/:id`, `DELETE /products/:id` (search by name/SKU/barcode, filter by categoryId/brand/status/lowStock, sort & paginate, safe archival).
 - `GET /warehouses`, `POST /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`
 - `GET /locations`, `POST /locations`
 - `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/:id`

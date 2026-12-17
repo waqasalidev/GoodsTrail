@@ -10,8 +10,8 @@ All tenant-owned collections include `organizationId` (`ObjectId`, indexed) and 
 | `organizations` | `name`, `slug`, `logoUrl`, `ownerId`, `subscription` (`plan`, `status`, `seatsLimit`, `warehousesLimit`), `settings`, `status`, `timestamps` | `slug` (unique), `ownerId`, `status` |
 | `memberships` | `organizationId`, `userId`, `role`, `roleId`, `permissions[]`, `status`, `joinedAt`, `timestamps` | `{ organizationId: 1, userId: 1 }` (unique), `{ userId: 1, status: 1 }` |
 | `invitations` | `organizationId`, `email`, `role`, `tokenHash`, `invitedBy`, `status`, `expiresAt`, `timestamps` | `tokenHash` (unique), `{ organizationId: 1, email: 1, status: 1 }`, `expiresAt` (TTL) |
-| `categories` | `organizationId`, `name`, `slug`, `parentId`, `description`, `isActive` | `{ organizationId: 1, slug: 1 }` (unique), `{ organizationId: 1, name: 1 }` |
-| `products` | `organizationId`, `name`, `sku`, `category`, `categoryId`, `unitOfMeasure`, `minStockLevel`, `unitCost`, `sellingPrice`, `isArchived` | `{ organizationId: 1, sku: 1 }` (unique), `{ organizationId: 1, isArchived: 1, createdAt: -1 }` |
+| `categories` | `organizationId`, `name`, `slug`, `parentId`, `description`, `status`, `createdBy` | `{ organizationId: 1, slug: 1 }` (unique), `{ organizationId: 1, name: 1 }` (unique) |
+| `products` | `organizationId`, `name`, `sku`, `barcode`, `brand`, `category`, `categoryId`, `unitOfMeasure`, `reorderLevel`, `minStockLevel`, `maxStockLevel`, `unitCost`, `sellingPrice`, `status`, `isArchived`, `createdBy` | `{ organizationId: 1, sku: 1 }` (unique), `{ organizationId: 1, barcode: 1 }` (unique partial), `{ organizationId: 1, isArchived: 1, createdAt: -1 }` |
 | `suppliers` | `organizationId`, `name`, `code`, `contactName`, `email`, `leadTimeDays`, `status` | `{ organizationId: 1, name: 1 }` |
 | `customers` | `organizationId`, `name`, `company`, `email`, `phone`, `status` | `{ organizationId: 1, name: 1 }` |
 | `warehouses` | `organizationId`, `name`, `code`, `type`, `address`, `managerId`, `capacityUnits` | `{ organizationId: 1, code: 1 }` (unique) |

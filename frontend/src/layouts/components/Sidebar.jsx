@@ -8,6 +8,7 @@ import {
   Users,
   Boxes,
   Layers,
+  Tag,
   ClipboardList,
   ShoppingCart,
   ArrowLeftRight,
@@ -34,6 +35,7 @@ const NAV_GROUPS = [
     label: 'Catalog & Network',
     items: [
       { to: '/products', label: 'Products', icon: Package },
+      { to: '/categories', label: 'Categories', icon: Tag },
       { to: '/warehouses', label: 'Warehouses', icon: Warehouse },
       { to: '/suppliers', label: 'Suppliers', icon: Truck },
       { to: '/customers', label: 'Customers', icon: Users },

@@ -20,6 +20,16 @@ const productSchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
     },
+    barcode: {
+      type: String,
+      trim: true,
+    },
+    brand: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true,
+    },
     category: {
       type: String,
       trim: true,
@@ -41,9 +51,18 @@ const productSchema = new mongoose.Schema(
       trim: true,
       default: 'UNIT',
     },
+    reorderLevel: {
+      type: Number,
+      default: 10,
+      min: 0,
+    },
     minStockLevel: {
       type: Number,
       default: 10,
+      min: 0,
+    },
+    maxStockLevel: {
+      type: Number,
       min: 0,
     },
     unitCost: {
@@ -65,17 +84,34 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'INACTIVE', 'ARCHIVED'],
+      default: 'ACTIVE',
+      index: true,
+    },
     isArchived: {
       type: Boolean,
       default: false,
       index: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   { timestamps: true }
 );
 
 productSchema.index({ organizationId: 1, sku: 1 }, { unique: true });
+productSchema.index(
+  { organizationId: 1, barcode: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { barcode: { $type: 'string', $gt: '' } },
+  }
+);
 productSchema.index({ organizationId: 1, isArchived: 1, createdAt: -1 });
-productSchema.index({ organizationId: 1, name: 'text', sku: 'text', category: 'text' });
+productSchema.index({ organizationId: 1, name: 'text', sku: 'text', category: 'text', brand: 'text' });
 
 export const Product = mongoose.model('Product', productSchema);
