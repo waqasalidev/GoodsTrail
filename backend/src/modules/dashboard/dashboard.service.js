@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Product } from '../products/product.model.js';
 import { Warehouse } from '../warehouses/warehouse.model.js';
+import { Supplier } from '../suppliers/supplier.model.js';
 import { Inventory } from '../inventory/inventory.model.js';
 import { Batch } from '../batches/batch.model.js';
 import { PurchaseOrder } from '../purchaseOrders/purchaseOrder.model.js';
@@ -66,6 +67,7 @@ export const getDashboardOverview = async (organizationId, query = {}) => {
   const [
     totalProducts,
     totalWarehouses,
+    totalSuppliers,
     invAgg,
     pendingPurchaseOrders,
     pendingSalesOrders,
@@ -73,7 +75,8 @@ export const getDashboardOverview = async (organizationId, query = {}) => {
     categories,
   ] = await Promise.all([
     Product.countDocuments(productMatch),
-    Warehouse.countDocuments({ organizationId, isActive: true }),
+    Warehouse.countDocuments({ organizationId, isActive: true, isArchived: { $ne: true } }),
+    Supplier.countDocuments({ organizationId, status: 'ACTIVE', isArchived: { $ne: true } }),
     Inventory.aggregate([
       { $match: invMatch },
       {
@@ -141,6 +144,7 @@ export const getDashboardOverview = async (organizationId, query = {}) => {
     kpis: {
       totalProducts,
       totalWarehouses,
+      totalSuppliers,
       totalInventoryUnits: stats.totalInventoryUnits,
       totalInventoryValue: Math.round(stats.totalInventoryValue * 100) / 100,
       lowStockProducts: stats.lowStockProducts,

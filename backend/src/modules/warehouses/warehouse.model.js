@@ -12,12 +12,18 @@ const warehouseSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 120,
     },
     code: {
       type: String,
       required: true,
       uppercase: true,
       trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
     },
     type: {
       type: String,
@@ -30,6 +36,22 @@ const warehouseSchema = new mongoose.Schema(
       state: String,
       country: String,
       postalCode: String,
+    },
+    contactPerson: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    email: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: '',
     },
     managerId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -45,9 +67,24 @@ const warehouseSchema = new mongoose.Schema(
       type: Number,
       default: 10000,
     },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'INACTIVE', 'ARCHIVED'],
+      default: 'ACTIVE',
+      index: true,
+    },
     isActive: {
       type: Boolean,
       default: true,
+    },
+    isArchived: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   { timestamps: true }

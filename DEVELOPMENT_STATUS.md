@@ -37,8 +37,13 @@ Last Updated: 2026-12-17
   - Enhanced `/api/v1/products` with `barcode` (partial unique index), `brand`, `reorderLevel`, `maxStockLevel`, `status`, search (name/SKU/barcode), filtering (`categoryId`, `brand`, `status`, `lowStock`), sorting, pagination, and safe archival.
   - Built `CategoriesPage.jsx` (`/categories`) and upgraded `ProductsPage.jsx` & `ProductDetailsPage.jsx` with TanStack Query cache invalidation.
 
+- **Prompt 10 — Warehouse & Supplier Management**:
+  - Enhanced `Warehouse` & `Supplier` models and CRUD endpoints (`/api/v1/warehouses`, `/api/v1/suppliers`) with code/name uniqueness, email/address validation, search, status filtering, pagination, safe archival, detail metrics, and audit logging.
+  - Added `totalSuppliers` KPI to `/api/v1/dashboard/overview`.
+  - Upgraded `WarehousesPage.jsx`, `WarehouseDetailsPage.jsx`, `SuppliersPage.jsx`, and built `SupplierDetailsPage.jsx` (`/suppliers/:id`) with TanStack Query.
+
 ## Verification Results
-- `npm run test:backend`: 31/31 tests passed across 6 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`).
+- `npm run test:backend`: 35/35 tests passed across 7 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`).
 - `npm run build:frontend`: Passed.
 
 ## Deployment Status

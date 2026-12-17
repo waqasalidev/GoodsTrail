@@ -51,9 +51,9 @@ Error responses follow:
 ### Master Data
 - `GET /categories`, `POST /categories`, `GET /categories/:id`, `PATCH /categories/:id`, `DELETE /categories/:id` (hierarchical categories, circular reference guard, dependency check with optional `?reassignTo=`).
 - `GET /products`, `POST /products`, `GET /products/:id`, `GET /products/:id/qr`, `PATCH /products/:id`, `DELETE /products/:id` (search by name/SKU/barcode, filter by categoryId/brand/status/lowStock, sort & paginate, safe archival).
-- `GET /warehouses`, `POST /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`
+- `GET /warehouses`, `POST /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`, `DELETE /warehouses/:id` (metrics, low stock, movements, transfers, safe archival).
 - `GET /locations`, `POST /locations`
-- `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/:id`
+- `GET /suppliers`, `POST /suppliers`, `GET /suppliers/:id`, `PATCH /suppliers/:id`, `DELETE /suppliers/:id` (purchase order metrics, supplied products, safe archival).
 - `GET /customers`, `POST /customers`, `PATCH /customers/:id`
 
 ### Inventory, Batches & Traceability

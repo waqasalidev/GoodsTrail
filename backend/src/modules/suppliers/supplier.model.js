@@ -12,6 +12,7 @@ const supplierSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 140,
     },
     code: {
       type: String,
@@ -25,12 +26,27 @@ const supplierSchema = new mongoose.Schema(
       trim: true,
     },
     phone: String,
+    website: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     address: {
       line1: String,
       city: String,
       state: String,
       country: String,
       postalCode: String,
+    },
+    taxId: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    paymentTerms: {
+      type: String,
+      trim: true,
+      default: 'Net 30',
     },
     leadTimeDays: {
       type: Number,
@@ -45,14 +61,24 @@ const supplierSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['ACTIVE', 'INACTIVE', 'BLOCKED'],
+      enum: ['ACTIVE', 'INACTIVE', 'BLOCKED', 'ARCHIVED'],
       default: 'ACTIVE',
+      index: true,
+    },
+    isArchived: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     notes: String,
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
   },
   { timestamps: true }
 );
 
-supplierSchema.index({ organizationId: 1, name: 1 });
+supplierSchema.index({ organizationId: 1, name: 1 }, { unique: true });
 
 export const Supplier = mongoose.model('Supplier', supplierSchema);

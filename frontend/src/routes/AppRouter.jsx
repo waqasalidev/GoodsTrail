@@ -12,6 +12,7 @@ import { CategoriesPage } from '../pages/CategoriesPage';
 import { WarehousesPage } from '../pages/WarehousesPage';
 import { WarehouseDetailsPage } from '../pages/WarehouseDetailsPage';
 import { SuppliersPage } from '../pages/SuppliersPage';
+import { SupplierDetailsPage } from '../pages/SupplierDetailsPage';
 import { CustomersPage } from '../pages/CustomersPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { BatchesPage } from '../pages/BatchesPage';
@@ -58,6 +59,7 @@ export function AppRouter() {
           <Route path="warehouses" element={<WarehousesPage />} />
           <Route path="warehouses/:id" element={<WarehouseDetailsPage />} />
           <Route path="suppliers" element={<SuppliersPage />} />
+          <Route path="suppliers/:id" element={<SupplierDetailsPage />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="batches" element={<BatchesPage />} />
