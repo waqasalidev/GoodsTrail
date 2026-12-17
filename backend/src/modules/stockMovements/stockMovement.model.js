@@ -28,6 +28,7 @@ const stockMovementSchema = new mongoose.Schema(
     type: {
       type: String,
       enum: [
+        'INITIAL_STOCK',
         'RECEIVE',
         'DISPATCH',
         'RESERVE',
@@ -36,14 +37,29 @@ const stockMovementSchema = new mongoose.Schema(
         'ADJUST_OUT',
         'TRANSFER_OUT',
         'TRANSFER_IN',
+        'DAMAGED',
+        'EXPIRED',
         'RECALL_QUARANTINE',
       ],
       required: true,
       index: true,
     },
+    direction: {
+      type: String,
+      enum: ['IN', 'OUT', 'NEUTRAL'],
+      default: 'NEUTRAL',
+    },
     quantity: {
       type: Number,
       required: true,
+    },
+    quantityBefore: {
+      type: Number,
+      default: 0,
+    },
+    quantityAfter: {
+      type: Number,
+      default: 0,
     },
     balanceAfter: {
       type: Number,
@@ -65,6 +81,11 @@ const stockMovementSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     performedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -73,8 +94,20 @@ const stockMovementSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
+// Enforce append-only immutability on StockMovement ledger
+const preventMutation = function preventMutation(next) {
+  next(new Error('StockMovement ledger records are immutable and cannot be modified or deleted'));
+};
+stockMovementSchema.pre('updateOne', preventMutation);
+stockMovementSchema.pre('updateMany', preventMutation);
+stockMovementSchema.pre('findOneAndUpdate', preventMutation);
+stockMovementSchema.pre('deleteOne', preventMutation);
+stockMovementSchema.pre('deleteMany', preventMutation);
+stockMovementSchema.pre('findOneAndDelete', preventMutation);
+
 stockMovementSchema.index({ organizationId: 1, createdAt: -1 });
 stockMovementSchema.index({ organizationId: 1, batchId: 1, createdAt: 1 });
+stockMovementSchema.index({ organizationId: 1, productId: 1, warehouseId: 1, createdAt: -1 });
 stockMovementSchema.index(
   { organizationId: 1, idempotencyKey: 1 },
   {

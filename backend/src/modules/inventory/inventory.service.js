@@ -10,6 +10,18 @@ import { recordAudit } from '../auditLogs/auditLog.service.js';
 
 const withSession = (query, session) => (session ? query.session(session) : query);
 
+export const computeStockStatus = (inv, product) => {
+  const avail = inv?.availableQty ?? 0;
+  const onHand = inv?.onHandQty ?? 0;
+  const minLevel = product?.reorderLevel ?? product?.minStockLevel ?? 0;
+  const maxLevel = product?.maxStockLevel ?? null;
+
+  if (avail <= 0) return 'OUT_OF_STOCK';
+  if (avail <= minLevel) return 'LOW_STOCK';
+  if (maxLevel && maxLevel > 0 && onHand > maxLevel) return 'OVERSTOCKED';
+  return 'HEALTHY';
+};
+
 const ensureProductAndWarehouse = async (organizationId, productId, warehouseId, session) => {
   const [product, warehouse] = await Promise.all([
     withSession(Product.findOne({ _id: productId, organizationId }), session),
@@ -37,6 +49,7 @@ export const receiveStock = async ({
   referenceNumber = null,
   idempotencyKey = null,
   reason = 'Stock received',
+  notes = '',
   performedBy = null,
 }) => {
   if (quantity <= 0) {
@@ -99,11 +112,20 @@ export const receiveStock = async ({
       batch = created[0];
     }
 
+    const prevInv = await withSession(
+      Inventory.findOne({ organizationId, productId, warehouseId }).lean(),
+      session
+    );
+    const qtyBefore = prevInv?.onHandQty || 0;
+
     const inv = await Inventory.findOneAndUpdate(
       { organizationId, productId, warehouseId },
       {
         $inc: { onHandQty: quantity, availableQty: quantity },
-        $set: { lastMovementAt: new Date() },
+        $set: {
+          lastMovementAt: new Date(),
+          unit: product.unitOfMeasure || 'UNIT',
+        },
       },
       { upsert: true, new: true, ...(session ? { session } : {}) }
     );
@@ -116,13 +138,17 @@ export const receiveStock = async ({
           warehouseId,
           batchId: batch._id,
           type: 'RECEIVE',
+          direction: 'IN',
           quantity,
+          quantityBefore: qtyBefore,
+          quantityAfter: inv.onHandQty,
           balanceAfter: inv.onHandQty,
           referenceType,
           referenceId,
           referenceNumber,
           idempotencyKey: idempotencyKey || undefined,
           reason,
+          notes,
           performedBy,
         },
       ],
@@ -143,6 +169,7 @@ export const reserveStock = async ({
   referenceType = 'SALES_ORDER',
   referenceId = null,
   referenceNumber = null,
+  idempotencyKey = null,
   performedBy = null,
 }) => {
   if (quantity <= 0) {
@@ -150,6 +177,14 @@ export const reserveStock = async ({
   }
 
   return runWithTransaction(async (session) => {
+    if (idempotencyKey) {
+      const existing = await withSession(
+        StockMovement.findOne({ organizationId, idempotencyKey }),
+        session
+      );
+      if (existing) return { duplicate: true, movement: existing };
+    }
+
     await ensureProductAndWarehouse(organizationId, productId, warehouseId, session);
 
     const batchFilter = {
@@ -212,7 +247,8 @@ export const reserveStock = async ({
       throw new AppError('Insufficient warehouse inventory to reserve', 409, 'INSUFFICIENT_STOCK');
     }
 
-    for (const alloc of allocations) {
+    for (let i = 0; i < allocations.length; i++) {
+      const alloc = allocations[i];
       await StockMovement.create(
         [
           {
@@ -221,11 +257,15 @@ export const reserveStock = async ({
             warehouseId,
             batchId: alloc.batchId,
             type: 'RESERVE',
+            direction: 'NEUTRAL',
             quantity: alloc.quantity,
+            quantityBefore: inv.onHandQty,
+            quantityAfter: inv.onHandQty,
             balanceAfter: inv.onHandQty,
             referenceType,
             referenceId,
             referenceNumber,
+            idempotencyKey: idempotencyKey && i === 0 ? idempotencyKey : undefined,
             reason: 'Stock reserved for order',
             performedBy,
           },
@@ -234,7 +274,112 @@ export const reserveStock = async ({
       );
     }
 
-    return { inventory: inv, allocations };
+    return { duplicate: false, inventory: inv, allocations };
+  });
+};
+
+export const releaseReservation = async ({
+  organizationId,
+  productId,
+  warehouseId,
+  batchId = null,
+  quantity,
+  referenceType = 'SALES_ORDER',
+  referenceId = null,
+  referenceNumber = null,
+  idempotencyKey = null,
+  performedBy = null,
+}) => {
+  if (quantity <= 0) {
+    throw new AppError('Quantity must be greater than zero', 400, 'INVALID_QUANTITY');
+  }
+
+  return runWithTransaction(async (session) => {
+    if (idempotencyKey) {
+      const existing = await withSession(
+        StockMovement.findOne({ organizationId, idempotencyKey }),
+        session
+      );
+      if (existing) return { duplicate: true, movement: existing };
+    }
+
+    await ensureProductAndWarehouse(organizationId, productId, warehouseId, session);
+
+    const batchFilter = {
+      organizationId,
+      productId,
+      warehouseId,
+      reservedQuantity: { $gt: 0 },
+    };
+    if (batchId) batchFilter._id = batchId;
+
+    const reservedBatches = await withSession(Batch.find(batchFilter).sort({ createdAt: 1 }), session);
+    const totalReserved = reservedBatches.reduce((sum, b) => sum + b.reservedQuantity, 0);
+    if (totalReserved < quantity) {
+      throw new AppError(
+        `Insufficient reserved stock to release. Requested: ${quantity}, Reserved: ${totalReserved}`,
+        409,
+        'INSUFFICIENT_RESERVED'
+      );
+    }
+
+    let remaining = quantity;
+    const released = [];
+    for (const b of reservedBatches) {
+      if (remaining <= 0) break;
+      const take = Math.min(remaining, b.reservedQuantity);
+      const updated = await Batch.findOneAndUpdate(
+        { _id: b._id, organizationId, reservedQuantity: { $gte: take } },
+        { $inc: { reservedQuantity: -take, availableQuantity: take } },
+        { new: true, ...(session ? { session } : {}) }
+      );
+      if (!updated) {
+        throw new AppError('Concurrent reservation release conflict', 409, 'CONCURRENT_MODIFICATION');
+      }
+      released.push({ batchId: b._id, quantity: take });
+      remaining -= take;
+    }
+
+    const inv = await Inventory.findOneAndUpdate(
+      { organizationId, productId, warehouseId, reservedQty: { $gte: quantity } },
+      {
+        $inc: { reservedQty: -quantity, availableQty: quantity },
+        $set: { lastMovementAt: new Date() },
+      },
+      { new: true, ...(session ? { session } : {}) }
+    );
+
+    if (!inv) {
+      throw new AppError('Insufficient reserved warehouse inventory', 409, 'INSUFFICIENT_RESERVED');
+    }
+
+    for (let i = 0; i < released.length; i++) {
+      await StockMovement.create(
+        [
+          {
+            organizationId,
+            productId,
+            warehouseId,
+            batchId: released[i].batchId,
+            type: 'RELEASE',
+            direction: 'NEUTRAL',
+            quantity: released[i].quantity,
+            quantityBefore: inv.onHandQty,
+            quantityAfter: inv.onHandQty,
+            balanceAfter: inv.onHandQty,
+            referenceType,
+            referenceId,
+            referenceNumber,
+            idempotencyKey: idempotencyKey && i === 0 ? idempotencyKey : undefined,
+            reason: 'Reservation released',
+            performedBy,
+          },
+        ],
+        session ? { session } : undefined
+      );
+    }
+
+    return { duplicate: false, inventory: inv, released };
   });
 };
 
@@ -335,6 +480,12 @@ export const dispatchStock = async ({
       remaining -= take;
     }
 
+    const prevInv = await withSession(
+      Inventory.findOne({ organizationId, productId, warehouseId }).lean(),
+      session
+    );
+    const qtyBefore = prevInv?.onHandQty || 0;
+
     const inv = await Inventory.findOneAndUpdate(
       {
         organizationId,
@@ -365,7 +516,10 @@ export const dispatchStock = async ({
             warehouseId,
             batchId: db.batchId,
             type: 'DISPATCH',
+            direction: 'OUT',
             quantity: -db.quantity,
+            quantityBefore: qtyBefore,
+            quantityAfter: inv.onHandQty,
             balanceAfter: inv.onHandQty,
             referenceType,
             referenceId,
@@ -402,61 +556,157 @@ export const adjustStock = async ({
   organizationId,
   productId,
   warehouseId,
-  batchId,
-  quantityDelta,
-  reason,
-  performedBy,
+  batchId = null,
+  direction = null,
+  quantity = null,
+  quantityDelta = null,
+  reason = 'MANUAL_ADJUSTMENT',
+  notes = '',
+  idempotencyKey = null,
+  performedBy = null,
 }) => {
-  if (quantityDelta === 0) {
-    throw new AppError('Adjustment delta cannot be zero', 400, 'INVALID_QUANTITY');
+  const delta =
+    quantityDelta !== null
+      ? quantityDelta
+      : direction === 'DECREASE'
+      ? -Math.abs(quantity)
+      : Math.abs(quantity);
+
+  if (!delta || delta === 0) {
+    throw new AppError('Adjustment quantity cannot be zero', 400, 'INVALID_QUANTITY');
   }
 
   const res = await runWithTransaction(async (session) => {
-    await ensureProductAndWarehouse(organizationId, productId, warehouseId, session);
+    if (idempotencyKey) {
+      const existing = await withSession(
+        StockMovement.findOne({ organizationId, idempotencyKey }),
+        session
+      );
+      if (existing) {
+        return { duplicate: true, movement: existing };
+      }
+    }
 
-    const batch = await withSession(
-      Batch.findOne({ _id: batchId, organizationId, productId, warehouseId }),
+    const { product } = await ensureProductAndWarehouse(organizationId, productId, warehouseId, session);
+
+    let targetBatchId = batchId;
+    if (delta > 0) {
+      if (targetBatchId) {
+        const updatedBatch = await Batch.findOneAndUpdate(
+          { _id: targetBatchId, organizationId, productId, warehouseId },
+          { $inc: { availableQuantity: delta, initialQuantity: delta } },
+          { new: true, ...(session ? { session } : {}) }
+        );
+        if (!updatedBatch) throw new AppError('Batch not found for product and warehouse', 404, 'BATCH_NOT_FOUND');
+      } else {
+        const adjBatchNum = `ADJ-${Date.now().toString(36).toUpperCase()}-${Math.random()
+          .toString(36)
+          .substring(2, 5)
+          .toUpperCase()}`;
+        const created = await Batch.create(
+          [
+            {
+              organizationId,
+              batchNumber: adjBatchNum,
+              productId,
+              warehouseId,
+              initialQuantity: delta,
+              availableQuantity: delta,
+              reservedQuantity: 0,
+              unitCost: product.unitCost || 0,
+              status: 'ACTIVE',
+            },
+          ],
+          session ? { session } : undefined
+        );
+        targetBatchId = created[0]._id;
+      }
+    } else {
+      const absDelta = Math.abs(delta);
+      if (targetBatchId) {
+        const updatedBatch = await Batch.findOneAndUpdate(
+          {
+            _id: targetBatchId,
+            organizationId,
+            productId,
+            warehouseId,
+            availableQuantity: { $gte: absDelta },
+          },
+          { $inc: { availableQuantity: -absDelta } },
+          { new: true, ...(session ? { session } : {}) }
+        );
+        if (!updatedBatch) {
+          throw new AppError(
+            'Insufficient available batch quantity for negative adjustment',
+            409,
+            'INSUFFICIENT_STOCK'
+          );
+        }
+      } else {
+        const batches = await withSession(
+          Batch.find({
+            organizationId,
+            productId,
+            warehouseId,
+            status: 'ACTIVE',
+            availableQuantity: { $gt: 0 },
+          }).sort({ expiryDate: 1, createdAt: 1 }),
+          session
+        );
+        const totalAvail = batches.reduce((s, b) => s + b.availableQuantity, 0);
+        if (totalAvail < absDelta) {
+          throw new AppError(
+            `Insufficient available stock for decrease. Requested: ${absDelta}, Available: ${totalAvail}`,
+            409,
+            'INSUFFICIENT_STOCK'
+          );
+        }
+        let rem = absDelta;
+        for (const b of batches) {
+          if (rem <= 0) break;
+          const take = Math.min(rem, b.availableQuantity);
+          const upd = await Batch.findOneAndUpdate(
+            { _id: b._id, organizationId, availableQuantity: { $gte: take } },
+            { $inc: { availableQuantity: -take } },
+            { new: true, ...(session ? { session } : {}) }
+          );
+          if (!upd) throw new AppError('Concurrent adjustment conflict', 409, 'CONCURRENT_MODIFICATION');
+          targetBatchId = targetBatchId || b._id;
+          rem -= take;
+        }
+      }
+    }
+
+    const prevInv = await withSession(
+      Inventory.findOne({ organizationId, productId, warehouseId }).lean(),
       session
     );
-    if (!batch) throw new AppError('Batch not found for product and warehouse', 404, 'BATCH_NOT_FOUND');
-
-    if (quantityDelta < 0 && batch.availableQuantity < Math.abs(quantityDelta)) {
-      throw new AppError('Insufficient available batch quantity for negative adjustment', 409, 'INSUFFICIENT_STOCK');
-    }
-
-    const updatedBatch = await Batch.findOneAndUpdate(
-      {
-        _id: batch._id,
-        organizationId,
-        ...(quantityDelta < 0 ? { availableQuantity: { $gte: Math.abs(quantityDelta) } } : {}),
-      },
-      { $inc: { availableQuantity: quantityDelta } },
-      { new: true, ...(session ? { session } : {}) }
-    );
-
-    if (!updatedBatch) {
-      throw new AppError('Concurrent adjustment conflict', 409, 'CONCURRENT_MODIFICATION');
-    }
+    const qtyBefore = prevInv?.onHandQty || 0;
 
     const inv = await Inventory.findOneAndUpdate(
       {
         organizationId,
         productId,
         warehouseId,
-        ...(quantityDelta < 0
-          ? { onHandQty: { $gte: Math.abs(quantityDelta) }, availableQty: { $gte: Math.abs(quantityDelta) } }
+        ...(delta < 0
+          ? { onHandQty: { $gte: Math.abs(delta) }, availableQty: { $gte: Math.abs(delta) } }
           : {}),
       },
       {
-        $inc: { onHandQty: quantityDelta, availableQty: quantityDelta },
-        $set: { lastMovementAt: new Date() },
+        $inc: { onHandQty: delta, availableQty: delta },
+        $set: { lastMovementAt: new Date(), unit: product.unitOfMeasure || 'UNIT' },
       },
-      { upsert: quantityDelta > 0, new: true, ...(session ? { session } : {}) }
+      { upsert: delta > 0, new: true, ...(session ? { session } : {}) }
     );
 
     if (!inv) {
       throw new AppError('Insufficient warehouse inventory for adjustment', 409, 'INSUFFICIENT_STOCK');
     }
+
+    let movementType = delta > 0 ? 'ADJUST_IN' : 'ADJUST_OUT';
+    if (reason === 'INITIAL_STOCK' && delta > 0) movementType = 'INITIAL_STOCK';
+    else if (reason === 'DAMAGED_STOCK' && delta < 0) movementType = 'DAMAGED';
+    else if (reason === 'EXPIRED_STOCK' && delta < 0) movementType = 'EXPIRED';
 
     const movementArr = await StockMovement.create(
       [
@@ -464,29 +714,36 @@ export const adjustStock = async ({
           organizationId,
           productId,
           warehouseId,
-          batchId: batch._id,
-          type: quantityDelta > 0 ? 'ADJUST_IN' : 'ADJUST_OUT',
-          quantity: quantityDelta,
+          batchId: targetBatchId || undefined,
+          type: movementType,
+          direction: delta > 0 ? 'IN' : 'OUT',
+          quantity: delta,
+          quantityBefore: qtyBefore,
+          quantityAfter: inv.onHandQty,
           balanceAfter: inv.onHandQty,
           referenceType: 'MANUAL',
-          reason: reason || 'Manual stock adjustment',
+          idempotencyKey: idempotencyKey || undefined,
+          reason,
+          notes,
           performedBy,
         },
       ],
       session ? { session } : undefined
     );
 
-    return { batch: updatedBatch, inventory: inv, movement: movementArr[0] };
+    return { duplicate: false, inventory: inv, movement: movementArr[0] };
   });
 
-  await recordAudit({
-    organizationId,
-    userId: performedBy,
-    action: 'STOCK_ADJUSTED',
-    entityType: 'Inventory',
-    entityId: res.inventory._id,
-    metadata: { productId, warehouseId, batchId, quantityDelta, reason },
-  });
+  if (!res.duplicate) {
+    await recordAudit({
+      organizationId,
+      userId: performedBy,
+      action: 'STOCK_ADJUSTED',
+      entityType: 'Inventory',
+      entityId: res.inventory._id,
+      metadata: { productId, warehouseId, delta, reason },
+    });
+  }
 
   return res;
 };

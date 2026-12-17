@@ -57,11 +57,14 @@ Error responses follow:
 - `GET /customers`, `POST /customers`, `PATCH /customers/:id`
 
 ### Inventory, Batches & Traceability
-- `GET /inventory` — Current warehouse balances.
+- `GET /inventory` — Current warehouse balances with computed `stockStatus` (`OUT_OF_STOCK`, `LOW_STOCK`, `HEALTHY`, `OVERSTOCKED`), search, warehouse/status filters, and pagination.
+- `GET /inventory/summary`, `GET /inventory/:id`, `GET /inventory/product/:productId`, `GET /inventory/warehouse/:warehouseId`
+- `POST /inventory/adjustments` — Controlled increase/decrease adjustments with reason, notes, idempotency key, and audit trail.
+- `POST /inventory/reserve` & `POST /inventory/release` — Atomic stock reservation & release.
 - `POST /inventory/receive` — Receive stock & create/update batch (supports `idempotencyKey`).
 - `POST /inventory/dispatch` — Dispatch stock via FEFO/FIFO (blocks recalled/quarantined batches).
-- `POST /inventory/adjust` — Manual stock adjustment with reason & audit trail.
-- `GET /stock-movements` — Read-only immutable stock movement ledger.
+- `GET /inventory/movements` & `GET /inventory/movements/:id` — Read-only immutable stock movement ledger (`quantityBefore`, `quantityAfter`, `direction`).
+- `GET /stock-movements` — Read-only immutable stock movement ledger alias.
 - `GET /batches`, `GET /batches/:id`, `GET /batches/:id/qr`, `PATCH /batches/:id/status`
 - `GET /batches/:id/traceability` — Full batch chain-of-custody timeline.
 

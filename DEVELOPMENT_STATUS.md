@@ -42,9 +42,15 @@ Last Updated: 2026-12-17
   - Added `totalSuppliers` KPI to `/api/v1/dashboard/overview`.
   - Upgraded `WarehousesPage.jsx`, `WarehouseDetailsPage.jsx`, `SuppliersPage.jsx`, and built `SupplierDetailsPage.jsx` (`/suppliers/:id`) with TanStack Query.
 
+- **Prompt 11 — Inventory Engine & Stock Movement Ledger**:
+  - Upgraded `Inventory` (`unit`, `batchId`, compound indexes) and `StockMovement` (append-only Mongoose `pre` hooks blocking update/delete, `direction`, `quantityBefore`, `quantityAfter`, `notes`, `INITIAL_STOCK`/`DAMAGED`/`EXPIRED` types).
+  - Enhanced `inventory.service.js` with `computeStockStatus` (`OUT_OF_STOCK`, `LOW_STOCK`, `HEALTHY`, `OVERSTOCKED`), `releaseReservation`, idempotency keys, and atomic conditional updates inside `runWithTransaction`.
+  - Added `/api/v1/inventory/summary`, `/adjustments`, `/movements`, `/movements/:id`, `/product/:productId`, `/warehouse/:warehouseId`, `/reserve`, `/release`, and `/:id`.
+  - Upgraded `InventoryPage.jsx` with 6 overview KPIs, stock status filters, controlled adjustment modal, and immutable movement ledger tab.
+
 ## Verification Results
-- `npm run test:backend`: 35/35 tests passed across 7 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`).
-- `npm run build:frontend`: Passed.
+- `npm run test:backend`: 39/39 tests passed across 8 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`).
+- `npm run build:frontend`: Passed (20.41s, 2,231 modules transformed).
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.

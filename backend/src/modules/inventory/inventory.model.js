@@ -20,6 +20,10 @@ const inventorySchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    batchId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Batch',
+    },
     onHandQty: {
       type: Number,
       default: 0,
@@ -33,11 +37,17 @@ const inventorySchema = new mongoose.Schema(
     availableQty: {
       type: Number,
       default: 0,
+      min: 0,
     },
     quarantinedQty: {
       type: Number,
       default: 0,
       min: 0,
+    },
+    unit: {
+      type: String,
+      trim: true,
+      default: 'UNIT',
     },
     lastMovementAt: {
       type: Date,
@@ -47,5 +57,6 @@ const inventorySchema = new mongoose.Schema(
 );
 
 inventorySchema.index({ organizationId: 1, productId: 1, warehouseId: 1 }, { unique: true });
+inventorySchema.index({ organizationId: 1, warehouseId: 1, availableQty: 1 });
 
 export const Inventory = mongoose.model('Inventory', inventorySchema);
