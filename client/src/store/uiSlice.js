@@ -1,0 +1,41 @@
+import { createSlice } from '@reduxjs/toolkit';
+
+const uiSlice = createSlice({
+  name: 'ui',
+  initialState: {
+    toasts: [],
+    unreadNotifications: 0,
+    sidebarOpen: true,
+  },
+  reducers: {
+    addToast: (state, action) => {
+      state.toasts.push({
+        id: Date.now() + Math.random(),
+        type: action.payload.type || 'info',
+        title: action.payload.title || '',
+        message: action.payload.message,
+      });
+    },
+    removeToast: (state, action) => {
+      state.toasts = state.toasts.filter((t) => t.id !== action.payload);
+    },
+    setUnreadNotifications: (state, action) => {
+      state.unreadNotifications = action.payload;
+    },
+    incrementUnread: (state) => {
+      state.unreadNotifications += 1;
+    },
+    toggleSidebar: (state) => {
+      state.sidebarOpen = !state.sidebarOpen;
+    },
+  },
+});
+
+export const {
+  addToast,
+  removeToast,
+  setUnreadNotifications,
+  incrementUnread,
+  toggleSidebar,
+} = uiSlice.actions;
+export default uiSlice.reducer;

@@ -1,0 +1,60 @@
+# TraceFlow — REST API Documentation
+
+Base URL: `/api/v1`
+
+All responses follow a consistent envelope:
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {},
+  "meta": { "page": 1, "limit": 20, "total": 100, "totalPages": 5 }
+}
+```
+
+## Endpoints
+
+### Health
+- `GET /health` — Service & MongoDB connection health check.
+
+### Authentication (`/auth`)
+- `POST /auth/register` — Register new organization + owner account.
+- `POST /auth/login` — Authenticate and receive access + refresh tokens.
+- `POST /auth/refresh` — Rotate refresh token (with reuse detection).
+- `POST /auth/logout` — Revoke refresh token family.
+- `GET /auth/me` — Current authenticated user & permissions.
+- `POST /auth/forgot-password` — Request password reset token.
+- `POST /auth/reset-password` — Reset password using token.
+- `POST /auth/verify-email` — Verify email with token.
+
+### Organizations, Users & Roles
+- `GET /organizations/current`, `PATCH /organizations/current`
+- `GET /users`, `POST /users`, `PATCH /users/:id`
+- `GET /roles`, `POST /roles`, `PATCH /roles/:id`
+
+### Master Data
+- `GET /products`, `POST /products`, `GET /products/:id`, `GET /products/:id/qr`, `PATCH /products/:id`, `DELETE /products/:id`
+- `GET /warehouses`, `POST /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`
+- `GET /locations`, `POST /locations`
+- `GET /suppliers`, `POST /suppliers`, `PATCH /suppliers/:id`
+- `GET /customers`, `POST /customers`, `PATCH /customers/:id`
+
+### Inventory, Batches & Traceability
+- `GET /inventory` — Current warehouse balances.
+- `POST /inventory/receive` — Receive stock & create/update batch (supports `idempotencyKey`).
+- `POST /inventory/dispatch` — Dispatch stock via FEFO/FIFO (blocks recalled/quarantined batches).
+- `POST /inventory/adjust` — Manual stock adjustment with reason & audit trail.
+- `GET /stock-movements` — Read-only immutable stock movement ledger.
+- `GET /batches`, `GET /batches/:id`, `GET /batches/:id/qr`, `PATCH /batches/:id/status`
+- `GET /batches/:id/traceability` — Full batch chain-of-custody timeline.
+
+### Orders, Transfers & Recalls
+- `GET /purchase-orders`, `POST /purchase-orders`, `POST /purchase-orders/:id/submit`, `POST /purchase-orders/:id/approve`, `POST /purchase-orders/:id/receive`, `POST /purchase-orders/:id/complete`
+- `GET /sales-orders`, `POST /sales-orders`, `POST /sales-orders/:id/confirm`, `POST /sales-orders/:id/reserve`, `POST /sales-orders/:id/dispatch`, `POST /sales-orders/:id/deliver`
+- `GET /transfers`, `POST /transfers`, `POST /transfers/:id/approve`, `POST /transfers/:id/dispatch`, `POST /transfers/:id/receive`
+- `GET /recalls`, `POST /recalls`, `PATCH /recalls/:id/status`
+
+### Notifications, Analytics & Audit
+- `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
+- `GET /analytics/dashboard`
+- `GET /audit-logs`

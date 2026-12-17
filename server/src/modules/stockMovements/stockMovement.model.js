@@ -1,0 +1,86 @@
+import mongoose from 'mongoose';
+
+const stockMovementSchema = new mongoose.Schema(
+  {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+      index: true,
+    },
+    productId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+      index: true,
+    },
+    warehouseId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Warehouse',
+      required: true,
+      index: true,
+    },
+    batchId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Batch',
+      index: true,
+    },
+    type: {
+      type: String,
+      enum: [
+        'RECEIVE',
+        'DISPATCH',
+        'RESERVE',
+        'RELEASE',
+        'ADJUST_IN',
+        'ADJUST_OUT',
+        'TRANSFER_OUT',
+        'TRANSFER_IN',
+        'RECALL_QUARANTINE',
+      ],
+      required: true,
+      index: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    balanceAfter: {
+      type: Number,
+      required: true,
+    },
+    referenceType: {
+      type: String,
+      enum: ['PURCHASE_ORDER', 'SALES_ORDER', 'TRANSFER', 'RECALL', 'MANUAL', 'SYSTEM'],
+      default: 'MANUAL',
+    },
+    referenceId: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
+    referenceNumber: String,
+    idempotencyKey: {
+      type: String,
+    },
+    reason: {
+      type: String,
+      trim: true,
+    },
+    performedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
+
+stockMovementSchema.index({ organizationId: 1, createdAt: -1 });
+stockMovementSchema.index({ organizationId: 1, batchId: 1, createdAt: 1 });
+stockMovementSchema.index(
+  { organizationId: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+  }
+);
+
+export const StockMovement = mongoose.model('StockMovement', stockMovementSchema);
