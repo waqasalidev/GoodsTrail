@@ -109,3 +109,22 @@ All report endpoints require `authenticate` and `analytics.read` permission, and
 
 ### Supported Query Filters
 - `warehouseId`, `productId`, `supplierId`, `customerId`, `category`, `status`, `startDate`, `endDate`, `page`, `limit`
+
+
+---
+
+## Settings, Preferences, Integrations & File Uploads — Prompt 17
+
+### Settings & Integrations (`/api/v1/settings`)
+- `GET /api/v1/settings/organization` (`org:read`) — Retrieve organization profile & operational settings
+- `PATCH /api/v1/settings/organization` (`org:update`) — Update organization profile, address, currency, timezone, dateFormat, allocation strategy, expiry alert window, and order prefixes
+- `GET /api/v1/settings/preferences` (`authenticate`) — Retrieve current user's personal preferences
+- `PATCH /api/v1/settings/preferences` (`authenticate`) — Update current user's personal timezone, dateFormat, notification & dashboard preferences
+- `GET /api/v1/settings/integrations` (`org:read`) — Sanitized status of email, storage, MongoDB, and Socket.IO providers (no secrets returned)
+- `POST /api/v1/settings/integrations/test-email` (`org:update`) — Send test email via active provider and return acceptance/fallback status
+
+### File Uploads (`/api/v1/files`)
+- `GET /api/v1/files` (`org:read`) — List tenant-scoped file records (filterable by `entityType`, `entityId`)
+- `POST /api/v1/files/upload` (`products:write`) — Multipart upload (`file`, `entityType`, `entityId`, `isPrivate`) validated for MIME, extension, and size
+- `GET /api/v1/files/:id/download` (`org:read`) — Authorized tenant-scoped file download
+- `DELETE /api/v1/files/:id` (`org:update`) — Delete file from storage provider and MongoDB

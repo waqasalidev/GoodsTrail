@@ -69,8 +69,17 @@ const organizationSchema = new mongoose.Schema(
         default: 'FEFO',
       },
       currency: { type: String, default: 'USD' },
+      timezone: { type: String, default: 'UTC' },
+      dateFormat: { type: String, default: 'YYYY-MM-DD' },
+      locale: { type: String, default: 'en-US' },
       lowStockAlertEnabled: { type: Boolean, default: true },
+      lowStockThresholdDefault: { type: Number, default: 10 },
       expiryAlertDays: { type: Number, default: 30 },
+      orderPrefixes: {
+        purchaseOrder: { type: String, default: 'PO-' },
+        salesOrder: { type: String, default: 'SO-' },
+        transfer: { type: String, default: 'TR-' },
+      },
     },
     status: {
       type: String,

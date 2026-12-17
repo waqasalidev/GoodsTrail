@@ -21,6 +21,13 @@ const envSchema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   SMTP_FROM: z.string().default('noreply@traceflow.app'),
+  RESEND_API_KEY: z.string().default(''),
+  RESEND_FROM: z.string().default('noreply@traceflow.app'),
+  CLOUDINARY_CLOUD_NAME: z.string().default(''),
+  CLOUDINARY_API_KEY: z.string().default(''),
+  CLOUDINARY_API_SECRET: z.string().default(''),
+  LOCAL_UPLOAD_DIR: z.string().default('uploads'),
+  UPLOAD_MAX_SIZE_MB: z.coerce.number().positive().default(5),
 });
 
 const parsed = envSchema.parse(process.env);
@@ -58,4 +65,11 @@ export const env = {
   smtpUser: parsed.SMTP_USER,
   smtpPass: parsed.SMTP_PASS,
   smtpFrom: parsed.SMTP_FROM,
+  resendApiKey: parsed.RESEND_API_KEY,
+  resendFrom: parsed.RESEND_FROM,
+  cloudinaryCloudName: parsed.CLOUDINARY_CLOUD_NAME,
+  cloudinaryApiKey: parsed.CLOUDINARY_API_KEY,
+  cloudinaryApiSecret: parsed.CLOUDINARY_API_SECRET,
+  localUploadDir: parsed.LOCAL_UPLOAD_DIR,
+  uploadMaxSizeBytes: Math.round(parsed.UPLOAD_MAX_SIZE_MB * 1024 * 1024),
 };

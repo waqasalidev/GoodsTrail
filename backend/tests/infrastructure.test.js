@@ -40,7 +40,7 @@ describe('TraceFlow Backend Infrastructure & Middleware', () => {
   });
 
   it('returns 501 Not Implemented for unimplemented stub routes', async () => {
-    const res = await request(app).get('/api/v1/settings');
+    const res = await request(app).get('/api/v1/traceability');
     expect(res.status).toBe(501);
     expect(res.body.success).toBe(false);
     expect(res.body.code).toBe('NOT_IMPLEMENTED');

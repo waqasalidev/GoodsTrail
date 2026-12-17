@@ -76,6 +76,19 @@ const userSchema = new mongoose.Schema(
     lastLoginAt: {
       type: Date,
     },
+    preferences: {
+      timezone: { type: String, default: 'UTC' },
+      dateFormat: { type: String, default: 'YYYY-MM-DD' },
+      locale: { type: String, default: 'en-US' },
+      inAppNotifications: { type: Boolean, default: true },
+      emailNotifications: {
+        lowStock: { type: Boolean, default: true },
+        orderUpdates: { type: Boolean, default: true },
+        recalls: { type: Boolean, default: true },
+        expiryAlerts: { type: Boolean, default: true },
+      },
+      dashboardDefaultRange: { type: String, default: '30d' },
+    },
   },
   { timestamps: true }
 );

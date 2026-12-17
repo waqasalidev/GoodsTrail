@@ -86,3 +86,13 @@ Last Updated: 2026-12-17
 - Implemented 9 tenant-scoped MongoDB report endpoints + streaming CSV/PDF export (`pdfkit`) under `/api/v1/reports`.
 - Upgraded `frontend/src/pages/ReportsPage.jsx` with TanStack Query, 9 report tabs, date/warehouse/category filters, KPI summary cards, Recharts bar visualization, data table, and Blob CSV/PDF downloads.
 - Updated `backend/tests/infrastructure.test.js` stub check to `/api/v1/settings` and added 12-scenario `backend/tests/reports.export.test.js`.
+
+
+---
+
+## Prompt 17/20 — External Integrations, File Uploads & System Settings (Completed)
+- Built storage abstraction (`cloudinary` optional + `local` fallback) and `/api/v1/files` upload/download/delete with strict MIME/extension/size validation and tenant isolation.
+- Extended `backend/src/utils/email.js` with Resend + SMTP (Nodemailer) + reusable templates + safe fallback mode.
+- Implemented `/api/v1/settings` for organization settings, personal user preferences, integration status, and test email.
+- Upgraded `frontend/src/pages/SettingsPage.jsx` with 4 working tabs (Organization, My Preferences, Integrations, File Attachments) and `FileAttachmentsPanel.jsx`.
+- Added `INTEGRATIONS.md`, updated `backend/.env.example`, and added `backend/tests/integrations.settings.test.js`.

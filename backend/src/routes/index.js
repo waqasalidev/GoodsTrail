@@ -24,6 +24,8 @@ import dashboardRoutes from '../modules/dashboard/dashboard.routes.js';
 import reportRoutes from '../modules/reports/report.routes.js';
 import analyticsRoutes from '../modules/analytics/analytics.routes.js';
 import auditLogRoutes from '../modules/auditLogs/auditLog.routes.js';
+import settingsRoutes from '../modules/settings/settings.routes.js';
+import fileRoutes from '../modules/files/file.routes.js';
 
 const router = Router();
 
@@ -34,7 +36,8 @@ router.use('/auth', authRoutes);
 router.use('/organizations', organizationRoutes);
 router.use('/users', userRoutes);
 router.use('/roles', roleRoutes);
-router.use('/settings', createNotImplementedRouter('Settings'));
+router.use('/settings', settingsRoutes);
+router.use('/files', fileRoutes);
 
 // Catalog & Network
 router.use('/products', productRoutes);
