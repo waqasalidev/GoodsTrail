@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   Package,
+  Warehouse,
+  Boxes,
   DollarSign,
   AlertTriangle,
+  PackageX,
   ClipboardList,
-  Clock,
   ShoppingCart,
-  Eye,
+  RefreshCw,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -21,117 +24,111 @@ import {
   Bar,
 } from 'recharts';
 import { api, getErrorMessage } from '../services/api';
-import { StatCard, ChartCard, Badge, Button, LoadingState, ErrorState } from '../components/ui';
+import {
+  fetchDashboardOverview,
+  fetchInventorySummary,
+  fetchOrderSummary,
+  fetchStockMovements,
+  fetchLowStock,
+  fetchRecentActivity,
+} from '../features/dashboard';
+import {
+  StatCard,
+  ChartCard,
+  FilterBar,
+  Select,
+  Input,
+  Badge,
+  Button,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '../components/ui';
 import { PageHeader } from '../layouts/components/PageHeader';
 
-// Clearly separated presentation sample data (only shown when user toggles "Preview Sample Data")
-const SAMPLE_DASHBOARD_DATA = {
-  kpis: {
-    totalProducts: 148,
-    totalWarehouses: 4,
-    totalInventoryValue: 482950,
-    lowStockCount: 6,
-    pendingPurchaseOrders: 9,
-    pendingSalesOrders: 14,
-    expiringBatchesCount: 5,
-  },
-  inventoryTrends: [
-    { date: '2026-12-10', inbound: 420, outbound: 310 },
-    { date: '2026-12-11', inbound: 380, outbound: 290 },
-    { date: '2026-12-12', inbound: 510, outbound: 405 },
-    { date: '2026-12-13', inbound: 290, outbound: 340 },
-    { date: '2026-12-14', inbound: 640, outbound: 460 },
-    { date: '2026-12-15', inbound: 520, outbound: 495 },
-    { date: '2026-12-16', inbound: 710, outbound: 530 },
-  ],
-  warehousePerformance: [
-    { code: 'WH-CEN', onHandQty: 4200, reservedQty: 680 },
-    { code: 'WH-EAST', onHandQty: 2850, reservedQty: 410 },
-    { code: 'WH-WEST', onHandQty: 3120, reservedQty: 520 },
-    { code: 'WH-COLD', onHandQty: 1640, reservedQty: 290 },
-  ],
-  expiringBatches: [
-    {
-      _id: 'sample-1',
-      batchNumber: 'BCH-2026-AMX9',
-      productId: { name: 'Amoxicillin 500mg' },
-      warehouseId: { code: 'WH-COLD' },
-      expiryDate: '2027-01-05',
-      availableQuantity: 240,
-    },
-    {
-      _id: 'sample-2',
-      batchNumber: 'BCH-2026-INS4',
-      productId: { name: 'Insulin Glargine Vial' },
-      warehouseId: { code: 'WH-CEN' },
-      expiryDate: '2027-01-12',
-      availableQuantity: 95,
-    },
-  ],
-  recentMovements: [
-    {
-      _id: 'mov-1',
-      type: 'RECEIVE',
-      quantity: 500,
-      productId: { name: 'Amoxicillin 500mg' },
-      batchId: { batchNumber: 'BCH-2026-AMX9' },
-      warehouseId: { code: 'WH-CEN' },
-      reason: 'PO-4019 Received',
-    },
-    {
-      _id: 'mov-2',
-      type: 'DISPATCH',
-      quantity: -120,
-      productId: { name: 'Surgical Gloves Box' },
-      batchId: { batchNumber: 'BCH-2026-GLV2' },
-      warehouseId: { code: 'WH-EAST' },
-      reason: 'SO-8821 Dispatched',
-    },
-  ],
-};
-
 export function DashboardPage() {
-  const [liveData, setLiveData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [useSamplePreview, setUseSamplePreview] = useState(false);
+  const [warehouseId, setWarehouseId] = useState('');
+  const [category, setCategory] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
-  const loadDashboard = () => {
-    setLoading(true);
-    setError('');
-    api
-      .get('/analytics/dashboard')
-      .then((res) => setLiveData(res.data.data))
-      .catch((err) => setError(getErrorMessage(err)))
-      .finally(() => setLoading(false));
+  const filterParams = {
+    ...(warehouseId ? { warehouseId } : {}),
+    ...(category ? { category } : {}),
+    ...(startDate ? { startDate } : {}),
+    ...(endDate ? { endDate } : {}),
   };
 
-  useEffect(() => {
-    loadDashboard();
-  }, []);
+  const warehousesQuery = useQuery({
+    queryKey: ['warehouses-filter'],
+    queryFn: () => api.get('/warehouses?limit=100').then((r) => r.data.data || []),
+  });
 
-  if (loading) return <LoadingState message="Loading supply chain overview..." rows={6} />;
-  if (error && !useSamplePreview) {
-    return <ErrorState message={error} onRetry={loadDashboard} />;
+  const overviewQuery = useQuery({
+    queryKey: ['dashboard', 'overview', filterParams],
+    queryFn: () => fetchDashboardOverview(filterParams),
+  });
+
+  const inventorySummaryQuery = useQuery({
+    queryKey: ['dashboard', 'inventory-summary', filterParams],
+    queryFn: () => fetchInventorySummary(filterParams),
+  });
+
+  const orderSummaryQuery = useQuery({
+    queryKey: ['dashboard', 'order-summary', filterParams],
+    queryFn: () => fetchOrderSummary(filterParams),
+  });
+
+  const movementsQuery = useQuery({
+    queryKey: ['dashboard', 'stock-movements', filterParams],
+    queryFn: () => fetchStockMovements(filterParams),
+  });
+
+  const lowStockQuery = useQuery({
+    queryKey: ['dashboard', 'low-stock', filterParams],
+    queryFn: () => fetchLowStock({ ...filterParams, limit: 8 }),
+  });
+
+  const activityQuery = useQuery({
+    queryKey: ['dashboard', 'recent-activity', filterParams],
+    queryFn: () => fetchRecentActivity({ ...filterParams, limit: 8 }),
+  });
+
+  const refetchAll = () => {
+    overviewQuery.refetch();
+    inventorySummaryQuery.refetch();
+    orderSummaryQuery.refetch();
+    movementsQuery.refetch();
+    lowStockQuery.refetch();
+    activityQuery.refetch();
+  };
+
+  if (overviewQuery.isLoading) {
+    return <LoadingState message="Loading live organization dashboard..." rows={6} />;
   }
 
-  const data = useSamplePreview ? SAMPLE_DASHBOARD_DATA : liveData;
-  const kpis = data?.kpis || {};
+  if (overviewQuery.isError) {
+    return <ErrorState message={getErrorMessage(overviewQuery.error)} onRetry={refetchAll} />;
+  }
+
+  const kpis = overviewQuery.data?.kpis || {};
+  const categories = overviewQuery.data?.availableCategories || [];
+  const invSummary = inventorySummaryQuery.data || {};
+  const orderSummary = orderSummaryQuery.data || {};
+  const movementTrends = movementsQuery.data?.trends || [];
+  const lowStockItems = lowStockQuery.data?.data || [];
+  const activities = activityQuery.data?.data || [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Supply Chain Overview"
-        subtitle="Real-time inventory health, order pipeline, and batch expiry intelligence."
+        subtitle="Live MongoDB-backed inventory, order pipeline, and traceability metrics."
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setUseSamplePreview((v) => !v)}
-            >
-              <Eye className="w-4 h-4" />
-              {useSamplePreview ? 'Show Live Data' : 'Preview Sample Data'}
+            <Button variant="outline" size="sm" onClick={refetchAll}>
+              <RefreshCw className="w-4 h-4" />
+              Refresh
             </Button>
             <Link to="/inventory">
               <Button variant="primary" size="sm">Manage Stock</Button>
@@ -143,56 +140,124 @@ export function DashboardPage() {
         }
       />
 
-      {useSamplePreview && (
-        <div className="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between">
-          <span>
-            <strong>Sample Preview Mode:</strong> Displaying illustrative presentation data, not live database records.
-          </span>
-          <button onClick={() => setUseSamplePreview(false)} className="underline font-semibold">
-            Exit Preview
-          </button>
+      {/* Real API Filters */}
+      <FilterBar>
+        <div className="w-full sm:w-48">
+          <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
+            <option value="">All Warehouses</option>
+            {(warehousesQuery.data || []).map((w) => (
+              <option key={w._id} value={w._id}>
+                {w.name} ({w.code})
+              </option>
+            ))}
+          </Select>
         </div>
-      )}
+        <div className="w-full sm:w-44">
+          <Select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All Categories</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            aria-label="Start date"
+          />
+          <span className="text-xs text-slate-400">to</span>
+          <Input
+            type="date"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            aria-label="End date"
+          />
+        </div>
+        {(warehouseId || category || startDate || endDate) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setWarehouseId('');
+              setCategory('');
+              setStartDate('');
+              setEndDate('');
+            }}
+          >
+            Clear Filters
+          </Button>
+        )}
+      </FilterBar>
 
-      {/* KPI Cards */}
+      {/* 8 Real KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Products"
           value={kpis.totalProducts ?? 0}
-          subtitle={`${kpis.totalWarehouses ?? 0} active warehouses`}
+          subtitle="Active catalog SKUs"
           icon={Package}
+          accent="navy"
+        />
+        <StatCard
+          title="Total Warehouses"
+          value={kpis.totalWarehouses ?? 0}
+          subtitle="Active storage facilities"
+          icon={Warehouse}
+          accent="teal"
+        />
+        <StatCard
+          title="Inventory Units"
+          value={Number(kpis.totalInventoryUnits || 0).toLocaleString()}
+          subtitle="On-hand physical units"
+          icon={Boxes}
           accent="navy"
         />
         <StatCard
           title="Inventory Value"
           value={`$${Number(kpis.totalInventoryValue || 0).toLocaleString()}`}
-          subtitle="On-hand valuation"
+          subtitle="Cost-basis valuation"
           icon={DollarSign}
           accent="emerald"
         />
         <StatCard
-          title="Low Stock Alerts"
-          value={kpis.lowStockCount ?? 0}
-          subtitle={`${kpis.expiringBatchesCount ?? 0} batches expiring in 30d`}
+          title="Low Stock Products"
+          value={kpis.lowStockProducts ?? 0}
+          subtitle="At or below reorder level"
           icon={AlertTriangle}
-          accent={kpis.lowStockCount > 0 ? 'amber' : 'teal'}
+          accent={kpis.lowStockProducts > 0 ? 'amber' : 'teal'}
         />
         <StatCard
-          title="Pending Orders"
-          value={(kpis.pendingPurchaseOrders ?? 0) + (kpis.pendingSalesOrders ?? 0)}
-          subtitle={`${kpis.pendingPurchaseOrders ?? 0} POs · ${kpis.pendingSalesOrders ?? 0} SOs`}
+          title="Out of Stock"
+          value={kpis.outOfStockProducts ?? 0}
+          subtitle="Zero available units"
+          icon={PackageX}
+          accent={kpis.outOfStockProducts > 0 ? 'rose' : 'teal'}
+        />
+        <StatCard
+          title="Pending Purchase Orders"
+          value={kpis.pendingPurchaseOrders ?? 0}
+          subtitle="Draft / Submitted / Approved"
           icon={ClipboardList}
           accent="teal"
+        />
+        <StatCard
+          title="Pending Sales Orders"
+          value={kpis.pendingSalesOrders ?? 0}
+          subtitle="Draft / Confirmed / Reserved"
+          icon={ShoppingCart}
+          accent="navy"
         />
       </div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard title="Inventory Overview" subtitle="14-day inbound vs outbound stock movements">
-          {data?.inventoryTrends?.length > 0 ? (
+        <ChartCard title="Stock Movement Trends" subtitle="Inbound vs outbound movement volume">
+          {movementTrends.length > 0 ? (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.inventoryTrends}>
+                <AreaChart data={movementTrends}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
@@ -203,119 +268,144 @@ export function DashboardPage() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-              No stock movements recorded in the last 14 days.
-            </div>
+            <EmptyState title="No stock movements yet" description="Receive or dispatch stock to view movement trends." />
           )}
         </ChartCard>
 
-        <ChartCard title="Warehouse Stock & Allocation" subtitle="On-hand vs reserved inventory by facility">
-          {data?.warehousePerformance?.length > 0 ? (
+        <ChartCard title="Inventory Value by Warehouse" subtitle="On-hand valuation across warehouses">
+          {(invSummary.valueByWarehouse || []).length > 0 ? (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.warehousePerformance}>
+                <BarChart data={invSummary.valueByWarehouse}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="code" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="onHandQty" name="On Hand" fill="#0f213d" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="reservedQty" name="Reserved" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="value" name="Value ($)" fill="#0f213d" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="onHandQty" name="Units" fill="#14b8a6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-              Receive stock into a warehouse to view distribution.
+            <EmptyState title="No warehouse inventory" description="Receive stock into a warehouse to view valuation." />
+          )}
+        </ChartCard>
+
+        <ChartCard title="Stock Distribution by Category" subtitle="Units held per product category">
+          {(invSummary.distributionByCategory || []).length > 0 ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={invSummary.distributionByCategory}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="category" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="units" name="Units" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+          ) : (
+            <EmptyState title="No category data" description="Add products and receive stock to view category distribution." />
+          )}
+        </ChartCard>
+
+        <ChartCard title="Monthly Order Trends" subtitle="Purchase orders vs sales orders by month">
+          {(orderSummary.monthlyOrderTrends || []).length > 0 ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={orderSummary.monthlyOrderTrends}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="purchaseOrders" name="Purchase Orders" fill="#0f213d" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="salesOrders" name="Sales Orders" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <EmptyState title="No order history" description="Create purchase or sales orders to view monthly trends." />
           )}
         </ChartCard>
       </div>
 
-      {/* Bottom Activity & Expiry Feeds */}
+      {/* Low Stock Alerts & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ChartCard
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-500" />
-              Expiring Batches (Next 30 Days)
-            </span>
-          }
+          title="Low Stock &amp; Out-of-Stock Alerts"
+          subtitle="Products at or below configured reorder level"
           actions={
-            <Link to="/batches" className="text-xs text-teal-600 hover:underline">
-              View all
+            <Link to="/reports" className="text-xs text-teal-600 hover:underline">
+              Full report
             </Link>
           }
         >
-          {data?.expiringBatches?.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {data.expiringBatches.map((b) => (
-                <div key={b._id} className="py-2.5 flex items-center justify-between">
-                  <div>
-                    <Link
-                      to={useSamplePreview ? '/batches' : `/batches/${b._id}`}
-                      className="font-mono text-xs font-semibold text-navy-900 dark:text-teal-400 hover:underline"
-                    >
-                      {b.batchNumber}
-                    </Link>
-                    <p className="text-xs text-slate-500">
-                      {b.productId?.name} · {b.warehouseId?.code}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                      {new Date(b.expiryDate).toLocaleDateString()}
-                    </p>
-                    <p className="text-xs text-slate-500">{b.availableQuantity} avail</p>
-                  </div>
-                </div>
-              ))}
+          {lowStockItems.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 uppercase">
+                    <th className="py-2">Product</th>
+                    <th className="py-2">Warehouse</th>
+                    <th className="py-2">Avail / Min</th>
+                    <th className="py-2">Alert</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {lowStockItems.map((item) => (
+                    <tr key={item._id}>
+                      <td className="py-2.5">
+                        <p className="font-medium text-slate-800 dark:text-slate-200">{item.productName}</p>
+                        <p className="text-xs font-mono text-slate-400">{item.sku}</p>
+                      </td>
+                      <td className="py-2.5 text-xs">{item.warehouseCode}</td>
+                      <td className="py-2.5 text-xs">
+                        <strong className="text-rose-600">{item.availableQty}</strong> / {item.reorderLevel}
+                      </td>
+                      <td className="py-2.5">
+                        <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
+                          {item.alertStatus}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
-            <p className="text-sm text-slate-400 py-8 text-center">No batches expiring soon.</p>
+            <EmptyState title="No low stock alerts" description="All stocked products are above reorder thresholds." />
           )}
         </ChartCard>
 
         <ChartCard
-          title={
-            <span className="inline-flex items-center gap-2">
-              <ShoppingCart className="w-4 h-4 text-teal-600" />
-              Recent Stock Activity
-            </span>
-          }
+          title="Recent Organization Activity"
+          subtitle="Live audit logs and stock movement events"
           actions={
             <Link to="/inventory" className="text-xs text-teal-600 hover:underline">
-              Full ledger
+              Stock ledger
             </Link>
           }
         >
-          {data?.recentMovements?.length > 0 ? (
+          {activities.length > 0 ? (
             <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {data.recentMovements.map((m) => (
-                <div key={m._id} className="py-2.5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      {m.productId?.name || 'Product'}{' '}
-                      <span className="font-mono text-slate-400">({m.batchId?.batchNumber})</span>
+              {activities.map((a) => (
+                <div key={`${a.kind}-${a.id}`} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                      {a.title}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      {m.warehouseId?.code} · {m.reason || m.referenceType}
+                    <p className="text-xs text-slate-500 truncate">
+                      {a.subtitle} · by {a.actor}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge status={m.type} />
-                    <span
-                      className={`text-xs font-mono font-semibold ${
-                        m.quantity >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                      }`}
-                    >
-                      {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
-                    </span>
-                  </div>
+                  <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                    {new Date(a.timestamp).toLocaleDateString()}
+                  </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-400 py-8 text-center">No recent movements.</p>
+            <EmptyState title="No recent activity" description="Actions across your organization will appear here." />
           )}
         </ChartCard>
       </div>

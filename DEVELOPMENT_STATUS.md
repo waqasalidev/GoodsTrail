@@ -28,9 +28,13 @@ Last Updated: 2026-12-17
   - Added multi-organization APIs (`POST/GET /organizations`, `GET/PATCH /organizations/:id`, `POST /organizations/:id/switch`), member management (`GET/PATCH/DELETE /organizations/:id/members`), and invitations (`POST/GET/DELETE /organizations/:id/invitations`, `POST /organizations/invitations/accept`) with last-owner protection and audit logging.
   - Added `OrgSwitcher` to `Header.jsx` and upgraded `TeamPage.jsx` with Members & Invitations tabs and permission-aware UI.
 
+- **Prompt 8 — Dashboard, Analytics & Real API Integration**:
+  - Built 6 MongoDB aggregation endpoints under `/api/v1/dashboard` (`overview`, `inventory-summary`, `order-summary`, `stock-movements`, `low-stock`, `recent-activity`) with `warehouseId`, `category`, `startDate`, `endDate`, and pagination support.
+  - Installed `@tanstack/react-query` and connected `DashboardPage.jsx` to live APIs with `FilterBar` filters, 8 real KPI cards, 4 Recharts analytics charts, Low-Stock Alerts table, and Recent Activity feed (removed all mock data).
+
 ## Verification Results
-- `npm run test:backend`: 25/25 tests passed across `infrastructure.test.js` (4), `auth.security.test.js` (5), `workflows.test.js` (9), and `tenant.rbac.test.js` (7).
-- `npm run build:frontend`: Passed (19.18s).
+- `npm run test:backend`: 27/27 tests passed across 5 suites (`infrastructure.test.js`, `auth.security.test.js`, `workflows.test.js`, `tenant.rbac.test.js`, `dashboard.test.js`).
+- `npm run build:frontend`: Passed.
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.

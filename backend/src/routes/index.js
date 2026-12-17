@@ -18,6 +18,7 @@ import salesOrderRoutes from '../modules/salesOrders/salesOrder.routes.js';
 import transferRoutes from '../modules/transfers/transfer.routes.js';
 import recallRoutes from '../modules/recalls/recall.routes.js';
 import notificationRoutes from '../modules/notifications/notification.routes.js';
+import dashboardRoutes from '../modules/dashboard/dashboard.routes.js';
 import analyticsRoutes from '../modules/analytics/analytics.routes.js';
 import auditLogRoutes from '../modules/auditLogs/auditLog.routes.js';
 
@@ -54,6 +55,7 @@ router.use('/recalls', recallRoutes);
 
 // Notifications, Reports & Audit
 router.use('/notifications', notificationRoutes);
+router.use('/dashboard', dashboardRoutes);
 router.use('/reports', createNotImplementedRouter('Reports'));
 router.use('/analytics', analyticsRoutes);
 router.use('/audit-logs', auditLogRoutes);

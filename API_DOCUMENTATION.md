@@ -70,7 +70,13 @@ Error responses follow:
 - `GET /transfers`, `POST /transfers`, `POST /transfers/:id/approve`, `POST /transfers/:id/dispatch`, `POST /transfers/:id/receive`
 - `GET /recalls`, `POST /recalls`, `PATCH /recalls/:id/status`
 
-### Notifications, Analytics & Audit
+### Dashboard, Notifications, Analytics & Audit
+- `GET /dashboard/overview` — Tenant-scoped KPIs (`totalProducts`, `totalWarehouses`, `totalInventoryUnits`, `totalInventoryValue`, `lowStockProducts`, `outOfStockProducts`, `pendingPurchaseOrders`, `pendingSalesOrders`, `expiringBatchesCount`). Supports `warehouseId`, `category`, `startDate`, `endDate`.
+- `GET /dashboard/inventory-summary` — Aggregated `valueByWarehouse`, `distributionByCategory`, and `healthBreakdown`.
+- `GET /dashboard/order-summary` — PO/SO counts by status, `monthlyOrderTrends`, and `recentOrders`.
+- `GET /dashboard/stock-movements` — Daily inbound/outbound movement trends.
+- `GET /dashboard/low-stock` — Paginated low-stock & out-of-stock alerts.
+- `GET /dashboard/recent-activity` — Paginated organization activity feed (`StockMovement` + `AuditLog`).
 - `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
 - `GET /analytics/dashboard`
 - `GET /audit-logs`
