@@ -22,13 +22,13 @@ See [SETUP_GUIDE.md](./SETUP_GUIDE.md) for local setup and [DEPLOYMENT_GUIDE.md]
 
 ```bash
 # Backend
-cd server
+cd backend
 cp .env.example .env
 npm install
 npm run dev
 
 # Frontend
-cd client
+cd frontend
 cp .env.example .env
 npm install
 npm run dev

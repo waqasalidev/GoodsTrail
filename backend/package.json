@@ -1,5 +1,5 @@
 {
-  "name": "traceflow-server",
+  "name": "traceflow-backend",
   "version": "1.0.0",
   "description": "TraceFlow Multi-Tenant Inventory Traceability & Supply Chain SaaS Backend",
   "type": "module",

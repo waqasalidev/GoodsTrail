@@ -1,0 +1,46 @@
+import { Router } from 'express';
+import { getHealthStatus } from '../controllers/health.controller.js';
+import authRoutes from '../modules/auth/auth.routes.js';
+import organizationRoutes from '../modules/organizations/organization.routes.js';
+import userRoutes from '../modules/users/user.routes.js';
+import roleRoutes from '../modules/roles/role.routes.js';
+import warehouseRoutes from '../modules/warehouses/warehouse.routes.js';
+import locationRoutes from '../modules/locations/location.routes.js';
+import productRoutes from '../modules/products/product.routes.js';
+import supplierRoutes from '../modules/suppliers/supplier.routes.js';
+import customerRoutes from '../modules/customers/customer.routes.js';
+import inventoryRoutes from '../modules/inventory/inventory.routes.js';
+import batchRoutes from '../modules/batches/batch.routes.js';
+import stockMovementRoutes from '../modules/stockMovements/stockMovement.routes.js';
+import purchaseOrderRoutes from '../modules/purchaseOrders/purchaseOrder.routes.js';
+import salesOrderRoutes from '../modules/salesOrders/salesOrder.routes.js';
+import transferRoutes from '../modules/transfers/transfer.routes.js';
+import recallRoutes from '../modules/recalls/recall.routes.js';
+import notificationRoutes from '../modules/notifications/notification.routes.js';
+import analyticsRoutes from '../modules/analytics/analytics.routes.js';
+import auditLogRoutes from '../modules/auditLogs/auditLog.routes.js';
+
+const router = Router();
+
+router.get('/health', getHealthStatus);
+router.use('/auth', authRoutes);
+router.use('/organizations', organizationRoutes);
+router.use('/users', userRoutes);
+router.use('/roles', roleRoutes);
+router.use('/warehouses', warehouseRoutes);
+router.use('/locations', locationRoutes);
+router.use('/products', productRoutes);
+router.use('/suppliers', supplierRoutes);
+router.use('/customers', customerRoutes);
+router.use('/inventory', inventoryRoutes);
+router.use('/batches', batchRoutes);
+router.use('/stock-movements', stockMovementRoutes);
+router.use('/purchase-orders', purchaseOrderRoutes);
+router.use('/sales-orders', salesOrderRoutes);
+router.use('/transfers', transferRoutes);
+router.use('/recalls', recallRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/analytics', analyticsRoutes);
+router.use('/audit-logs', auditLogRoutes);
+
+export default router;

@@ -1,39 +1,31 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { AppLayout } from './layouts/AppLayout';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { OnboardingPage } from './pages/auth/OnboardingPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { ProductsPage } from './pages/ProductsPage';
-import { ProductDetailsPage } from './pages/ProductDetailsPage';
-import { WarehousesPage } from './pages/WarehousesPage';
-import { WarehouseDetailsPage } from './pages/WarehouseDetailsPage';
-import { SuppliersPage } from './pages/SuppliersPage';
-import { CustomersPage } from './pages/CustomersPage';
-import { InventoryPage } from './pages/InventoryPage';
-import { BatchesPage } from './pages/BatchesPage';
-import { BatchDetailsPage } from './pages/BatchDetailsPage';
-import { PurchaseOrdersPage } from './pages/PurchaseOrdersPage';
-import { SalesOrdersPage } from './pages/SalesOrdersPage';
-import { TransfersPage } from './pages/TransfersPage';
-import { TraceabilityPage } from './pages/TraceabilityPage';
-import { RecallsPage } from './pages/RecallsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { TeamPage } from './pages/TeamPage';
-import { SettingsPage } from './pages/SettingsPage';
+import { AppLayout } from '../layouts/AppLayout';
+import { ProtectedRoute } from './ProtectedRoute';
+import { LoginPage } from '../pages/auth/LoginPage';
+import { RegisterPage } from '../pages/auth/RegisterPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
+import { OnboardingPage } from '../pages/auth/OnboardingPage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { ProductsPage } from '../pages/ProductsPage';
+import { ProductDetailsPage } from '../pages/ProductDetailsPage';
+import { WarehousesPage } from '../pages/WarehousesPage';
+import { WarehouseDetailsPage } from '../pages/WarehouseDetailsPage';
+import { SuppliersPage } from '../pages/SuppliersPage';
+import { CustomersPage } from '../pages/CustomersPage';
+import { InventoryPage } from '../pages/InventoryPage';
+import { BatchesPage } from '../pages/BatchesPage';
+import { BatchDetailsPage } from '../pages/BatchDetailsPage';
+import { PurchaseOrdersPage } from '../pages/PurchaseOrdersPage';
+import { SalesOrdersPage } from '../pages/SalesOrdersPage';
+import { TransfersPage } from '../pages/TransfersPage';
+import { TraceabilityPage } from '../pages/TraceabilityPage';
+import { RecallsPage } from '../pages/RecallsPage';
+import { NotificationsPage } from '../pages/NotificationsPage';
+import { ReportsPage } from '../pages/ReportsPage';
+import { TeamPage } from '../pages/TeamPage';
+import { SettingsPage } from '../pages/SettingsPage';
 
-function ProtectedRoute({ children }) {
-  const isAuthenticated = useSelector((s) => s.auth.isAuthenticated);
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-}
-
-export default function App() {
+export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
