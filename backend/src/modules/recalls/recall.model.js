@@ -14,6 +14,16 @@ const recallSchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
     },
+    title: {
+      type: String,
+      trim: true,
+      default: 'Product Batch Recall',
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     batchId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Batch',
@@ -25,6 +35,9 @@ const recallSchema = new mongoose.Schema(
       ref: 'Product',
       required: true,
     },
+    affectedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+    affectedBatches: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Batch' }],
+    affectedWarehouses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse' }],
     reason: {
       type: String,
       required: true,
@@ -37,8 +50,8 @@ const recallSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['INITIATED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'],
-      default: 'INITIATED',
+      enum: ['DRAFT', 'ACTIVE', 'INITIATED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'CANCELLED'],
+      default: 'ACTIVE',
       index: true,
     },
     quarantinedQty: {
@@ -61,6 +74,12 @@ const recallSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
     },
+    resolvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    resolvedAt: Date,
+    cancelledAt: Date,
     resolutionNotes: String,
   },
   { timestamps: true }

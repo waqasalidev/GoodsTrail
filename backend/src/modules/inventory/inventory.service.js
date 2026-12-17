@@ -766,3 +766,76 @@ export const adjustStock = async ({
 
   return res;
 };
+
+export const quarantineBatchStock = async ({
+  organizationId,
+  batchId,
+  reason = 'Batch recalled',
+  performedBy = null,
+}) => {
+  return runWithTransaction(async (session) => {
+    const batch = await withSession(
+      Batch.findOne({ _id: batchId, organizationId }),
+      session
+    );
+    if (!batch) throw new AppError('Batch not found', 404, 'BATCH_NOT_FOUND');
+
+    const qtyToQuarantine = batch.availableQuantity || 0;
+    batch.status = 'RECALLED';
+    batch.availableQuantity = 0;
+    await batch.save(session ? { session } : undefined);
+
+    let inv = null;
+    if (qtyToQuarantine > 0) {
+      const prevInv = await withSession(
+        Inventory.findOne({
+          organizationId,
+          productId: batch.productId,
+          warehouseId: batch.warehouseId,
+        }).lean(),
+        session
+      );
+      const qtyBefore = prevInv?.onHandQty || 0;
+
+      inv = await Inventory.findOneAndUpdate(
+        {
+          organizationId,
+          productId: batch.productId,
+          warehouseId: batch.warehouseId,
+          availableQty: { $gte: qtyToQuarantine },
+        },
+        {
+          $inc: {
+            availableQty: -qtyToQuarantine,
+            quarantinedQty: qtyToQuarantine,
+          },
+          $set: { lastMovementAt: new Date() },
+        },
+        { new: true, ...(session ? { session } : {}) }
+      );
+
+      await StockMovement.create(
+        [
+          {
+            organizationId,
+            productId: batch.productId,
+            warehouseId: batch.warehouseId,
+            batchId: batch._id,
+            type: 'RECALL_QUARANTINE',
+            direction: 'NEUTRAL',
+            quantity: -qtyToQuarantine,
+            quantityBefore: qtyBefore,
+            quantityAfter: inv?.onHandQty || qtyBefore,
+            balanceAfter: inv?.onHandQty || qtyBefore,
+            referenceType: 'RECALL',
+            reason: `Batch recalled: ${reason}`,
+            performedBy,
+          },
+        ],
+        session ? { session } : undefined
+      );
+    }
+
+    return { batch, inventory: inv, quarantinedQty: qtyToQuarantine };
+  });
+};

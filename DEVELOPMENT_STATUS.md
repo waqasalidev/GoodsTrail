@@ -59,8 +59,13 @@ Last Updated: 2026-12-17
   - Implemented `POST /api/v1/batches`, `GET /api/v1/batches/expiring?days=30|7`, `GET /api/v1/batches/expired`, `GET /api/v1/batches/:id/timeline`, and `PATCH /api/v1/batches/:id/status` with audit logging.
   - Upgraded `BatchesPage.jsx` (Expiry Control tabs, Create Batch modal, Quarantine action) and `BatchDetailsPage.jsx` (timeline & related SOs).
 
+- **Prompt 14 — QR Codes, Barcode Scanning & Product Recall Management**:
+  - Added `/api/v1/codes` (`POST /products/:id`, `POST /batches/:id`, `POST /warehouses/:id`, `GET /lookup/:code`) using non-sensitive `traceflow://TYPE/ID` payloads and tenant-scoped resolution.
+  - Added `quarantineBatchStock` to `inventory.service.js` and full Recall lifecycle (`/api/v1/recalls`, `/:id`, `/:id/activate`, `/:id/resolve`, `/:id/cancel`) with audit logs.
+  - Built `ScannerPage.jsx` (`/scanner`), `RecallDetailsPage.jsx` (`/recalls/:id`), printable `QrModal.jsx`, and upgraded `RecallsPage.jsx`.
+
 ## Verification Results
-- `npm run test:backend`: 46/46 tests passed across 10 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`, `batches.fefo`).
+- `npm run test:backend`: 49/49 tests passed across 11 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`, `batches.fefo`, `codes.recalls`).
 - `npm run build:frontend`: Passed.
 
 ## Deployment Status

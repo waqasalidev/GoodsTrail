@@ -13,6 +13,7 @@ import supplierRoutes from '../modules/suppliers/supplier.routes.js';
 import customerRoutes from '../modules/customers/customer.routes.js';
 import inventoryRoutes from '../modules/inventory/inventory.routes.js';
 import batchRoutes from '../modules/batches/batch.routes.js';
+import codeRoutes from '../modules/codes/code.routes.js';
 import stockMovementRoutes from '../modules/stockMovements/stockMovement.routes.js';
 import purchaseOrderRoutes from '../modules/purchaseOrders/purchaseOrder.routes.js';
 import salesOrderRoutes from '../modules/salesOrders/salesOrder.routes.js';
@@ -45,6 +46,7 @@ router.use('/locations', locationRoutes);
 // Inventory, Batches & Traceability
 router.use('/inventory', inventoryRoutes);
 router.use('/batches', batchRoutes);
+router.use('/codes', codeRoutes);
 router.use('/stock-movements', stockMovementRoutes);
 router.use('/traceability', createNotImplementedRouter('Traceability'));
 

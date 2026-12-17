@@ -13,6 +13,7 @@ import {
   ShoppingCart,
   ArrowLeftRight,
   GitBranch,
+  QrCode,
   AlertTriangle,
   BarChart3,
   ShieldCheck,
@@ -60,6 +61,7 @@ const NAV_GROUPS = [
     label: 'Traceability & Risk',
     items: [
       { to: '/traceability', label: 'Traceability', icon: GitBranch },
+      { to: '/scanner', label: 'QR & Barcode Scan', icon: QrCode },
       { to: '/recalls', label: 'Recalls', icon: AlertTriangle },
     ],
   },

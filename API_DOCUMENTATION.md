@@ -72,7 +72,9 @@ Error responses follow:
 - `GET /sales-orders`, `POST /sales-orders`, `GET /sales-orders/:id`, `PATCH /sales-orders/:id`, `POST /sales-orders/:id/confirm` (reserves stock), `POST /sales-orders/:id/fulfill` (supports partial fulfillment), `POST /sales-orders/:id/cancel` (releases remaining reservations), `POST /sales-orders/:id/reserve`, `POST /sales-orders/:id/dispatch`, `POST /sales-orders/:id/deliver`
 - `GET /customers`, `POST /customers`, `GET /customers/:id`, `PATCH /customers/:id`, `DELETE /customers/:id` (safe archival)
 - `GET /transfers`, `POST /transfers`, `POST /transfers/:id/approve`, `POST /transfers/:id/dispatch`, `POST /transfers/:id/receive`
-- `GET /recalls`, `POST /recalls`, `PATCH /recalls/:id/status`
+- `POST /codes/products/:productId`, `POST /codes/batches/:batchId`, `POST /codes/warehouses/:warehouseId` — Generate non-sensitive QR payloads (`traceflow://TYPE/ID`) and printable label metadata.
+- `GET /codes/lookup/:code` — Tenant-scoped lookup by QR URI, SKU, barcode, batch number, or warehouse code.
+- `GET /recalls`, `POST /recalls` (supports `DRAFT` or `ACTIVE`), `GET /recalls/:id`, `POST /recalls/:id/activate`, `POST /recalls/:id/resolve`, `POST /recalls/:id/cancel`, `PATCH /recalls/:id/status`
 
 ### Dashboard, Notifications, Analytics & Audit
 - `GET /dashboard/overview` — Tenant-scoped KPIs (`totalProducts`, `totalWarehouses`, `totalInventoryUnits`, `totalInventoryValue`, `lowStockProducts`, `outOfStockProducts`, `pendingPurchaseOrders`, `pendingSalesOrders`, `expiringBatchesCount`). Supports `warehouseId`, `category`, `startDate`, `endDate`.

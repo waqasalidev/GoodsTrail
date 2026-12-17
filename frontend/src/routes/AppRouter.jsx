@@ -22,7 +22,9 @@ import { PurchaseOrdersPage } from '../pages/PurchaseOrdersPage';
 import { SalesOrdersPage } from '../pages/SalesOrdersPage';
 import { TransfersPage } from '../pages/TransfersPage';
 import { TraceabilityPage } from '../pages/TraceabilityPage';
+import { ScannerPage } from '../pages/ScannerPage';
 import { RecallsPage } from '../pages/RecallsPage';
+import { RecallDetailsPage } from '../pages/RecallDetailsPage';
 import { NotificationsPage } from '../pages/NotificationsPage';
 import { ReportsPage } from '../pages/ReportsPage';
 import { TeamPage } from '../pages/TeamPage';
@@ -70,7 +72,9 @@ export function AppRouter() {
           <Route path="sales-orders" element={<SalesOrdersPage />} />
           <Route path="transfers" element={<TransfersPage />} />
           <Route path="traceability" element={<TraceabilityPage />} />
+          <Route path="scanner" element={<ScannerPage />} />
           <Route path="recalls" element={<RecallsPage />} />
+          <Route path="recalls/:id" element={<RecallDetailsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="team" element={<TeamPage />} />
