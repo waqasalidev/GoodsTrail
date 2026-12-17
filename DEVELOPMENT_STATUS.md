@@ -78,3 +78,11 @@ Last Updated: 2026-12-17
 
 ## Required User Actions
 - Confirm readiness for Prompt 3 (or provide MongoDB Atlas / hosting credentials when ready to deploy).
+
+
+---
+
+## Prompt 16/20 — Reports, Analytics & Data Export (Completed)
+- Implemented 9 tenant-scoped MongoDB report endpoints + streaming CSV/PDF export (`pdfkit`) under `/api/v1/reports`.
+- Upgraded `frontend/src/pages/ReportsPage.jsx` with TanStack Query, 9 report tabs, date/warehouse/category filters, KPI summary cards, Recharts bar visualization, data table, and Blob CSV/PDF downloads.
+- Updated `backend/tests/infrastructure.test.js` stub check to `/api/v1/settings` and added 12-scenario `backend/tests/reports.export.test.js`.

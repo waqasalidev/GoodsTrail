@@ -87,3 +87,25 @@ Error responses follow:
 - Socket.IO: authenticated handshake (`auth: { token, organizationId }`), joins `org:<organizationId>` and `user:<userId>` rooms, emits `notification:new`.
 - `GET /analytics/dashboard`
 - `GET /audit-logs`
+
+
+---
+
+## Reports, Analytics & Data Export (`/api/v1/reports`) — Prompt 16
+
+All report endpoints require `authenticate` and `analytics.read` permission, and are strictly scoped to `req.organizationId`.
+
+### Endpoints
+- `GET /api/v1/reports/inventory` — Current stock by product & warehouse with unit cost valuation
+- `GET /api/v1/reports/stock-movements` — Immutable stock movement ledger report with type summary
+- `GET /api/v1/reports/sales` — Sales order lifecycle, fulfillment counts, and top products
+- `GET /api/v1/reports/purchases` — Purchase order lifecycle, ordered vs. received quantities & values
+- `GET /api/v1/reports/warehouse` — Warehouse-level stock & valuation breakdown
+- `GET /api/v1/reports/low-stock` — Active products at or below `minStockLevel` (`OUT_OF_STOCK` / `LOW_STOCK`)
+- `GET /api/v1/reports/expiry` — Expired, expiring-within-30-days, and quarantined batches
+- `GET /api/v1/reports/recalls` — Recall summary, quarantined & dispatched quantities
+- `GET /api/v1/reports/valuation` — Weighted unit cost valuation (`onHandQty * product.unitCost`)
+- `GET /api/v1/reports/:type/export?format=csv|pdf` — Streams CSV (`text/csv`) or PDF (`application/pdf`, generated via `pdfkit`, bounded to 5,000 rows)
+
+### Supported Query Filters
+- `warehouseId`, `productId`, `supplierId`, `customerId`, `category`, `status`, `startDate`, `endDate`, `page`, `limit`

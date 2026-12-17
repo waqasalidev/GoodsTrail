@@ -51,3 +51,13 @@ backend/
 - **API Base Path**: `/api/v1` with `/api/v1/health` and `/health` health checks.
 - **Tenant Isolation**: Every tenant-owned collection carries `organizationId`, derived exclusively from verified server-side JWT/membership context (`req.organizationId` enforced by `auth` and `tenant` middleware).
 - **Inventory & Traceability**: Immutable `StockMovement` ledger, atomic conditional updates, idempotency keys, FEFO/FIFO allocation, and recall quarantine enforcement.
+
+
+## Reporting & Export Architecture (Prompt 16)
+- **Aggregations**: `backend/src/modules/reports/report.service.js` executes tenant-scoped MongoDB aggregation pipelines (`new mongoose.Types.ObjectId(organizationId)`) across `Inventory`, `StockMovement`, `SalesOrder`, `PurchaseOrder`, `Batch`, and `Recall`.
+- **Metric Formulas**:
+  - `valuation = onHandQty * product.unitCost`
+  - `availableQty = onHandQty - reservedQty - quarantinedQty`
+  - `receivedPurchaseValue = sum(items.receivedQty * items.unitPrice)`
+  - `shippedValue = sum(items.shippedQty * items.unitPrice)`
+- **Bounded Streaming Exports**: CSV escaping and `pdfkit` PDF streaming write directly to the HTTP response without creating temporary files on disk, capped at `MAX_EXPORT_ROWS = 5000`.
