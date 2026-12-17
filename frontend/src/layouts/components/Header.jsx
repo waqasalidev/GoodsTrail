@@ -1,0 +1,34 @@
+import { Menu } from 'lucide-react';
+import { useDispatch } from 'react-redux';
+import { setMobileSidebarOpen } from '../../store/uiSlice';
+import { Breadcrumbs } from './Breadcrumbs';
+import { GlobalSearch } from './GlobalSearch';
+import { ThemeToggle } from './ThemeToggle';
+import { NotificationPanel } from './NotificationPanel';
+import { UserProfileMenu } from './UserProfileMenu';
+
+export function Header({ user, onLogout }) {
+  const dispatch = useDispatch();
+
+  return (
+    <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          onClick={() => dispatch(setMobileSidebarOpen(true))}
+          className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <Breadcrumbs />
+      </div>
+
+      <div className="flex items-center gap-2 sm:gap-3">
+        <GlobalSearch />
+        <ThemeToggle />
+        <NotificationPanel />
+        <UserProfileMenu user={user} onLogout={onLogout} />
+      </div>
+    </header>
+  );
+}

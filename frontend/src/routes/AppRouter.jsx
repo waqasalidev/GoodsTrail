@@ -68,6 +68,7 @@ export function AppRouter() {
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="employees" element={<TeamPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 
