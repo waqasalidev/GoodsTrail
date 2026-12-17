@@ -27,7 +27,15 @@ import {
 } from '../modules/inventory/inventory.service.js';
 
 export const DEMO_ORG_SLUG = 'northstar-distribution-group';
-export const DEMO_PASSWORD = 'NorthstarDemo#2026';
+export const DEMO_PASSWORD = process.env.DEMO_SEED_PASSWORD || 'NorthstarDemo#2026';
+
+const assertDemoAllowed = () => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED_IN_PRODUCTION !== 'true') {
+    throw new Error(
+      'Demo seed and reset are blocked in production. Set ALLOW_DEMO_SEED_IN_PRODUCTION=true only in a dedicated demo environment.'
+    );
+  }
+};
 
 export const DEMO_ACCOUNTS = [
   { name: 'Elena Vance', email: 'owner@northstar.demo', role: ROLES.OWNER },
@@ -38,6 +46,7 @@ export const DEMO_ACCOUNTS = [
 ];
 
 export const resetNorthstarDemo = async () => {
+  assertDemoAllowed();
   const existingOrg = await Organization.findOne({ slug: DEMO_ORG_SLUG });
   if (!existingOrg) return;
 
@@ -63,6 +72,7 @@ export const resetNorthstarDemo = async () => {
 };
 
 export const seedNorthstarDemo = async ({ reset = false } = {}) => {
+  assertDemoAllowed();
   if (reset) {
     await resetNorthstarDemo();
   }

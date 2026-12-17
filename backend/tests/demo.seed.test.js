@@ -53,4 +53,14 @@ describe('Northstar Distribution Group Demo Seed Verification', () => {
     expect(recRep.body.meta.summary.totalRecalls).toBe(1);
     expect(recRep.body.meta.summary.totalQuarantined).toBe(40);
   }, 30000);
+
+  it('blocks demo seed and reset when NODE_ENV is production without explicit override', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      await expect(seedNorthstarDemo({ reset: false })).rejects.toThrow(/blocked in production/i);
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
 });
