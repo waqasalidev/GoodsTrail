@@ -112,3 +112,11 @@ Last Updated: 2026-12-17
 - Hardened `backend/src/config/db.js` (connection retries + timeouts), `backend/src/server.js` (`0.0.0.0` binding + forced shutdown guard), and `backend/package.json` (`engines.node >= 20.0.0`).
 - Added `frontend/vercel.json`, `render.yaml`, `.github/workflows/ci.yml`, `DEPLOYMENT_GUIDE.md`, and `PRODUCTION_READINESS_REPORT.md`.
 - Configured Vite `manualChunks` in `frontend/vite.config.js` to split vendor bundles cleanly.
+
+
+---
+
+## Prompt 20/20 — Final Product Polish, Demo Data & Portfolio Presentation (Completed)
+- Built repeatable **Northstar Distribution Group** demo seed (`backend/src/scripts/seedDemo.js`, `npm run seed:demo`, `npm run seed:demo:reset`) with 5 role accounts, 3 warehouses, 4 products, batches, POs, SOs, active recall, notifications, and audit logs, verified by `backend/tests/demo.seed.test.js`.
+- Created portfolio & documentation suite: `README.md` (with Mermaid diagram), `PROJECT_CASE_STUDY.md`, `FEATURES_OVERVIEW.md`, `ARCHITECTURE_OVERVIEW.md`, `INTERVIEW_PREPARATION.md`, and `FINAL_PROJECT_REPORT.md`.
+- Verified **16/16 backend test suites (80/80 tests)** and **chunked Vite production build** (0 errors).

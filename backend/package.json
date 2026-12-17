@@ -11,7 +11,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:demo": "node src/scripts/seedDemo.js",
+    "seed:demo:reset": "node src/scripts/seedDemo.js --reset"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
