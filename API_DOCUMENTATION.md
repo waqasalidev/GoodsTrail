@@ -40,8 +40,11 @@ Error responses follow:
 - `POST /auth/reset-password` — Reset password using token.
 - `POST /auth/verify-email` — Verify email with token.
 
-### Organizations, Users & Roles
+### Organizations, Memberships, Invitations & Roles
+- `GET /organizations`, `POST /organizations`, `GET /organizations/:id`, `PATCH /organizations/:id`, `POST /organizations/:id/switch`
 - `GET /organizations/current`, `PATCH /organizations/current`
+- `GET /organizations/:id/members`, `PATCH /organizations/:id/members/:memberId`, `DELETE /organizations/:id/members/:memberId`
+- `GET /organizations/:id/invitations`, `POST /organizations/:id/invitations`, `DELETE /organizations/:id/invitations/:invitationId`, `POST /organizations/invitations/accept`
 - `GET /users`, `POST /users`, `PATCH /users/:id`
 - `GET /roles`, `POST /roles`, `PATCH /roles/:id`
 

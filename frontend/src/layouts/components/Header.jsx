@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { setMobileSidebarOpen } from '../../store/uiSlice';
 import { Breadcrumbs } from './Breadcrumbs';
+import { OrgSwitcher } from './OrgSwitcher';
 import { GlobalSearch } from './GlobalSearch';
 import { ThemeToggle } from './ThemeToggle';
 import { NotificationPanel } from './NotificationPanel';
@@ -20,6 +21,7 @@ export function Header({ user, onLogout }) {
         >
           <Menu className="w-5 h-5" />
         </button>
+        <OrgSwitcher />
         <Breadcrumbs />
       </div>
 

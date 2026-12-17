@@ -88,6 +88,15 @@ export const updateUser = async (organizationId, targetUserId, payload, actorId)
 
   if (!user) throw new AppError('User not found in organization', 404, 'USER_NOT_FOUND');
 
+  const membershipUpdate = {};
+  if (payload.role) membershipUpdate.role = payload.role;
+  if (payload.isActive !== undefined) {
+    membershipUpdate.status = payload.isActive ? 'ACTIVE' : 'SUSPENDED';
+  }
+  if (Object.keys(membershipUpdate).length > 0) {
+    await Membership.updateOne({ organizationId, userId: user._id }, { $set: membershipUpdate });
+  }
+
   await recordAudit({
     organizationId,
     userId: actorId,

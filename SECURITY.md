@@ -1,6 +1,10 @@
 # TraceFlow — Security Architecture
 
-1. **Tenant Isolation**: `req.organizationId` is derived solely from the verified JWT and server-side `User` + `Organization` lookup in `middleware/auth.js`. Client-supplied `organizationId` values are ignored.
+1. **Tenant Isolation & Membership Enforcement**:
+   - `req.organizationId` is derived solely from the verified JWT/header and server-side `Membership` lookup (`status: 'ACTIVE'`) in [auth.js](file:///d:/TraceFlow/backend/src/middleware/auth.js). Client-supplied `organizationId` payloads are ignored, and suspended or non-member access is rejected (`403 MEMBERSHIP_REQUIRED` / `403 MEMBERSHIP_SUSPENDED`).
+   - Reusable `tenantQuery.js` helpers (`findTenantDoc`, `updateTenantDoc`, `deleteTenantDoc`) enforce `organizationId` on every query.
+   - Last-owner protection prevents removing, demoting, or suspending the sole active `OWNER` of an organization.
+   - Invitations use single-use SHA-256 hashed tokens with 7-day expiry and strict email identity verification on acceptance.
 2. **Authentication & Token Hygiene**:
    - Passwords hashed with `bcryptjs` (12 salt rounds); `passwordHash` has `select: false`.
    - Short-lived JWT access tokens (`15m`, `JWT_ACCESS_SECRET`) kept in frontend memory only (never in `localStorage`) + rotating refresh tokens (`7d`, `JWT_REFRESH_SECRET`) stored as SHA-256 hashes in MongoDB and delivered via `HttpOnly`, `SameSite` cookies (`COOKIE_SECURE=true` in production).

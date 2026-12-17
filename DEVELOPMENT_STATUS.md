@@ -23,9 +23,14 @@ Last Updated: 2026-12-17
   - Removed refresh/access token storage from `localStorage` in `frontend/src/store/authSlice.js`; access tokens live in Redux memory and refresh silently via the `HttpOnly` cookie on page reload.
   - Added `confirmPassword` validation to `RegisterPage.jsx`.
 
+- **Prompt 7 — Multi-Tenant Organization Isolation & RBAC**:
+  - Enforced server-side `Membership` verification (`ACTIVE` status) in `backend/src/middleware/auth.js` and added `tenantQuery.js` helpers.
+  - Added multi-organization APIs (`POST/GET /organizations`, `GET/PATCH /organizations/:id`, `POST /organizations/:id/switch`), member management (`GET/PATCH/DELETE /organizations/:id/members`), and invitations (`POST/GET/DELETE /organizations/:id/invitations`, `POST /organizations/invitations/accept`) with last-owner protection and audit logging.
+  - Added `OrgSwitcher` to `Header.jsx` and upgraded `TeamPage.jsx` with Members & Invitations tabs and permission-aware UI.
+
 ## Verification Results
-- `npm run test:backend`: 18/18 tests passed across `infrastructure.test.js` (4), `auth.security.test.js` (5), and `workflows.test.js` (9).
-- `npm run build:frontend`: Passed (verified after final frontend edits).
+- `npm run test:backend`: 25/25 tests passed across `infrastructure.test.js` (4), `auth.security.test.js` (5), `workflows.test.js` (9), and `tenant.rbac.test.js` (7).
+- `npm run build:frontend`: Passed (19.18s).
 
 ## Deployment Status
 - Local build & integration tests verified after restructuring into `frontend/` and `backend/`. Ready for cloud deployment or Prompt 3.
