@@ -46,6 +46,10 @@ const batchSchema = new mongoose.Schema(
       type: Date,
       index: true,
     },
+    receivedDate: {
+      type: Date,
+      default: Date.now,
+    },
     initialQuantity: {
       type: Number,
       required: true,
@@ -68,11 +72,15 @@ const batchSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['ACTIVE', 'QUARANTINED', 'EXPIRED', 'RECALLED'],
+      enum: ['ACTIVE', 'EXPIRING_SOON', 'EXPIRED', 'QUARANTINED', 'RECALLED', 'DEPLETED'],
       default: 'ACTIVE',
       index: true,
     },
     notes: String,
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
   },
   { timestamps: true }
 );

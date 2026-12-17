@@ -54,8 +54,13 @@ Last Updated: 2026-12-17
   - Implemented full SO lifecycle (`DRAFT`, `CONFIRMED`, `RESERVED`, `PARTIALLY_FULFILLED`, `FULFILLED`, `DISPATCHED`, `DELIVERED`, `CANCELLED`) with stock reservation on confirm, partial fulfillment, and reservation release on cancel.
   - Added `GET /customers/:id` & `DELETE /customers/:id` archival, and upgraded `PurchaseOrdersPage.jsx`, `SalesOrdersPage.jsx`, `CustomersPage.jsx`, and `CustomerDetailsPage.jsx`.
 
+- **Prompt 13 — Batch Tracking, Lot Management & Expiry Control**:
+  - Enhanced `Batch` model (`receivedDate`, `EXPIRING_SOON`, `DEPLETED`, `createdBy`) and enforced FEFO expiry-exclusion & auto-depletion in `inventory.service.js`.
+  - Implemented `POST /api/v1/batches`, `GET /api/v1/batches/expiring?days=30|7`, `GET /api/v1/batches/expired`, `GET /api/v1/batches/:id/timeline`, and `PATCH /api/v1/batches/:id/status` with audit logging.
+  - Upgraded `BatchesPage.jsx` (Expiry Control tabs, Create Batch modal, Quarantine action) and `BatchDetailsPage.jsx` (timeline & related SOs).
+
 ## Verification Results
-- `npm run test:backend`: 43/43 tests passed across 9 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`).
+- `npm run test:backend`: 46/46 tests passed across 10 suites (`infrastructure`, `auth.security`, `workflows`, `tenant.rbac`, `dashboard`, `products.categories`, `warehouses.suppliers`, `inventory.engine`, `orders.lifecycle`, `batches.fefo`).
 - `npm run build:frontend`: Passed.
 
 ## Deployment Status

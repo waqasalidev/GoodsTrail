@@ -187,12 +187,14 @@ export const reserveStock = async ({
 
     await ensureProductAndWarehouse(organizationId, productId, warehouseId, session);
 
+    const now = new Date();
     const batchFilter = {
       organizationId,
       productId,
       warehouseId,
-      status: 'ACTIVE',
+      status: { $in: ['ACTIVE', 'EXPIRING_SOON'] },
       availableQuantity: { $gt: 0 },
+      $or: [{ expiryDate: { $exists: false } }, { expiryDate: null }, { expiryDate: { $gt: now } }],
     };
     if (batchId) batchFilter._id = batchId;
 
@@ -219,7 +221,7 @@ export const reserveStock = async ({
         {
           _id: b._id,
           organizationId,
-          status: 'ACTIVE',
+          status: { $in: ['ACTIVE', 'EXPIRING_SOON'] },
           availableQuantity: { $gte: take },
         },
         { $inc: { availableQuantity: -take, reservedQuantity: take } },
@@ -421,24 +423,33 @@ export const dispatchStock = async ({
         session
       );
       if (!targetBatch) throw new AppError('Batch not found', 404, 'BATCH_NOT_FOUND');
-      if (targetBatch.status !== 'ACTIVE') {
+      if (!['ACTIVE', 'EXPIRING_SOON'].includes(targetBatch.status)) {
         throw new AppError(
           `Cannot dispatch from batch ${targetBatch.batchNumber} with status ${targetBatch.status}`,
           409,
           'BATCH_NOT_ACTIVE'
         );
       }
+      if (targetBatch.expiryDate && targetBatch.expiryDate <= new Date()) {
+        throw new AppError(
+          `Cannot dispatch from expired batch ${targetBatch.batchNumber}`,
+          409,
+          'BATCH_EXPIRED'
+        );
+      }
     }
 
     const qtyField = fromReserved ? 'reservedQuantity' : 'availableQuantity';
     const invQtyField = fromReserved ? 'reservedQty' : 'availableQty';
+    const now = new Date();
 
     const batchFilter = {
       organizationId,
       productId,
       warehouseId,
-      status: 'ACTIVE',
+      status: { $in: ['ACTIVE', 'EXPIRING_SOON'] },
       [qtyField]: { $gt: 0 },
+      $or: [{ expiryDate: { $exists: false } }, { expiryDate: null }, { expiryDate: { $gt: now } }],
     };
     if (batchId) batchFilter._id = batchId;
 
@@ -465,7 +476,7 @@ export const dispatchStock = async ({
         {
           _id: b._id,
           organizationId,
-          status: 'ACTIVE',
+          status: { $in: ['ACTIVE', 'EXPIRING_SOON'] },
           [qtyField]: { $gte: take },
         },
         { $inc: { [qtyField]: -take } },
@@ -474,6 +485,14 @@ export const dispatchStock = async ({
 
       if (!updatedBatch) {
         throw new AppError('Concurrent stock dispatch conflict, please retry', 409, 'CONCURRENT_MODIFICATION');
+      }
+
+      if (updatedBatch.availableQuantity === 0 && updatedBatch.reservedQuantity === 0) {
+        await Batch.updateOne(
+          { _id: updatedBatch._id },
+          { $set: { status: 'DEPLETED' } },
+          session ? { session } : undefined
+        );
       }
 
       dispatchedBatches.push({ batchId: b._id, batchNumber: b.batchNumber, quantity: take });

@@ -65,8 +65,7 @@ Error responses follow:
 - `POST /inventory/dispatch` — Dispatch stock via FEFO/FIFO (blocks recalled/quarantined batches).
 - `GET /inventory/movements` & `GET /inventory/movements/:id` — Read-only immutable stock movement ledger (`quantityBefore`, `quantityAfter`, `direction`).
 - `GET /stock-movements` — Read-only immutable stock movement ledger alias.
-- `GET /batches`, `GET /batches/:id`, `GET /batches/:id/qr`, `PATCH /batches/:id/status`
-- `GET /batches/:id/traceability` — Full batch chain-of-custody timeline.
+- `GET /batches`, `POST /batches` (creates batch via inventory service), `GET /batches/expiring?days=30`, `GET /batches/expired`, `GET /batches/:id`, `GET /batches/:id/qr`, `GET /batches/:id/timeline` (and `/traceability` alias), `PATCH /batches/:id/status`
 
 ### Orders, Transfers & Recalls
 - `GET /purchase-orders`, `POST /purchase-orders`, `GET /purchase-orders/:id`, `PATCH /purchase-orders/:id`, `POST /purchase-orders/:id/submit`, `POST /purchase-orders/:id/approve`, `POST /purchase-orders/:id/receive` (supports partial receiving & `idempotencyKey`), `POST /purchase-orders/:id/cancel`, `POST /purchase-orders/:id/complete`
