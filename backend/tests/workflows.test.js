@@ -46,9 +46,10 @@ describe('TraceFlow End-to-End Multi-Tenant Workflows', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.data.accessToken).toBeTruthy();
+    expect(res.body.data.refreshToken).toBeUndefined();
     expect(res.body.data.user.role).toBe('OWNER');
     orgAToken = res.body.data.accessToken;
-    orgARefresh = res.body.data.refreshToken;
+    orgARefresh = res.headers['set-cookie'].find((c) => c.startsWith('refreshToken='));
     orgAId = res.body.data.organization._id;
 
     // Login
@@ -58,19 +59,22 @@ describe('TraceFlow End-to-End Multi-Tenant Workflows', () => {
     });
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.data.accessToken).toBeTruthy();
+    expect(loginRes.body.data.refreshToken).toBeUndefined();
 
-    // Refresh token rotation
+    // Refresh token rotation via HttpOnly cookie
     const refreshRes = await request(app)
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: orgARefresh });
+      .set('Cookie', orgARefresh);
     expect(refreshRes.status).toBe(200);
-    const rotatedRefresh = refreshRes.body.data.refreshToken;
-    expect(rotatedRefresh).not.toBe(orgARefresh);
+    expect(refreshRes.body.data.refreshToken).toBeUndefined();
+    const rotatedCookie = refreshRes.headers['set-cookie'].find((c) => c.startsWith('refreshToken='));
+    expect(rotatedCookie).toBeTruthy();
+    expect(rotatedCookie).not.toBe(orgARefresh);
 
-    // Reuse detection on old refresh token
+    // Reuse detection on old refresh cookie
     const reuseRes = await request(app)
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: orgARefresh });
+      .set('Cookie', orgARefresh);
     expect(reuseRes.status).toBe(401);
     expect(reuseRes.body.code).toBe('TOKEN_REUSE_DETECTED');
   });

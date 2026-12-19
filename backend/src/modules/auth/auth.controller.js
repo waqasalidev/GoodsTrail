@@ -26,7 +26,6 @@ export const register = asyncHandler(async (req, res) => {
       user: result.user,
       organization: result.organization,
       accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
       verificationToken: result.verificationToken,
     },
   });
@@ -44,7 +43,6 @@ export const login = asyncHandler(async (req, res) => {
       user: result.user,
       organization: result.organization,
       accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
     },
   });
 });
@@ -61,7 +59,6 @@ export const refresh = asyncHandler(async (req, res) => {
     data: {
       user: result.user,
       accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
     },
   });
 });

@@ -48,9 +48,10 @@ describe('TraceFlow Authentication & Security Suite', () => {
     expect(res.body.data.user.email).toBe('sec@seccorp.test');
     expect(res.body.data.user.passwordHash).toBeUndefined();
     expect(res.headers['set-cookie']?.some((c) => c.includes('HttpOnly'))).toBe(true);
+    expect(res.body.data.refreshToken).toBeUndefined();
 
     accessToken = res.body.data.accessToken;
-    refreshToken = res.body.data.refreshToken;
+    refreshToken = res.headers['set-cookie'].find((c) => c.startsWith('refreshToken='));
     userId = res.body.data.user.id;
 
     // Duplicate email
@@ -78,8 +79,9 @@ describe('TraceFlow Authentication & Security Suite', () => {
     });
     expect(ok.status).toBe(200);
     expect(ok.body.data.accessToken).toBeTruthy();
+    expect(ok.body.data.refreshToken).toBeUndefined();
     accessToken = ok.body.data.accessToken;
-    refreshToken = ok.body.data.refreshToken;
+    refreshToken = ok.headers['set-cookie'].find((c) => c.startsWith('refreshToken='));
   });
 
   it('rejects invalid and expired access tokens on protected endpoints', async () => {
@@ -147,7 +149,7 @@ describe('TraceFlow Authentication & Security Suite', () => {
 
     const refreshAfterLogoutAll = await request(app)
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken });
+      .set('Cookie', refreshToken);
     expect(refreshAfterLogoutAll.status).toBe(401);
   });
 });

@@ -7,6 +7,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import { AppError } from '../../utils/AppError.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
+import { escapeRegex } from '../../utils/regex.js';
 import { Customer } from './customer.model.js';
 import { SalesOrder } from '../salesOrders/salesOrder.model.js';
 import { recordAudit } from '../auditLogs/auditLog.service.js';
@@ -42,10 +43,11 @@ router.get(
     else if (req.query.includeArchived !== 'true') filter.isArchived = false;
 
     if (req.query.search) {
+      const safeSearch = escapeRegex(req.query.search);
       filter.$or = [
-        { name: { $regex: req.query.search, $options: 'i' } },
-        { company: { $regex: req.query.search, $options: 'i' } },
-        { email: { $regex: req.query.search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { company: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     const [items, total] = await Promise.all([

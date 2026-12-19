@@ -7,6 +7,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import { AppError } from '../../utils/AppError.js';
 import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination.js';
+import { escapeRegex } from '../../utils/regex.js';
 import { Warehouse } from './warehouse.model.js';
 import { Inventory } from '../inventory/inventory.model.js';
 import { StockMovement } from '../stockMovements/stockMovement.model.js';
@@ -53,10 +54,11 @@ router.get(
     }
     if (req.query.type) filter.type = req.query.type;
     if (req.query.search) {
+      const safeSearch = escapeRegex(req.query.search);
       filter.$or = [
-        { name: { $regex: req.query.search, $options: 'i' } },
-        { code: { $regex: req.query.search, $options: 'i' } },
-        { 'address.city': { $regex: req.query.search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { code: { $regex: safeSearch, $options: 'i' } },
+        { 'address.city': { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
