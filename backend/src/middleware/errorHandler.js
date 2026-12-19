@@ -13,7 +13,7 @@ export const errorHandler = (err, req, res, _next) => {
       statusCode: 400,
       message: 'Validation failed',
       code: 'VALIDATION_ERROR',
-      errors: err.errors.map((e) => ({
+      errors: (err.issues || err.errors || []).map((e) => ({
         path: e.path.join('.'),
         message: e.message,
       })),

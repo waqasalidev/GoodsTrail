@@ -75,7 +75,7 @@ router.post(
     const transfer = await Transfer.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId, status: 'REQUESTED' },
       { $set: { status: 'APPROVED', approvedBy: req.user._id } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!transfer) throw new AppError('Requested transfer not found', 404, 'TRANSFER_NOT_FOUND');
     return sendSuccess(res, { message: 'Transfer approved', data: transfer });

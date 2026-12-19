@@ -151,7 +151,7 @@ router.patch(
     const supplier = await Supplier.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!supplier) throw new AppError('Supplier not found', 404, 'SUPPLIER_NOT_FOUND');
 
@@ -175,7 +175,7 @@ router.delete(
     const supplier = await Supplier.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { isArchived: true, status: 'ARCHIVED' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!supplier) throw new AppError('Supplier not found', 404, 'SUPPLIER_NOT_FOUND');
 

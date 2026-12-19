@@ -188,7 +188,7 @@ router.post(
     const po = await PurchaseOrder.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId, status: 'DRAFT' },
       { $set: { status: 'SUBMITTED' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!po) throw new AppError('Draft purchase order not found', 404, 'PO_NOT_FOUND');
     return sendSuccess(res, { message: 'Purchase order submitted', data: po });
@@ -206,7 +206,7 @@ router.post(
         status: { $in: ['DRAFT', 'SUBMITTED'] },
       },
       { $set: { status: 'APPROVED', approvedBy: req.user._id } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!po) throw new AppError('Purchase order not eligible for approval', 409, 'PO_INVALID_STATUS');
 
@@ -244,7 +244,7 @@ router.post(
         status: { $in: ['DRAFT', 'SUBMITTED', 'APPROVED'] },
       },
       { $set: { status: 'CANCELLED', cancelledAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!po) {
       throw new AppError('Only unreceived purchase orders can be cancelled', 409, 'PO_INVALID_STATUS');
@@ -380,7 +380,7 @@ router.post(
     const po = await PurchaseOrder.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId, status: 'RECEIVED' },
       { $set: { status: 'COMPLETED' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!po) throw new AppError('Received purchase order not found', 404, 'PO_NOT_FOUND');
     return sendSuccess(res, { message: 'Purchase order completed', data: po });

@@ -127,7 +127,7 @@ export const receiveStock = async ({
           unit: product.unitOfMeasure || 'UNIT',
         },
       },
-      { upsert: true, new: true, ...(session ? { session } : {}) }
+      { upsert: true, returnDocument: 'after', ...(session ? { session } : {}) }
     );
 
     const movementArr = await StockMovement.create(
@@ -225,7 +225,7 @@ export const reserveStock = async ({
           availableQuantity: { $gte: take },
         },
         { $inc: { availableQuantity: -take, reservedQuantity: take } },
-        { new: true, ...(session ? { session } : {}) }
+        { returnDocument: 'after', ...(session ? { session } : {}) }
       );
 
       if (!updatedBatch) {
@@ -242,7 +242,7 @@ export const reserveStock = async ({
         $inc: { reservedQty: quantity, availableQty: -quantity },
         $set: { lastMovementAt: new Date() },
       },
-      { new: true, ...(session ? { session } : {}) }
+      { returnDocument: 'after', ...(session ? { session } : {}) }
     );
 
     if (!inv) {
@@ -333,7 +333,7 @@ export const releaseReservation = async ({
       const updated = await Batch.findOneAndUpdate(
         { _id: b._id, organizationId, reservedQuantity: { $gte: take } },
         { $inc: { reservedQuantity: -take, availableQuantity: take } },
-        { new: true, ...(session ? { session } : {}) }
+        { returnDocument: 'after', ...(session ? { session } : {}) }
       );
       if (!updated) {
         throw new AppError('Concurrent reservation release conflict', 409, 'CONCURRENT_MODIFICATION');
@@ -348,7 +348,7 @@ export const releaseReservation = async ({
         $inc: { reservedQty: -quantity, availableQty: quantity },
         $set: { lastMovementAt: new Date() },
       },
-      { new: true, ...(session ? { session } : {}) }
+      { returnDocument: 'after', ...(session ? { session } : {}) }
     );
 
     if (!inv) {
@@ -480,7 +480,7 @@ export const dispatchStock = async ({
           [qtyField]: { $gte: take },
         },
         { $inc: { [qtyField]: -take } },
-        { new: true, ...(session ? { session } : {}) }
+        { returnDocument: 'after', ...(session ? { session } : {}) }
       );
 
       if (!updatedBatch) {
@@ -517,7 +517,7 @@ export const dispatchStock = async ({
         $inc: { onHandQty: -quantity, [invQtyField]: -quantity },
         $set: { lastMovementAt: new Date() },
       },
-      { new: true, ...(session ? { session } : {}) }
+      { returnDocument: 'after', ...(session ? { session } : {}) }
     );
 
     if (!inv) {
@@ -614,7 +614,7 @@ export const adjustStock = async ({
         const updatedBatch = await Batch.findOneAndUpdate(
           { _id: targetBatchId, organizationId, productId, warehouseId },
           { $inc: { availableQuantity: delta, initialQuantity: delta } },
-          { new: true, ...(session ? { session } : {}) }
+          { returnDocument: 'after', ...(session ? { session } : {}) }
         );
         if (!updatedBatch) throw new AppError('Batch not found for product and warehouse', 404, 'BATCH_NOT_FOUND');
       } else {
@@ -652,7 +652,7 @@ export const adjustStock = async ({
             availableQuantity: { $gte: absDelta },
           },
           { $inc: { availableQuantity: -absDelta } },
-          { new: true, ...(session ? { session } : {}) }
+          { returnDocument: 'after', ...(session ? { session } : {}) }
         );
         if (!updatedBatch) {
           throw new AppError(
@@ -687,7 +687,7 @@ export const adjustStock = async ({
           const upd = await Batch.findOneAndUpdate(
             { _id: b._id, organizationId, availableQuantity: { $gte: take } },
             { $inc: { availableQuantity: -take } },
-            { new: true, ...(session ? { session } : {}) }
+            { returnDocument: 'after', ...(session ? { session } : {}) }
           );
           if (!upd) throw new AppError('Concurrent adjustment conflict', 409, 'CONCURRENT_MODIFICATION');
           targetBatchId = targetBatchId || b._id;
@@ -715,7 +715,7 @@ export const adjustStock = async ({
         $inc: { onHandQty: delta, availableQty: delta },
         $set: { lastMovementAt: new Date(), unit: product.unitOfMeasure || 'UNIT' },
       },
-      { upsert: delta > 0, new: true, ...(session ? { session } : {}) }
+      { upsert: delta > 0, returnDocument: 'after', ...(session ? { session } : {}) }
     );
 
     if (!inv) {
@@ -811,7 +811,7 @@ export const quarantineBatchStock = async ({
           },
           $set: { lastMovementAt: new Date() },
         },
-        { new: true, ...(session ? { session } : {}) }
+        { returnDocument: 'after', ...(session ? { session } : {}) }
       );
 
       await StockMovement.create(

@@ -50,7 +50,7 @@ router.patch(
     const role = await Role.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: req.body },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!role) throw new AppError('Role not found', 404, 'ROLE_NOT_FOUND');
     return sendSuccess(res, { message: 'Role updated', data: role });

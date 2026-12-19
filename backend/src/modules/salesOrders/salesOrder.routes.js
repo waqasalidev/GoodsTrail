@@ -490,7 +490,7 @@ router.post(
         status: { $in: ['DISPATCHED', 'FULFILLED'] },
       },
       { $set: { status: 'DELIVERED', deliveredAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!so) throw new AppError('Dispatched sales order not found', 404, 'SO_NOT_FOUND');
     return sendSuccess(res, { message: 'Sales order marked as delivered', data: so });

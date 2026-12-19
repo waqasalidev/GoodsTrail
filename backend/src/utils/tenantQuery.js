@@ -31,7 +31,7 @@ export const updateTenantDoc = async (
       ? { ...idOrFilter, organizationId }
       : { _id: idOrFilter, organizationId };
 
-  const doc = await Model.findOneAndUpdate(filter, update, { new: true, runValidators: true });
+  const doc = await Model.findOneAndUpdate(filter, update, { returnDocument: 'after', runValidators: true });
   if (!doc) {
     throw new AppError(`${Model.modelName} not found in organization`, 404, errorCode);
   }

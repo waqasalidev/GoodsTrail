@@ -271,7 +271,7 @@ export const updateMyProfile = async (userId, { name }) => {
   const user = await User.findByIdAndUpdate(
     userId,
     { $set: { name } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).populate('organizationId', 'name slug settings');
 
   if (!user) throw new AppError('User not found', 404, 'USER_NOT_FOUND');

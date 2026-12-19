@@ -24,7 +24,7 @@ export const getNextOrderNumber = async (organizationId, prefix) => {
   const doc = await Counter.findOneAndUpdate(
     { organizationId, key: prefix },
     { $inc: { seq: 1 } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   return `${prefix}-${String(doc.seq).padStart(5, '0')}`;
 };

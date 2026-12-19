@@ -266,7 +266,7 @@ router.patch(
     const product = await Product.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!product) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
 
@@ -291,7 +291,7 @@ router.patch(
     const product = await Product.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { isPublished: req.body.isPublished } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!product) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
 
@@ -318,7 +318,7 @@ router.delete(
     const product = await Product.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { isArchived: true, status: 'ARCHIVED' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!product) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
 

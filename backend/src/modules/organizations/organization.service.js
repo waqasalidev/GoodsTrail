@@ -120,7 +120,7 @@ export const updateOrganization = async (organizationId, payload, userId) => {
   const org = await Organization.findByIdAndUpdate(
     organizationId,
     { $set: update },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).lean();
 
   if (!org) throw new AppError('Organization not found', 404, 'ORG_NOT_FOUND');
@@ -362,7 +362,7 @@ export const revokeInvitation = async (organizationId, invitationId, actorId) =>
   const inv = await Invitation.findOneAndUpdate(
     { _id: invitationId, organizationId, status: 'PENDING' },
     { $set: { status: 'REVOKED' } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!inv) throw new AppError('Pending invitation not found', 404, 'INVITATION_NOT_FOUND');
 
@@ -405,7 +405,7 @@ export const acceptInvitation = async (rawToken, user) => {
         status: 'ACTIVE',
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   inv.status = 'ACCEPTED';

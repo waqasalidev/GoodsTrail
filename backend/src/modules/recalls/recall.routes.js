@@ -262,7 +262,7 @@ router.post(
           resolutionNotes: req.body?.resolutionNotes || '',
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!recall) throw new AppError('Active recall not found', 404, 'RECALL_NOT_FOUND');
 
@@ -290,7 +290,7 @@ router.post(
         status: { $in: ['DRAFT', 'ACTIVE', 'INITIATED'] },
       },
       { $set: { status: 'CANCELLED', cancelledAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!recall) throw new AppError('Recall cannot be cancelled in current status', 409, 'RECALL_INVALID_STATUS');
 
@@ -319,7 +319,7 @@ router.patch(
     const recall = await Recall.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: req.body },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!recall) throw new AppError('Recall not found', 404, 'RECALL_NOT_FOUND');
     return sendSuccess(res, { message: 'Recall status updated', data: recall });

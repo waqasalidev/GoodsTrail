@@ -326,7 +326,7 @@ router.patch(
     const batch = await Batch.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { status: req.body.status } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!batch) throw new AppError('Batch not found', 404, 'BATCH_NOT_FOUND');
 

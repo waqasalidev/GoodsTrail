@@ -192,7 +192,7 @@ router.patch(
     const warehouse = await Warehouse.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!warehouse) throw new AppError('Warehouse not found', 404, 'WAREHOUSE_NOT_FOUND');
 
@@ -216,7 +216,7 @@ router.delete(
     const warehouse = await Warehouse.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { isArchived: true, isActive: false, status: 'ARCHIVED' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!warehouse) throw new AppError('Warehouse not found', 404, 'WAREHOUSE_NOT_FOUND');
 

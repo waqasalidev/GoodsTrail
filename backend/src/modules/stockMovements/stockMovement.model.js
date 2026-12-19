@@ -94,9 +94,9 @@ const stockMovementSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
-// Enforce append-only immutability on StockMovement ledger
-const preventMutation = function preventMutation(next) {
-  next(new Error('StockMovement ledger records are immutable and cannot be modified or deleted'));
+// Enforce append-only immutability on StockMovement ledger (Mongoose 9 async hook)
+const preventMutation = async function preventMutation() {
+  throw new Error('StockMovement ledger records are immutable and cannot be modified or deleted');
 };
 stockMovementSchema.pre('updateOne', preventMutation);
 stockMovementSchema.pre('updateMany', preventMutation);

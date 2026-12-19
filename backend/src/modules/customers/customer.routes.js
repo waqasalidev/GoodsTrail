@@ -128,7 +128,7 @@ router.patch(
     const customer = await Customer.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!customer) throw new AppError('Customer not found', 404, 'CUSTOMER_NOT_FOUND');
     return sendSuccess(res, { message: 'Customer updated', data: customer });
@@ -142,7 +142,7 @@ router.delete(
     const customer = await Customer.findOneAndUpdate(
       { _id: req.params.id, organizationId: req.organizationId },
       { $set: { isArchived: true, status: 'ARCHIVED' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!customer) throw new AppError('Customer not found', 404, 'CUSTOMER_NOT_FOUND');
 

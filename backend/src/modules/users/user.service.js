@@ -83,7 +83,7 @@ export const updateUser = async (organizationId, targetUserId, payload, actorId)
   const user = await User.findOneAndUpdate(
     { _id: targetUserId, organizationId },
     { $set: update },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).lean();
 
   if (!user) throw new AppError('User not found in organization', 404, 'USER_NOT_FOUND');

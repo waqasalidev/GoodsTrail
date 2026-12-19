@@ -111,7 +111,7 @@ export const markNotificationRead = async (organizationId, userId, id) => {
   const item = await Notification.findOneAndUpdate(
     { _id: id, ...buildVisibilityFilter(organizationId, userId) },
     { $set: { isRead: true, readAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!item) throw new AppError('Notification not found', 404, 'NOTIFICATION_NOT_FOUND');
   return item;
