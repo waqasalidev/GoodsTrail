@@ -51,3 +51,8 @@ TRACEFLOW_CLEANUP_AUDIT.md
 docs/TRACEFLOW_PHASE_*.md
 blob-report/
 .playwright-mcp/
+
+# Local E2E tests & docs (kept locally, excluded from GitHub)
+e2e/
+playwright.config.js
+docs/
