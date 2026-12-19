@@ -45,3 +45,9 @@ Thumbs.db
 # Local file uploads
 uploads/
 */uploads/
+
+# Internal audit & phase reports (kept locally, excluded from GitHub)
+TRACEFLOW_CLEANUP_AUDIT.md
+docs/TRACEFLOW_PHASE_*.md
+blob-report/
+.playwright-mcp/
