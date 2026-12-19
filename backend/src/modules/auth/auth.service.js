@@ -67,7 +67,8 @@ const seedOrganizationRoles = async (organizationId) => {
 };
 
 export const registerOrganizationAndOwner = async (payload, meta = {}) => {
-  const existingUser = await User.findOne({ email: payload.email.toLowerCase() });
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     throw new AppError('An account with this email already exists', 409, 'EMAIL_EXISTS');
   }
@@ -80,10 +81,10 @@ export const registerOrganizationAndOwner = async (payload, meta = {}) => {
   }
 
   const organization = await Organization.create({
-    name: payload.organizationName,
+    name: payload.organizationName.trim(),
     slug,
-    industry: payload.industry || 'Supply Chain & Logistics',
-    email: payload.email.toLowerCase(),
+    industry: payload.businessType || payload.industry || 'Supply Chain & Logistics',
+    email: normalizedEmail,
   });
 
   const ownerRole = await seedOrganizationRoles(organization._id);
@@ -92,8 +93,8 @@ export const registerOrganizationAndOwner = async (payload, meta = {}) => {
 
   const user = await User.create({
     organizationId: organization._id,
-    name: payload.name,
-    email: payload.email.toLowerCase(),
+    name: payload.name.trim(),
+    email: normalizedEmail,
     passwordHash,
     role: ROLES.OWNER,
     roleId: ownerRole?._id,
