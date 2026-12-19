@@ -56,3 +56,7 @@ blob-report/
 e2e/
 playwright.config.js
 docs/
+
+# CI & local dev launcher (kept locally, excluded from GitHub)
+.github/
+scripts/
