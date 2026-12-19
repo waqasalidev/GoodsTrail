@@ -77,9 +77,15 @@ router.get(
     if (req.query.warehouseId) filter.warehouseId = req.query.warehouseId;
     if (req.query.productId) filter.productId = req.query.productId;
 
+    const isEmployee = req.user.role === 'EMPLOYEE';
     const allItems = await Inventory.find(filter)
       .sort(sort)
-      .populate('productId', 'name sku category unitOfMeasure unitCost minStockLevel reorderLevel maxStockLevel')
+      .populate(
+        'productId',
+        isEmployee
+          ? 'name sku category unitOfMeasure minStockLevel reorderLevel maxStockLevel'
+          : 'name sku category unitOfMeasure unitCost minStockLevel reorderLevel maxStockLevel'
+      )
       .populate('warehouseId', 'name code')
       .lean();
 
@@ -139,7 +145,7 @@ router.get(
         totalUnits,
         availableUnits,
         reservedUnits,
-        totalValue: Math.round(totalValue * 100) / 100,
+        ...(req.user.role === 'EMPLOYEE' ? {} : { totalValue: Math.round(totalValue * 100) / 100 }),
         lowStockCount,
         outOfStockCount,
       },

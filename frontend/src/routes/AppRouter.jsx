@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
+import { EmployeeLayout } from '../layouts/EmployeeLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
@@ -29,6 +30,12 @@ import { NotificationsPage } from '../pages/NotificationsPage';
 import { ReportsPage } from '../pages/ReportsPage';
 import { TeamPage } from '../pages/TeamPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { EmployeeDashboardPage } from '../pages/employee/EmployeeDashboardPage';
+import { EmployeeProductsPage } from '../pages/employee/EmployeeProductsPage';
+import { EmployeeStockPage } from '../pages/employee/EmployeeStockPage';
+import { EmployeeWarehousesPage } from '../pages/employee/EmployeeWarehousesPage';
+import { EmployeeTransactionsPage } from '../pages/employee/EmployeeTransactionsPage';
+import { EmployeeProfilePage } from '../pages/employee/EmployeeProfilePage';
 
 export function AppRouter() {
   return (
@@ -47,9 +54,35 @@ export function AppRouter() {
         />
 
         <Route
+          path="/employee"
+          element={
+            <ProtectedRoute allowedRoles={['EMPLOYEE']}>
+              <EmployeeLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/employee/dashboard" replace />} />
+          <Route path="dashboard" element={<EmployeeDashboardPage />} />
+          <Route path="products" element={<EmployeeProductsPage />} />
+          <Route path="stock" element={<EmployeeStockPage />} />
+          <Route path="warehouses" element={<EmployeeWarehousesPage />} />
+          <Route path="transactions" element={<EmployeeTransactionsPage />} />
+          <Route path="profile" element={<EmployeeProfilePage />} />
+        </Route>
+
+        <Route
           path="/"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute
+              allowedRoles={[
+                'SUPER_ADMIN',
+                'OWNER',
+                'ADMIN',
+                'MANAGER',
+                'WAREHOUSE_MANAGER',
+                'VIEWER',
+              ]}
+            >
               <AppLayout />
             </ProtectedRoute>
           }

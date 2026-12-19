@@ -63,8 +63,27 @@ test.describe('TraceFlow End-to-End Browser Verification', () => {
     await page.getByRole('button', { name: /sign in/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await page.goto('/settings');
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL(/\/settings/);
     await expect(page.getByText(/Read-only view/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Save Organization Settings/i })).toHaveCount(0);
+  });
+
+  test('Employee logs directly into Employee Portal and cannot access Owner settings', async ({ page }) => {
+    await page.goto('/login');
+    await page.locator('input[type="email"]').fill('employee@northstar.demo');
+    await page.locator('input[type="password"]').fill(DEMO_PASS);
+    await page.getByRole('button', { name: /sign in/i }).click();
+
+    await expect(page).toHaveURL(/\/employee\/dashboard/);
+    await expect(page.getByRole('heading', { name: /Employee Inventory Dashboard/i })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Product Lookup' }).click();
+    await expect(page).toHaveURL(/\/employee\/products/);
+    await expect(page.getByText('CryoTest PCR Reagent Kit').first()).toBeVisible();
+
+    // Direct URL access to owner /settings redirects employee back to /employee/dashboard
+    await page.goto('/settings');
+    await expect(page).toHaveURL(/\/employee\/dashboard/);
   });
 });

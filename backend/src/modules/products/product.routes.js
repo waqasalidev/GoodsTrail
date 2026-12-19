@@ -40,6 +40,7 @@ const productSchema = z.object({
 });
 
 const ALLOWED_SORT_FIELDS = new Set(['name', 'sku', 'sellingPrice', 'unitCost', 'createdAt']);
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 router.get(
   '/',
@@ -63,14 +64,15 @@ router.get(
       }
       filter.categoryId = req.query.categoryId;
     }
-    if (req.query.brand) filter.brand = { $regex: req.query.brand, $options: 'i' };
+    if (req.query.brand) filter.brand = { $regex: escapeRegex(req.query.brand), $options: 'i' };
 
     if (req.query.search) {
+      const safeSearch = escapeRegex(req.query.search);
       filter.$or = [
-        { name: { $regex: req.query.search, $options: 'i' } },
-        { sku: { $regex: req.query.search, $options: 'i' } },
-        { barcode: { $regex: req.query.search, $options: 'i' } },
-        { category: { $regex: req.query.search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { sku: { $regex: safeSearch, $options: 'i' } },
+        { barcode: { $regex: safeSearch, $options: 'i' } },
+        { category: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -92,8 +94,10 @@ router.get(
       filter._id = { $in: lowInv.map((i) => i._id) };
     }
 
+    const selectFields = req.user.role === 'EMPLOYEE' ? '-unitCost' : '';
     const [items, total] = await Promise.all([
       Product.find(filter)
+        .select(selectFields)
         .sort({ [sortBy]: sortOrder })
         .skip(skip)
         .limit(limit)
@@ -162,12 +166,14 @@ router.get(
   '/:id',
   requirePermission(PERMISSIONS.PRODUCTS_READ),
   asyncHandler(async (req, res) => {
+    const isEmployee = req.user.role === 'EMPLOYEE';
     const product = await Product.findOne({
       _id: req.params.id,
       organizationId: req.organizationId,
     })
+      .select(isEmployee ? '-unitCost' : '')
       .populate('categoryId', 'name slug')
-      .populate('createdBy', 'name email')
+      .populate('createdBy', isEmployee ? 'name' : 'name email')
       .lean();
     if (!product) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
 

@@ -28,7 +28,7 @@ export function LoginPage() {
     try {
       const { data } = await api.post('/auth/login', values);
       dispatch(setCredentials(data.data));
-      navigate('/dashboard');
+      navigate(data.data?.user?.role === 'EMPLOYEE' ? '/employee/dashboard' : '/dashboard');
     } catch (err) {
       setServerError(getErrorMessage(err));
     }
