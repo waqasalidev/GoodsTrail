@@ -75,11 +75,27 @@ const organizationSchema = new mongoose.Schema(
       lowStockAlertEnabled: { type: Boolean, default: true },
       lowStockThresholdDefault: { type: Number, default: 10 },
       expiryAlertDays: { type: Number, default: 30 },
+      defaultWarehouseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse' },
       orderPrefixes: {
         purchaseOrder: { type: String, default: 'PO-' },
         salesOrder: { type: String, default: 'SO-' },
         transfer: { type: String, default: 'TR-' },
       },
+    },
+    onboarding: {
+      currentStep: { type: Number, default: 1, min: 1, max: 6 },
+      completedSteps: { type: [Number], default: [] },
+      skippedSteps: { type: [Number], default: [] },
+      isCompleted: { type: Boolean, default: false },
+      completedAt: { type: Date },
+      updatedAt: { type: Date },
+    },
+    storefront: {
+      enabled: { type: Boolean, default: false },
+      headline: { type: String, trim: true, default: '' },
+      description: { type: String, trim: true, default: '' },
+      showExactQuantity: { type: Boolean, default: false },
+      defaultProductVisibility: { type: Boolean, default: false },
     },
     status: {
       type: String,

@@ -63,3 +63,20 @@ export const createInvitationSchema = z.object({
 export const acceptInvitationSchema = z.object({
   token: z.string().min(10),
 });
+
+export const updateOnboardingSchema = z.object({
+  currentStep: z.number().int().min(1).max(6).optional(),
+  completedStep: z.number().int().min(1).max(6).optional(),
+  skippedStep: z.number().int().min(1).max(6).optional(),
+  isCompleted: z.boolean().optional(),
+  defaultWarehouseId: z.string().optional().nullable(),
+  storefront: z
+    .object({
+      enabled: z.boolean().optional(),
+      headline: z.string().trim().max(160).optional(),
+      description: z.string().trim().max(1000).optional(),
+      showExactQuantity: z.boolean().optional(),
+      defaultProductVisibility: z.boolean().optional(),
+    })
+    .optional(),
+});

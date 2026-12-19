@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
-import { authenticate, requirePermission } from '../../middleware/auth.js';
+import { authenticate, requirePermission, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
-import { PERMISSIONS } from '../../utils/permissions.js';
+import { PERMISSIONS, ROLES } from '../../utils/permissions.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import { AppError } from '../../utils/AppError.js';
@@ -15,6 +15,7 @@ import {
   updateMemberSchema,
   createInvitationSchema,
   acceptInvitationSchema,
+  updateOnboardingSchema,
 } from './organization.validation.js';
 
 const router = Router();
@@ -74,6 +75,29 @@ router.patch(
   asyncHandler(async (req, res) => {
     const org = await orgService.updateOrganization(req.organizationId, req.body, req.user._id);
     return sendSuccess(res, { message: 'Organization updated', data: org });
+  })
+);
+
+router.get(
+  '/current/onboarding',
+  requireRole(ROLES.OWNER),
+  asyncHandler(async (req, res) => {
+    const state = await orgService.getOnboardingState(req.organizationId);
+    return sendSuccess(res, { data: state });
+  })
+);
+
+router.patch(
+  '/current/onboarding',
+  requireRole(ROLES.OWNER),
+  validate(updateOnboardingSchema),
+  asyncHandler(async (req, res) => {
+    const state = await orgService.updateOnboardingState(
+      req.organizationId,
+      req.body,
+      req.user._id
+    );
+    return sendSuccess(res, { message: 'Onboarding progress saved', data: state });
   })
 );
 

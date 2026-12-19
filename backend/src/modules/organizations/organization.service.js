@@ -422,3 +422,90 @@ export const acceptInvitation = async (rawToken, user) => {
 
   return membership;
 };
+
+
+export const getOnboardingState = async (organizationId) => {
+  const org = await Organization.findById(organizationId).lean();
+  if (!org) throw new AppError('Organization not found', 404, 'ORG_NOT_FOUND');
+  return {
+    organization: org,
+    onboarding: org.onboarding || {
+      currentStep: 1,
+      completedSteps: [],
+      skippedSteps: [],
+      isCompleted: false,
+    },
+    storefront: org.storefront || {
+      enabled: false,
+      headline: '',
+      description: '',
+      showExactQuantity: false,
+      defaultProductVisibility: false,
+    },
+  };
+};
+
+export const updateOnboardingState = async (organizationId, payload, actorId) => {
+  const org = await Organization.findById(organizationId);
+  if (!org) throw new AppError('Organization not found', 404, 'ORG_NOT_FOUND');
+
+  const current = org.onboarding?.toObject?.() || org.onboarding || {
+    currentStep: 1,
+    completedSteps: [],
+    skippedSteps: [],
+    isCompleted: false,
+  };
+
+  const completedSet = new Set(current.completedSteps || []);
+  const skippedSet = new Set(current.skippedSteps || []);
+
+  if (payload.completedStep) {
+    completedSet.add(payload.completedStep);
+    skippedSet.delete(payload.completedStep);
+  }
+  if (payload.skippedStep) {
+    skippedSet.add(payload.skippedStep);
+  }
+
+  org.onboarding = {
+    currentStep: payload.currentStep ?? current.currentStep ?? 1,
+    completedSteps: Array.from(completedSet).sort((a, b) => a - b),
+    skippedSteps: Array.from(skippedSet).sort((a, b) => a - b),
+    isCompleted: payload.isCompleted !== undefined ? payload.isCompleted : Boolean(current.isCompleted),
+    completedAt:
+      payload.isCompleted === true && !current.completedAt
+        ? new Date()
+        : current.completedAt,
+    updatedAt: new Date(),
+  };
+
+  if (payload.defaultWarehouseId !== undefined) {
+    org.settings = {
+      ...(org.settings?.toObject?.() || org.settings || {}),
+      defaultWarehouseId: payload.defaultWarehouseId || undefined,
+    };
+  }
+
+  if (payload.storefront) {
+    org.storefront = {
+      ...(org.storefront?.toObject?.() || org.storefront || {}),
+      ...payload.storefront,
+    };
+  }
+
+  await org.save();
+
+  await recordAudit({
+    organizationId: org._id,
+    userId: actorId,
+    action: 'ONBOARDING_UPDATED',
+    entityType: 'Organization',
+    entityId: org._id,
+    metadata: {
+      currentStep: org.onboarding.currentStep,
+      isCompleted: org.onboarding.isCompleted,
+    },
+  }).catch(() => {});
+
+  return getOnboardingState(org._id);
+};
