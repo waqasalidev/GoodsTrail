@@ -27,6 +27,7 @@ import auditLogRoutes from '../modules/auditLogs/auditLog.routes.js';
 import settingsRoutes from '../modules/settings/settings.routes.js';
 import fileRoutes from '../modules/files/file.routes.js';
 import employeeRoutes from '../modules/employee/employee.routes.js';
+import publicStoreRoutes from '../modules/publicStore/publicStore.routes.js';
 
 const router = Router();
 
@@ -40,6 +41,7 @@ router.use('/roles', roleRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/files', fileRoutes);
 router.use('/employee', employeeRoutes);
+router.use('/public/store', publicStoreRoutes);
 
 // Catalog & Network
 router.use('/products', productRoutes);

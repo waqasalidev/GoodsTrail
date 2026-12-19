@@ -36,6 +36,8 @@ import { EmployeeStockPage } from '../pages/employee/EmployeeStockPage';
 import { EmployeeWarehousesPage } from '../pages/employee/EmployeeWarehousesPage';
 import { EmployeeTransactionsPage } from '../pages/employee/EmployeeTransactionsPage';
 import { EmployeeProfilePage } from '../pages/employee/EmployeeProfilePage';
+import { StorefrontPage } from '../pages/public/StorefrontPage';
+import { StorefrontProductPage } from '../pages/public/StorefrontProductPage';
 
 export function AppRouter() {
   return (
@@ -44,6 +46,8 @@ export function AppRouter() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/store/:organizationSlug" element={<StorefrontPage />} />
+        <Route path="/store/:organizationSlug/product/:productId" element={<StorefrontProductPage />} />
         <Route
           path="/onboarding"
           element={

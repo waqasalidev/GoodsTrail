@@ -84,6 +84,11 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isPublished: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     status: {
       type: String,
       enum: ['ACTIVE', 'INACTIVE', 'ARCHIVED'],
@@ -112,6 +117,7 @@ productSchema.index(
   }
 );
 productSchema.index({ organizationId: 1, isArchived: 1, createdAt: -1 });
+productSchema.index({ organizationId: 1, isPublished: 1, status: 1, isArchived: 1 });
 productSchema.index({ organizationId: 1, name: 'text', sku: 'text', category: 'text', brand: 'text' });
 
 export const Product = mongoose.model('Product', productSchema);

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Building2, Sliders, Plug, Paperclip, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
+import { Building2, Sliders, Plug, Paperclip, Store, CheckCircle2, AlertTriangle, Send, ExternalLink } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { addToast } from '../store/uiSlice';
 import { FileAttachmentsPanel } from '../components/FileAttachmentsPanel';
 
 const TABS = [
   { id: 'organization', label: 'Organization', icon: Building2 },
+  { id: 'storefront', label: 'Storefront', icon: Store },
   { id: 'preferences', label: 'My Preferences', icon: Sliders },
   { id: 'integrations', label: 'Integrations', icon: Plug },
   { id: 'files', label: 'File Attachments', icon: Paperclip },
@@ -99,6 +100,22 @@ export function SettingsPage() {
     }
   };
 
+  const handleSaveStorefront = async (e) => {
+    e.preventDefault();
+    setSavingOrg(true);
+    try {
+      const { data } = await api.patch('/settings/organization', {
+        storefront: org.storefront || {},
+      });
+      setOrg(data.data);
+      dispatch(addToast({ type: 'success', message: 'Storefront settings saved' }));
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    } finally {
+      setSavingOrg(false);
+    }
+  };
+
   return (
     <div className="max-w-4xl space-y-6">
       <div>
@@ -111,7 +128,23 @@ export function SettingsPage() {
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {TABS.map((tab) => {
           const Icon = tab.icon;
-          return (
+          const handleSaveStorefront = async (e) => {
+    e.preventDefault();
+    setSavingOrg(true);
+    try {
+      const { data } = await api.patch('/settings/organization', {
+        storefront: org.storefront || {},
+      });
+      setOrg(data.data);
+      dispatch(addToast({ type: 'success', message: 'Storefront settings saved' }));
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    } finally {
+      setSavingOrg(false);
+    }
+  };
+
+  return (
             <button
               key={tab.id}
               type="button"
@@ -456,6 +489,122 @@ export function SettingsPage() {
 
       {/* 4. File Attachments */}
       {activeTab === 'files' && <FileAttachmentsPanel />}
+
+      {/* 5. Public Storefront Settings */}
+      {activeTab === 'storefront' && (
+        !org ? (
+          <div className="h-56 bg-white rounded-xl border border-slate-200 animate-pulse" />
+        ) : (
+          <form onSubmit={handleSaveStorefront} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Public Customer Storefront</h2>
+                <p className="text-xs text-slate-500">
+                  Public URL: <code className="font-mono text-teal-700">/store/{org.slug}</code>
+                </p>
+              </div>
+              {org.storefront?.enabled && (
+                <a
+                  href={`/store/${org.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Open Storefront
+                </a>
+              )}
+            </div>
+
+            {!canEditOrg && (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-xs">
+                Read-only view: Only organization Owners and Admins can modify storefront settings.
+              </div>
+            )}
+
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
+              <input
+                type="checkbox"
+                disabled={!canEditOrg}
+                checked={Boolean(org.storefront?.enabled)}
+                onChange={(e) =>
+                  setOrg({ ...org, storefront: { ...(org.storefront || {}), enabled: e.target.checked } })
+                }
+              />
+              Enable public storefront catalog
+            </label>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Storefront Headline</label>
+              <input
+                disabled={!canEditOrg}
+                value={org.storefront?.headline || ''}
+                onChange={(e) =>
+                  setOrg({ ...org, storefront: { ...(org.storefront || {}), headline: e.target.value } })
+                }
+                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm disabled:bg-slate-50"
+                placeholder="Wholesale Medical & Cold-Chain Supplies"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Storefront Description</label>
+              <textarea
+                rows={3}
+                disabled={!canEditOrg}
+                value={org.storefront?.description || ''}
+                onChange={(e) =>
+                  setOrg({ ...org, storefront: { ...(org.storefront || {}), description: e.target.value } })
+                }
+                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm disabled:bg-slate-50"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  disabled={!canEditOrg}
+                  checked={Boolean(org.storefront?.showExactQuantity)}
+                  onChange={(e) =>
+                    setOrg({
+                      ...org,
+                      storefront: { ...(org.storefront || {}), showExactQuantity: e.target.checked },
+                    })
+                  }
+                />
+                Show exact available stock quantity to customers (otherwise shows In Stock / Low Stock / Out of Stock)
+              </label>
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  disabled={!canEditOrg}
+                  checked={Boolean(org.storefront?.defaultProductVisibility)}
+                  onChange={(e) =>
+                    setOrg({
+                      ...org,
+                      storefront: {
+                        ...(org.storefront || {}),
+                        defaultProductVisibility: e.target.checked,
+                      },
+                    })
+                  }
+                />
+                Default newly created products to published
+              </label>
+            </div>
+
+            {canEditOrg && (
+              <button
+                type="submit"
+                disabled={savingOrg}
+                className="px-4 py-2 bg-navy-900 text-white text-sm font-medium rounded-lg hover:bg-navy-800 disabled:opacity-50"
+              >
+                {savingOrg ? 'Saving...' : 'Save Storefront Settings'}
+              </button>
+            )}
+          </form>
+        )
+      )}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { authenticate, requirePermission } from '../../middleware/auth.js';
+import { authenticate, requirePermission, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
-import { PERMISSIONS } from '../../utils/permissions.js';
+import { PERMISSIONS, ROLES } from '../../utils/permissions.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import { AppError } from '../../utils/AppError.js';
@@ -33,8 +33,9 @@ const productSchema = z.object({
   maxStockLevel: z.number().min(0).optional().nullable(),
   unitCost: z.number().min(0).optional(),
   sellingPrice: z.number().min(0).optional(),
-  imageUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: z.string().max(500).optional().or(z.literal('')),
   trackBatches: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED']).optional(),
   isArchived: z.boolean().optional(),
 });
@@ -65,6 +66,8 @@ router.get(
       filter.categoryId = req.query.categoryId;
     }
     if (req.query.brand) filter.brand = { $regex: escapeRegex(req.query.brand), $options: 'i' };
+    if (req.query.isPublished === 'true') filter.isPublished = true;
+    if (req.query.isPublished === 'false') filter.isPublished = false;
 
     if (req.query.search) {
       const safeSearch = escapeRegex(req.query.search);
@@ -231,6 +234,9 @@ router.patch(
   validate(productSchema.partial()),
   asyncHandler(async (req, res) => {
     const update = { ...req.body };
+    if (!['OWNER', 'ADMIN', 'SUPER_ADMIN'].includes(req.user.role)) {
+      delete update.isPublished;
+    }
     if (update.sku) update.sku = update.sku.toUpperCase();
     if (update.barcode === '') update.barcode = undefined;
 
@@ -274,6 +280,34 @@ router.patch(
     });
 
     return sendSuccess(res, { message: 'Product updated', data: product });
+  })
+);
+
+router.patch(
+  '/:id/publish',
+  requireRole(ROLES.OWNER, ROLES.ADMIN, ROLES.SUPER_ADMIN),
+  validate(z.object({ isPublished: z.boolean() })),
+  asyncHandler(async (req, res) => {
+    const product = await Product.findOneAndUpdate(
+      { _id: req.params.id, organizationId: req.organizationId },
+      { $set: { isPublished: req.body.isPublished } },
+      { new: true }
+    ).lean();
+    if (!product) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
+
+    await recordAudit({
+      organizationId: req.organizationId,
+      userId: req.user._id,
+      action: req.body.isPublished ? 'PRODUCT_PUBLISHED' : 'PRODUCT_UNPUBLISHED',
+      entityType: 'Product',
+      entityId: product._id,
+      metadata: { sku: product.sku, isPublished: product.isPublished },
+    });
+
+    return sendSuccess(res, {
+      message: product.isPublished ? 'Product published to storefront' : 'Product unpublished',
+      data: product,
+    });
   })
 );
 

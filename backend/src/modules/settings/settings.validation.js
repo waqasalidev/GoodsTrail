@@ -35,6 +35,15 @@ export const updateOrgSettingsSchema = z.object({
         .optional(),
     })
     .optional(),
+  storefront: z
+    .object({
+      enabled: z.boolean().optional(),
+      headline: z.string().trim().max(160).optional(),
+      description: z.string().trim().max(1000).optional(),
+      showExactQuantity: z.boolean().optional(),
+      defaultProductVisibility: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export const updatePreferencesSchema = z.object({
@@ -51,8 +60,26 @@ export const updatePreferencesSchema = z.object({
       expiryAlerts: z.boolean().optional(),
     })
     .optional(),
+  storefront: z
+    .object({
+      enabled: z.boolean().optional(),
+      headline: z.string().trim().max(160).optional(),
+      description: z.string().trim().max(1000).optional(),
+      showExactQuantity: z.boolean().optional(),
+      defaultProductVisibility: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export const testEmailSchema = z.object({
   to: z.string().trim().email(),
+  storefront: z
+    .object({
+      enabled: z.boolean().optional(),
+      headline: z.string().trim().max(160).optional(),
+      description: z.string().trim().max(1000).optional(),
+      showExactQuantity: z.boolean().optional(),
+      defaultProductVisibility: z.boolean().optional(),
+    })
+    .optional(),
 });

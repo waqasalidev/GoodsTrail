@@ -86,4 +86,12 @@ test.describe('TraceFlow End-to-End Browser Verification', () => {
     await page.goto('/settings');
     await expect(page).toHaveURL(/\/employee\/dashboard/);
   });
+
+  test('Public storefront shows unavailable when disabled and not-found for unknown slug', async ({ page }) => {
+    await page.goto('/store/northstar-distribution-group');
+    await expect(page.getByRole('heading', { name: /Storefront Unavailable/i })).toBeVisible();
+
+    await page.goto('/store/unknown-store-slug-404');
+    await expect(page.getByRole('heading', { name: /Storefront Not Found/i })).toBeVisible();
+  });
 });

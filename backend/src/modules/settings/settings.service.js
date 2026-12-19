@@ -26,6 +26,13 @@ export const updateOrganizationSettings = async (organizationId, userId, payload
     org.address = { ...(org.address?.toObject?.() || org.address || {}), ...payload.address };
   }
 
+  if (payload.storefront) {
+    org.storefront = {
+      ...(org.storefront?.toObject?.() || org.storefront || {}),
+      ...payload.storefront,
+    };
+  }
+
   if (payload.settings) {
     const currentSettings = org.settings?.toObject?.() || org.settings || {};
     org.settings = {

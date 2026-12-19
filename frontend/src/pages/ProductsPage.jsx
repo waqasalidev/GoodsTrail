@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, QrCode, Archive, ExternalLink, Edit2 } from 'lucide-react';
+import { Plus, QrCode, Archive, ExternalLink, Edit2, Globe } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { addToast } from '../store/uiSlice';
@@ -40,12 +40,14 @@ const EMPTY_FORM = {
 export function ProductsPage() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const canWrite = hasPermission('products:write');
+  const canPublish = ['OWNER', 'ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [publishedFilter, setPublishedFilter] = useState('');
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -61,7 +63,7 @@ export function ProductsPage() {
   });
 
   const productsQuery = useQuery({
-    queryKey: ['products', { page, search, categoryId, statusFilter, lowStockOnly }],
+    queryKey: ['products', { page, search, categoryId, statusFilter, publishedFilter, lowStockOnly }],
     queryFn: () =>
       api
         .get('/products', {
@@ -71,6 +73,7 @@ export function ProductsPage() {
             ...(search ? { search } : {}),
             ...(categoryId ? { categoryId } : {}),
             ...(statusFilter ? { status: statusFilter } : {}),
+            ...(publishedFilter ? { isPublished: publishedFilter } : {}),
             ...(lowStockOnly ? { lowStock: 'true' } : {}),
           },
         })
@@ -151,6 +154,16 @@ export function ProductsPage() {
     }
   };
 
+  const handleTogglePublish = async (p) => {
+    try {
+      await api.patch(`/products/${p._id}/publish`, { isPublished: !p.isPublished });
+      dispatch(addToast({ type: 'success', message: p.isPublished ? 'Product unpublished' : 'Product published to storefront' }));
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    }
+  };
+
   const handleArchive = async () => {
     if (!archiveTarget) return;
     try {
@@ -225,6 +238,19 @@ export function ProductsPage() {
           >
             <QrCode className="w-4 h-4" />
           </button>
+          {canPublish && !r.isArchived && (
+            <button
+              onClick={() => handleTogglePublish(r)}
+              className={`p-1.5 rounded-lg ${
+                r.isPublished
+                  ? 'text-teal-600 bg-teal-50 hover:bg-teal-100'
+                  : 'text-slate-400 hover:text-teal-600 hover:bg-slate-100'
+              }`}
+              title={r.isPublished ? 'Published (click to unpublish)' : 'Hidden (click to publish)'}
+            >
+              <Globe className="w-4 h-4" />
+            </button>
+          )}
           {canWrite && (
             <>
               <button
@@ -292,6 +318,19 @@ export function ProductsPage() {
             <option value="ACTIVE">ACTIVE</option>
             <option value="INACTIVE">INACTIVE</option>
             <option value="ARCHIVED">ARCHIVED</option>
+          </Select>
+        </div>
+        <div className="w-full sm:w-40">
+          <Select
+            value={publishedFilter}
+            onChange={(e) => {
+              setPublishedFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Visibility</option>
+            <option value="true">Published</option>
+            <option value="false">Unpublished</option>
           </Select>
         </div>
         <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
