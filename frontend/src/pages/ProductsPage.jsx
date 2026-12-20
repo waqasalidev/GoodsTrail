@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, QrCode, Archive, ExternalLink, Edit2, Globe } from 'lucide-react';
+import { Plus, QrCode, Archive, ExternalLink, Edit2, Globe, LayoutGrid, List, Package } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { useOrgCurrency } from '../hooks/useOrgCurrency';
+import { formatCurrency, resolveImageUrl } from '../utils/formatters';
 import { addToast } from '../store/uiSlice';
 import {
   DataTable,
   Modal,
   QrModal,
   FilterBar,
+  SearchInput,
+  Pagination,
+  LoadingState,
+  EmptyState,
+  ErrorState,
   Select,
   Badge,
   Button,
@@ -19,7 +26,17 @@ import {
   FormField,
   ConfirmDialog,
 } from '../components/ui';
+import { ProductCard } from '../components/products/ProductCard';
+import { ProductImageUpload } from '../components/products/ProductImageUpload';
 import { PageHeader } from '../layouts/components/PageHeader';
+
+const VIEW_MODE_KEY = 'tf_products_view_mode';
+
+const STOCK_BADGE_MAP = {
+  IN_STOCK: { label: 'In Stock', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
+  LOW_STOCK: { label: 'Low Stock', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' },
+  OUT_OF_STOCK: { label: 'Out of Stock', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300' },
+};
 
 const EMPTY_FORM = {
   name: '',
@@ -33,6 +50,7 @@ const EMPTY_FORM = {
   unitCost: 0,
   sellingPrice: 0,
   imageUrl: '',
+  imageFileId: null,
   description: '',
   status: 'ACTIVE',
 };
@@ -41,14 +59,23 @@ export function ProductsPage() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const { hasPermission, user } = useAuth();
+  const currency = useOrgCurrency();
   const canWrite = hasPermission('products:write');
   const canPublish = ['OWNER', 'ADMIN', 'SUPER_ADMIN'].includes(user?.role);
+  const canViewCost = user?.role !== 'EMPLOYEE';
+
+  const [viewMode, setViewMode] = useState(() => {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    return saved === 'table' || saved === 'grid' ? saved : 'grid';
+  });
 
   const [search, setSearch] = useState('');
+  const [brandFilter, setBrandFilter] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [stockStatus, setStockStatus] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [publishedFilter, setPublishedFilter] = useState('');
-  const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [sortOption, setSortOption] = useState('createdAt:desc');
   const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -56,6 +83,14 @@ export function ProductsPage() {
   const [archiveTarget, setArchiveTarget] = useState(null);
   const [qrData, setQrData] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [pendingFileIds, setPendingFileIds] = useState([]);
+  const [imageUploading, setImageUploading] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(VIEW_MODE_KEY, viewMode);
+  }, [viewMode]);
+
+  const [sortBy, sortOrder] = sortOption.split(':');
 
   const categoriesQuery = useQuery({
     queryKey: ['categories-select'],
@@ -63,18 +98,24 @@ export function ProductsPage() {
   });
 
   const productsQuery = useQuery({
-    queryKey: ['products', { page, search, categoryId, statusFilter, publishedFilter, lowStockOnly }],
+    queryKey: [
+      'products',
+      { page, search, brandFilter, categoryId, stockStatus, statusFilter, publishedFilter, sortBy, sortOrder },
+    ],
     queryFn: () =>
       api
         .get('/products', {
           params: {
             page,
-            limit: 15,
+            limit: viewMode === 'grid' ? 12 : 15,
+            sortBy,
+            sortOrder,
             ...(search ? { search } : {}),
+            ...(brandFilter.trim() ? { brand: brandFilter.trim() } : {}),
             ...(categoryId ? { categoryId } : {}),
+            ...(stockStatus ? { stockStatus } : {}),
             ...(statusFilter ? { status: statusFilter } : {}),
             ...(publishedFilter ? { isPublished: publishedFilter } : {}),
-            ...(lowStockOnly ? { lowStock: 'true' } : {}),
           },
         })
         .then((r) => r.data),
@@ -87,6 +128,7 @@ export function ProductsPage() {
   const openCreate = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setPendingFileIds([]);
     setModalOpen(true);
   };
 
@@ -104,10 +146,20 @@ export function ProductsPage() {
       unitCost: p.unitCost ?? 0,
       sellingPrice: p.sellingPrice ?? 0,
       imageUrl: p.imageUrl || '',
+      imageFileId: p.imageFileId || null,
       description: p.description || '',
       status: p.status || 'ACTIVE',
     });
+    setPendingFileIds([]);
     setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    for (const fileId of pendingFileIds) {
+      api.delete(`/files/${fileId}`).catch(() => {});
+    }
+    setPendingFileIds([]);
+    setModalOpen(false);
   };
 
   const handleSave = async (e) => {
@@ -126,17 +178,28 @@ export function ProductsPage() {
         unitCost: Number(form.unitCost),
         sellingPrice: Number(form.sellingPrice),
         imageUrl: form.imageUrl.trim() || '',
+        imageFileId: form.imageFileId || null,
         description: form.description,
         status: form.status,
       };
 
       if (editing) {
         await api.patch(`/products/${editing._id}`, payload);
+        if (editing.imageFileId && editing.imageFileId !== form.imageFileId) {
+          api.delete(`/files/${editing.imageFileId}`).catch(() => {});
+        }
         dispatch(addToast({ type: 'success', message: 'Product updated' }));
       } else {
         await api.post('/products', payload);
         dispatch(addToast({ type: 'success', message: 'Product created' }));
       }
+
+      for (const fileId of pendingFileIds) {
+        if (fileId !== form.imageFileId) {
+          api.delete(`/files/${fileId}`).catch(() => {});
+        }
+      }
+      setPendingFileIds([]);
       setModalOpen(false);
       queryClient.invalidateQueries({ queryKey: ['products'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
@@ -179,19 +242,29 @@ export function ProductsPage() {
 
   const columns = [
     {
-      key: 'sku',
-      label: 'SKU',
-      render: (r) => <span className="font-mono text-xs font-semibold text-navy-900 dark:text-teal-400">{r.sku}</span>,
-    },
-    {
       key: 'name',
       label: 'Product',
       render: (r) => (
-        <div>
-          <Link to={`/products/${r._id}`} className="font-medium text-slate-900 dark:text-slate-100 hover:text-teal-600">
-            {r.name}
-          </Link>
-          {r.brand && <p className="text-[11px] text-slate-400">{r.brand}</p>}
+        <div className="flex items-center gap-3 min-w-0">
+          {r.imageUrl ? (
+            <img
+              src={resolveImageUrl(r.imageUrl)}
+              alt={r.name}
+              className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
+              <Package className="w-4 h-4" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <Link to={`/products/${r._id}`} className="font-medium text-slate-900 dark:text-slate-100 hover:text-teal-600 block truncate">
+              {r.name}
+            </Link>
+            <p className="text-[11px] font-mono text-slate-400 truncate">
+              {r.sku}{r.brand ? ` · ${r.brand}` : ''}
+            </p>
+          </div>
         </div>
       ),
     },
@@ -202,22 +275,50 @@ export function ProductsPage() {
     },
     {
       key: 'sellingPrice',
-      label: 'Cost / Price',
+      label: canViewCost ? 'Price / Cost' : 'Price',
       render: (r) => (
-        <span className="text-xs">
-          ${r.unitCost} / <strong className="text-slate-800 dark:text-slate-200">${r.sellingPrice}</strong>
-        </span>
+        <div className="text-xs">
+          <strong className="text-slate-800 dark:text-slate-200">{formatCurrency(r.sellingPrice, currency)}</strong>
+          {canViewCost && r.unitCost !== undefined && (
+            <p className="text-[11px] text-slate-400">Cost: {formatCurrency(r.unitCost, currency)}</p>
+          )}
+        </div>
       ),
     },
     {
-      key: 'minStockLevel',
-      label: 'Reorder',
-      render: (r) => `${r.reorderLevel ?? r.minStockLevel} ${r.unitOfMeasure}`,
+      key: 'availableQty',
+      label: 'Stock',
+      render: (r) => {
+        const sb = STOCK_BADGE_MAP[r.stockStatus] || STOCK_BADGE_MAP.OUT_OF_STOCK;
+        return (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {r.availableQty ?? 0} {r.unitOfMeasure}
+            </span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${sb.cls}`}>
+              {sb.label}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'status',
       label: 'Status',
-      render: (r) => <Badge status={r.status || (r.isArchived ? 'ARCHIVED' : 'ACTIVE')} />,
+      render: (r) => (
+        <div className="flex items-center gap-1.5">
+          <Badge status={r.status || (r.isArchived ? 'ARCHIVED' : 'ACTIVE')} />
+          <span
+            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              r.isPublished
+                ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300'
+                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+            }`}
+          >
+            {r.isPublished ? 'Published' : 'Hidden'}
+          </span>
+        </div>
+      ),
     },
     {
       key: 'actions',
@@ -280,20 +381,67 @@ export function ProductsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Products"
-        subtitle="Manage SKUs, barcodes, categories, pricing, and reorder thresholds."
+        subtitle="Manage SKUs, barcodes, categories, pricing, and live stock availability."
         actions={
-          canWrite && (
-            <Button variant="primary" onClick={openCreate}>
-              <Plus className="w-4 h-4" />
-              Add Product
-            </Button>
-          )
+          <div className="flex items-center gap-2">
+            <div
+              className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5"
+              role="group"
+              aria-label="Product view mode"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+                aria-label="Grid view"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-teal-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Grid
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                aria-pressed={viewMode === 'table'}
+                aria-label="Table view"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  viewMode === 'table'
+                    ? 'bg-teal-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <List className="w-3.5 h-3.5" />
+                Table
+              </button>
+            </div>
+            {canWrite && (
+              <Button variant="primary" onClick={openCreate}>
+                <Plus className="w-4 h-4" />
+                Add Product
+              </Button>
+            )}
+          </div>
         }
       />
 
       <FilterBar>
-        <div className="w-full sm:w-48">
+        <div className="w-full sm:w-64">
+          <SearchInput
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Search name, SKU, or barcode..."
+          />
+        </div>
+        <div className="w-full sm:w-44">
           <Select
+            aria-label="Filter by category"
             value={categoryId}
             onChange={(e) => {
               setCategoryId(e.target.value);
@@ -306,8 +454,35 @@ export function ProductsPage() {
             ))}
           </Select>
         </div>
-        <div className="w-full sm:w-40">
+        <div className="w-full sm:w-36">
+          <Input
+            aria-label="Filter by brand"
+            value={brandFilter}
+            onChange={(e) => {
+              setBrandFilter(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Filter brand..."
+          />
+        </div>
+        <div className="w-full sm:w-36">
           <Select
+            aria-label="Filter by stock status"
+            value={stockStatus}
+            onChange={(e) => {
+              setStockStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Stock</option>
+            <option value="IN_STOCK">In Stock</option>
+            <option value="LOW_STOCK">Low Stock</option>
+            <option value="OUT_OF_STOCK">Out of Stock</option>
+          </Select>
+        </div>
+        <div className="w-full sm:w-36">
+          <Select
+            aria-label="Filter by product status"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
@@ -320,50 +495,106 @@ export function ProductsPage() {
             <option value="ARCHIVED">ARCHIVED</option>
           </Select>
         </div>
-        <div className="w-full sm:w-40">
+        {canPublish && (
+          <div className="w-full sm:w-36">
+            <Select
+              aria-label="Filter by storefront visibility"
+              value={publishedFilter}
+              onChange={(e) => {
+                setPublishedFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All Visibility</option>
+              <option value="true">Published</option>
+              <option value="false">Unpublished</option>
+            </Select>
+          </div>
+        )}
+        <div className="w-full sm:w-44">
           <Select
-            value={publishedFilter}
+            aria-label="Sort products"
+            value={sortOption}
             onChange={(e) => {
-              setPublishedFilter(e.target.value);
+              setSortOption(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">All Visibility</option>
-            <option value="true">Published</option>
-            <option value="false">Unpublished</option>
+            <option value="createdAt:desc">Sort: Newest</option>
+            <option value="name:asc">Name: A to Z</option>
+            <option value="name:desc">Name: Z to A</option>
+            <option value="sellingPrice:asc">Price: Low to High</option>
+            <option value="sellingPrice:desc">Price: High to Low</option>
+            <option value="stock:asc">Stock: Low to High</option>
+            <option value="stock:desc">Stock: High to Low</option>
           </Select>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={lowStockOnly}
-            onChange={(e) => {
-              setLowStockOnly(e.target.checked);
-              setPage(1);
-            }}
-            className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-          />
-          Low-stock items only
-        </label>
       </FilterBar>
 
-      <DataTable
-        columns={columns}
-        data={items}
-        loading={productsQuery.isLoading}
-        search={search}
-        onSearchChange={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
-        searchPlaceholder="Search by name, SKU, or barcode..."
-        meta={meta}
-        onPageChange={setPage}
-      />
+      {viewMode === 'grid' ? (
+        productsQuery.isLoading ? (
+          <LoadingState message="Loading product catalogue..." rows={6} />
+        ) : productsQuery.isError ? (
+          <ErrorState message={getErrorMessage(productsQuery.error)} onRetry={productsQuery.refetch} />
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={Package}
+            title="No products found"
+            description="Try adjusting your search or filter criteria, or add a new product."
+            action={
+              canWrite && (
+                <Button variant="primary" onClick={openCreate}>
+                  <Plus className="w-4 h-4" />
+                  Add Product
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {items.map((p) => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  currency={currency}
+                  canWrite={canWrite}
+                  canPublish={canPublish}
+                  canViewCost={canViewCost}
+                  onEdit={openEdit}
+                  onArchive={setArchiveTarget}
+                  onQr={handleQr}
+                  onTogglePublish={handleTogglePublish}
+                />
+              ))}
+            </div>
+            {meta && (
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                <Pagination
+                  page={meta.page}
+                  totalPages={meta.totalPages}
+                  total={meta.total}
+                  hasPrev={meta.hasPrev}
+                  hasNext={meta.hasNext}
+                  onPageChange={setPage}
+                />
+              </div>
+            )}
+          </div>
+        )
+      ) : (
+        <DataTable
+          columns={columns}
+          data={items}
+          loading={productsQuery.isLoading}
+          meta={meta}
+          onPageChange={setPage}
+        />
+      )}
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={handleCloseModal}
         title={editing ? 'Edit Product' : 'Create Product'}
         maxWidth="max-w-xl"
       >
@@ -430,8 +661,17 @@ export function ProductsPage() {
             </FormField>
           </div>
 
-          <FormField label="Product Image URL (optional)">
-            <Input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." />
+          <FormField label="Product Image (optional)">
+            <ProductImageUpload
+              imageUrl={form.imageUrl}
+              entityId={editing?._id || ''}
+              onUploadingChange={setImageUploading}
+              onUploaded={({ imageUrl, imageFileId }) => {
+                setPendingFileIds((prev) => (imageFileId ? [...prev, imageFileId] : prev));
+                setForm((prev) => ({ ...prev, imageUrl, imageFileId }));
+              }}
+              onRemove={() => setForm((prev) => ({ ...prev, imageUrl: '', imageFileId: null }))}
+            />
           </FormField>
 
           <FormField label="Description">
@@ -439,8 +679,10 @@ export function ProductsPage() {
           </FormField>
 
           <div className="pt-2 flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="accent">{editing ? 'Update Product' : 'Save Product'}</Button>
+            <Button type="button" variant="ghost" onClick={handleCloseModal}>Cancel</Button>
+            <Button type="submit" variant="accent" disabled={imageUploading}>
+              {imageUploading ? 'Uploading image...' : editing ? 'Update Product' : 'Save Product'}
+            </Button>
           </div>
         </form>
       </Modal>

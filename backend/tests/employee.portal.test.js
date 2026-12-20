@@ -102,6 +102,38 @@ describe('Phase 4: Employee Inventory Portal & Security Suite', () => {
     expect(empProds.status).toBe(200);
     expect(empProds.body.data[0].availableQty).toBe(15);
     expect(empProds.body.data[0].unitCost).toBeUndefined();
+    expect(empProds.body.meta.total).toBe(1);
+    expect(Array.isArray(empProds.body.meta.categories)).toBe(true);
+
+    // Pagination, stock filter, sorting & employee product detail endpoint
+    const [pagedRes, outRes, detailRes, crossDetail] = await Promise.all([
+      request(app)
+        .get('/api/v1/employee/products?page=1&limit=1&sortBy=stock&sortOrder=desc&stockStatus=IN_STOCK')
+        .set('Authorization', `Bearer ${empAToken}`),
+      request(app)
+        .get('/api/v1/employee/products?stockStatus=OUT_OF_STOCK')
+        .set('Authorization', `Bearer ${empAToken}`),
+      request(app)
+        .get(`/api/v1/employee/products/${prodId}`)
+        .set('Authorization', `Bearer ${empAToken}`),
+      request(app)
+        .get(`/api/v1/employee/products/${prodId}`)
+        .set('Authorization', `Bearer ${orgBToken}`),
+    ]);
+
+    expect(pagedRes.status).toBe(200);
+    expect(pagedRes.body.data.length).toBe(1);
+    expect(pagedRes.body.meta.page).toBe(1);
+    expect(outRes.status).toBe(200);
+    expect(outRes.body.data.length).toBe(0);
+
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.data.product.availableQty).toBe(15);
+    expect(detailRes.body.data.product.unitCost).toBeUndefined();
+    expect(JSON.stringify(detailRes.body.data)).not.toContain('99.5');
+    expect(detailRes.body.data.warehouseStock.length).toBe(1);
+    expect(detailRes.body.data.recentMovements.length).toBeGreaterThanOrEqual(2);
+    expect(crossDetail.status).toBe(404);
 
     expect(stdProds.status).toBe(200);
     expect(stdProds.body.data[0].unitCost).toBeUndefined();

@@ -208,4 +208,42 @@ describe('Phase 5: Owner Publishing Controls & Public Storefront Security Suite'
     expect(badRegex.status).toBe(200);
     expect(badRegex.body.data.products.length).toBe(0);
   });
+
+  it('supports SKU search, price range, stockStatus filter, sorting, pagination, and safe product detail DTO', async () => {
+    const [skuRes, priceHit, priceMiss, stockHit, stockMiss, sortedRes, detailRes] = await Promise.all([
+      request(app).get(`/api/v1/public/store/${slugA}?search=SF-PUB-1`),
+      request(app).get(`/api/v1/public/store/${slugA}?minPrice=20&maxPrice=40`),
+      request(app).get(`/api/v1/public/store/${slugA}?minPrice=50`),
+      request(app).get(`/api/v1/public/store/${slugA}?stockStatus=IN_STOCK`),
+      request(app).get(`/api/v1/public/store/${slugA}?stockStatus=OUT_OF_STOCK`),
+      request(app).get(`/api/v1/public/store/${slugA}?sortBy=sellingPrice&sortOrder=desc&page=1&limit=1`),
+      request(app).get(`/api/v1/public/store/${slugA}/products/${pubProdId}`),
+    ]);
+
+    expect(skuRes.status).toBe(200);
+    expect(skuRes.body.data.products.length).toBe(1);
+    expect(skuRes.body.data.products[0].sku).toBe('SF-PUB-1');
+
+    expect(priceHit.status).toBe(200);
+    expect(priceHit.body.data.products.length).toBe(1);
+    expect(priceMiss.status).toBe(200);
+    expect(priceMiss.body.data.products.length).toBe(0);
+
+    expect(stockHit.status).toBe(200);
+    expect(stockHit.body.data.products.length).toBe(1);
+    expect(stockMiss.status).toBe(200);
+    expect(stockMiss.body.data.products.length).toBe(0);
+
+    expect(sortedRes.status).toBe(200);
+    expect(sortedRes.body.meta.total).toBe(1);
+    expect(Array.isArray(sortedRes.body.data.brands)).toBe(true);
+
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.data.product.sku).toBe('SF-PUB-1');
+    expect(Array.isArray(detailRes.body.data.relatedProducts)).toBe(true);
+    const detailStr = JSON.stringify(detailRes.body);
+    expect(detailStr).not.toContain('unitCost');
+    expect(detailStr).not.toContain('12.34');
+    expect(detailStr).not.toContain('SF-W1');
+  });
 });

@@ -197,4 +197,102 @@ describe('TraceFlow Integrations, File Uploads & Settings Suite', () => {
     expect(testEmailRes.body.data.delivered).toBe(false);
     expect(testEmailRes.body.data.fallback).toBe(true);
   });
+
+  it('9. supports public-safe product image upload, replacement, removal, tenant isolation, and blocks private/invalid files', async () => {
+    const pngBuf = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+      'hex'
+    );
+
+    // Unauthorized (Viewer) cannot upload
+    const viewerUpload = await request(app)
+      .post('/api/v1/files/upload')
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .field('entityType', 'product')
+      .field('isPrivate', 'false')
+      .attach('file', pngBuf, { filename: 'item.png', contentType: 'image/png' });
+    expect(viewerUpload.status).toBe(403);
+
+    // Reject PDF for public product image
+    const pdfProduct = await request(app)
+      .post('/api/v1/files/upload')
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .field('entityType', 'product')
+      .field('isPrivate', 'false')
+      .attach('file', Buffer.from('%PDF-1.4\n%%EOF'), { filename: 'doc.pdf', contentType: 'application/pdf' });
+    expect(pdfProduct.status).toBe(400);
+
+    // Valid PNG product image upload
+    const img1 = await request(app)
+      .post('/api/v1/files/upload')
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .field('entityType', 'product')
+      .field('isPrivate', 'false')
+      .attach('file', pngBuf, { filename: 'reagent.png', contentType: 'image/png' });
+    expect(img1.status).toBe(201);
+    expect(img1.body.data.isPrivate).toBe(false);
+    expect(img1.body.data.publicUrl).toBe(`/api/v1/public/store/images/${img1.body.data._id}`);
+
+    // Public image delivery works without auth
+    const pubImg = await request(app).get(img1.body.data.publicUrl);
+    expect(pubImg.status).toBe(200);
+    expect(pubImg.headers['content-type']).toContain('image/png');
+
+    // Private file cannot be accessed via public image endpoint
+    const privAttempt = await request(app).get(`/api/v1/public/store/images/${uploadedFileId}`);
+    expect(privAttempt.status).toBe(404);
+
+    // Create product with image
+    const prodRes = await request(app)
+      .post('/api/v1/products')
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .send({
+        name: 'Imaged Reagent',
+        sku: 'IMG-001',
+        sellingPrice: 45,
+        imageUrl: img1.body.data.publicUrl,
+        imageFileId: img1.body.data._id,
+      });
+    expect(prodRes.status).toBe(201);
+    const prodId = prodRes.body.data._id;
+
+    // Cross-tenant imageFileId attachment blocked for Org B
+    const crossAttach = await request(app)
+      .post('/api/v1/products')
+      .set('Authorization', `Bearer ${orgBToken}`)
+      .send({
+        name: 'Stolen Image Prod',
+        sku: 'IMG-B1',
+        imageUrl: img1.body.data.publicUrl,
+        imageFileId: img1.body.data._id,
+      });
+    expect(crossAttach.status).toBe(404);
+
+    // Replace product image
+    const img2 = await request(app)
+      .post('/api/v1/files/upload')
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .field('entityType', 'product')
+      .field('isPrivate', 'false')
+      .attach('file', pngBuf, { filename: 'reagent-v2.png', contentType: 'image/png' });
+    expect(img2.status).toBe(201);
+
+    const replaced = await request(app)
+      .patch(`/api/v1/products/${prodId}`)
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .send({
+        imageUrl: img2.body.data.publicUrl,
+        imageFileId: img2.body.data._id,
+      });
+    expect(replaced.status).toBe(200);
+    expect(replaced.body.data.imageUrl).toBe(img2.body.data.publicUrl);
+
+    // Remove product image
+    const removed = await request(app)
+      .patch(`/api/v1/products/${prodId}`)
+      .set('Authorization', `Bearer ${orgAToken}`)
+      .send({ imageUrl: '', imageFileId: null });
+    expect(removed.status).toBe(200);
+    expect(removed.body.data.imageUrl).toBe('');
+  });
 });

@@ -37,15 +37,24 @@ const signCloudinaryParams = (params) => {
     .digest('hex');
 };
 
-export const saveFileToStorage = async ({ buffer, ext, mimeType, organizationId }) => {
+export const saveFileToStorage = async ({
+  buffer,
+  ext,
+  mimeType,
+  organizationId,
+  entityType = 'general',
+  isPrivate = true,
+}) => {
   const randomName = `${crypto.randomBytes(16).toString('hex')}${ext}`;
   const safeOrg = String(organizationId).replace(/[^a-zA-Z0-9_-]/g, '');
 
   if (hasCloudinary()) {
     const timestamp = Math.floor(Date.now() / 1000);
-    const folder = `traceflow/${safeOrg}`;
+    const isPublicProductImage = entityType === 'product' && isPrivate === false;
+    const folder = isPublicProductImage ? `traceflow/${safeOrg}/products` : `traceflow/${safeOrg}`;
     const publicId = randomName.replace(/\.[^.]+$/, '');
-    const signature = signCloudinaryParams({ folder, public_id: publicId, timestamp, type: 'authenticated' });
+    const deliveryType = isPublicProductImage ? 'upload' : 'authenticated';
+    const signature = signCloudinaryParams({ folder, public_id: publicId, timestamp, type: deliveryType });
 
     const form = new FormData();
     form.append('file', new Blob([buffer], { type: mimeType }), randomName);
@@ -53,7 +62,7 @@ export const saveFileToStorage = async ({ buffer, ext, mimeType, organizationId 
     form.append('timestamp', String(timestamp));
     form.append('folder', folder);
     form.append('public_id', publicId);
-    form.append('type', 'authenticated');
+    form.append('type', deliveryType);
     form.append('signature', signature);
 
     const res = await fetch(
@@ -69,6 +78,9 @@ export const saveFileToStorage = async ({ buffer, ext, mimeType, organizationId 
       provider: 'cloudinary',
       storedFilename: randomName,
       storageKey: data.public_id,
+      publicUrl: isPublicProductImage
+        ? `https://res.cloudinary.com/${env.cloudinaryCloudName}/image/upload/f_auto,q_auto/${data.public_id}`
+        : '',
     };
   }
 

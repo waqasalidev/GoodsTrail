@@ -63,7 +63,7 @@ export const parseReportFilters = (query = {}) => {
     if (query.endDate) {
       const d = new Date(query.endDate);
       if (Number.isNaN(d.getTime())) throw new AppError('Invalid endDate', 400, 'INVALID_FILTER');
-      d.setHours(23, 59, 59, 999);
+      d.setUTCHours(23, 59, 59, 999);
       filters.dateRange.$lte = d;
     }
   }

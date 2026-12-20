@@ -65,6 +65,11 @@ const fileRecordSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    publicUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true }
 );

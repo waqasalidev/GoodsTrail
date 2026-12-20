@@ -179,7 +179,7 @@ describe('TraceFlow Product & Category Management Suite', () => {
     expect(searchBarcode.body.data.length).toBe(1);
     expect(searchBarcode.body.data[0].sku).toBe('AMX-500');
 
-    // Pagination (limit=2)
+    // Pagination (limit=2) and stock summary fields
     const page1 = await request(app)
       .get('/api/v1/products?page=1&limit=2&sortBy=sellingPrice&sortOrder=asc')
       .set('Authorization', `Bearer ${orgAToken}`);
@@ -187,6 +187,15 @@ describe('TraceFlow Product & Category Management Suite', () => {
     expect(page1.body.data.length).toBe(2);
     expect(page1.body.meta.total).toBe(3);
     expect(page1.body.meta.totalPages).toBe(2);
+    expect(page1.body.data[0].availableQty).toBe(0);
+    expect(page1.body.data[0].stockStatus).toBe('OUT_OF_STOCK');
+
+    // Stock status filter & stock sort
+    const outOfStockRes = await request(app)
+      .get('/api/v1/products?stockStatus=OUT_OF_STOCK&sortBy=stock&sortOrder=desc')
+      .set('Authorization', `Bearer ${orgAToken}`);
+    expect(outOfStockRes.status).toBe(200);
+    expect(outOfStockRes.body.data.length).toBe(3);
 
     // Safe archival
     const arch = await request(app)

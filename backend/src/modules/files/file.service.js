@@ -48,15 +48,31 @@ export const validateUploadFile = (file) => {
   return { safeName, ext };
 };
 
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
 export const uploadFile = async ({ organizationId, userId, file, entityType = 'general', entityId = '', isPrivate = true }) => {
   const { safeName, ext } = validateUploadFile(file);
   const normalizedEntity = VALID_ENTITY_TYPES.has(entityType) ? entityType : 'general';
+  const normalizedPrivate = isPrivate !== false && isPrivate !== 'false';
+
+  if (normalizedEntity === 'product' && !normalizedPrivate) {
+    if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) || !ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      throw new AppError(
+        'Public product images must be JPG, JPEG, PNG, or WebP',
+        400,
+        'UNSUPPORTED_IMAGE_TYPE'
+      );
+    }
+  }
 
   const stored = await saveFileToStorage({
     buffer: file.buffer,
     ext,
     mimeType: file.mimetype,
     organizationId,
+    entityType: normalizedEntity,
+    isPrivate: normalizedPrivate,
   });
 
   try {
@@ -71,8 +87,15 @@ export const uploadFile = async ({ organizationId, userId, file, entityType = 'g
       sizeBytes: file.size,
       provider: stored.provider,
       storageKey: stored.storageKey,
-      isPrivate: isPrivate !== false && isPrivate !== 'false',
+      isPrivate: normalizedPrivate,
+      publicUrl: stored.publicUrl || '',
     });
+
+    if (!normalizedPrivate && normalizedEntity === 'product' && !record.publicUrl) {
+      record.publicUrl = `/api/v1/public/store/images/${record._id}`;
+      await record.save();
+    }
+
     return record;
   } catch (err) {
     await deleteStoredFile(stored);

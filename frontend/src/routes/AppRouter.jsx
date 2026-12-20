@@ -32,6 +32,7 @@ import { TeamPage } from '../pages/TeamPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { EmployeeDashboardPage } from '../pages/employee/EmployeeDashboardPage';
 import { EmployeeProductsPage } from '../pages/employee/EmployeeProductsPage';
+import { EmployeeProductDetailsPage } from '../pages/employee/EmployeeProductDetailsPage';
 import { EmployeeStockPage } from '../pages/employee/EmployeeStockPage';
 import { EmployeeWarehousesPage } from '../pages/employee/EmployeeWarehousesPage';
 import { EmployeeTransactionsPage } from '../pages/employee/EmployeeTransactionsPage';
@@ -68,6 +69,7 @@ export function AppRouter() {
           <Route index element={<Navigate to="/employee/dashboard" replace />} />
           <Route path="dashboard" element={<EmployeeDashboardPage />} />
           <Route path="products" element={<EmployeeProductsPage />} />
+          <Route path="products/:id" element={<EmployeeProductDetailsPage />} />
           <Route path="stock" element={<EmployeeStockPage />} />
           <Route path="warehouses" element={<EmployeeWarehousesPage />} />
           <Route path="transactions" element={<EmployeeTransactionsPage />} />

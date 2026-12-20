@@ -80,6 +80,11 @@ const productSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    imageFileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'FileRecord',
+      default: null,
+    },
     trackBatches: {
       type: Boolean,
       default: true,
