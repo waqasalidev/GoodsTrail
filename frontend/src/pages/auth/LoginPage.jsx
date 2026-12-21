@@ -45,20 +45,20 @@ export function LoginPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Work Email</label>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
           <input
             type="email"
             {...register('email')}
-            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
             placeholder="you@company.com"
           />
           {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email.message}</p>}
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center justify-between mb-1">
             <label className="block text-xs font-semibold text-slate-700">Password</label>
             <Link to="/forgot-password" className="text-xs font-medium text-teal-600 hover:underline">
               Forgot password?
@@ -68,13 +68,13 @@ export function LoginPage() {
             <input
               type={showPassword ? 'text' : 'password'}
               {...register('password')}
-              className="w-full px-3.5 py-2.5 pr-10 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full px-3.5 py-2 pr-10 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
               placeholder="••••••••"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-2 text-slate-400 hover:text-slate-600"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -95,7 +95,7 @@ export function LoginPage() {
         </button>
       </form>
 
-      <p className="text-xs text-center text-slate-500 mt-6">
+      <p className="text-xs text-center text-slate-500 mt-4">
         New organization?{' '}
         <Link to="/register" className="text-teal-600 font-semibold hover:underline">
           Create workspace
