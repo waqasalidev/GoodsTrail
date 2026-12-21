@@ -17,6 +17,7 @@ import { api } from '../services/api';
 import { connectSocket, disconnectSocket } from '../services/socket';
 import { logoutState } from '../store/authSlice';
 import { ToastContainer } from '../components/ui/ToastContainer';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 const EMPLOYEE_NAV = [
   { to: '/employee/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -57,15 +58,11 @@ export function EmployeeLayout() {
     <div className="flex flex-col h-full bg-navy-950 text-slate-300 border-r border-navy-800">
       <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-navy-950 font-bold text-sm shrink-0">
-            TF
-          </div>
-          <div className="truncate">
-            <span className="text-white font-semibold text-sm">TraceFlow Staff</span>
-            <p className="text-[10px] text-teal-400 uppercase tracking-wider truncate">
-              {user?.organization?.name || 'Employee Portal'}
-            </p>
-          </div>
+          <BrandLogo
+            size="md"
+            showText
+            subtitle={user?.organization?.name || 'Employee Portal'}
+          />
         </div>
         <button
           type="button"
@@ -141,7 +138,7 @@ export function EmployeeLayout() {
           <div className="w-8" />
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto animate-fade-in-up">
           <Outlet />
         </main>
       </div>

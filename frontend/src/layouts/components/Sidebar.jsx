@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { setMobileSidebarOpen, toggleSidebar } from '../../store/uiSlice';
 
+import { BrandLogo } from '../../components/ui/BrandLogo';
+
 const NAV_GROUPS = [
   {
     label: 'Overview',
@@ -81,17 +83,11 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
     <div className="flex flex-col h-full bg-navy-950 text-slate-300 border-r border-navy-800">
       <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800 shrink-0">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-navy-950 font-bold text-sm shrink-0">
-            TF
-          </div>
-          {!collapsed && (
-            <div className="truncate">
-              <span className="text-white font-semibold tracking-tight text-base">TraceFlow</span>
-              <p className="text-[10px] text-teal-400 uppercase tracking-wider truncate">
-                {user?.organization?.name || 'Enterprise'}
-              </p>
-            </div>
-          )}
+          <BrandLogo
+            size="md"
+            showText={!collapsed}
+            subtitle={user?.organization?.name || 'Enterprise'}
+          />
         </div>
         <button
           onClick={() => dispatch(toggleSidebar())}

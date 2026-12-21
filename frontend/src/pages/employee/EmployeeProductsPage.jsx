@@ -39,7 +39,7 @@ function EmployeeProductCard({ product, currency }) {
   return (
     <article
       data-testid={`employee-product-card-${product.sku}`}
-      className="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-teal-500/70 hover:shadow-md transition-all flex flex-col"
+      className="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-teal-500/70 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 flex flex-col"
     >
       <Link
         to={`/employee/products/${product._id}`}

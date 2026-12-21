@@ -21,7 +21,7 @@ function StorefrontCard({ product, organizationSlug, currency }) {
     <Link
       to={`/store/${organizationSlug}/product/${product.id}`}
       data-testid={`storefront-card-${product.sku}`}
-      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-500 hover:shadow-md transition-all flex flex-col"
+      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-500 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 flex flex-col"
     >
       <div className="relative aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
         {product.imageUrl && !imgError ? (

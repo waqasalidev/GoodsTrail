@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 
 const BUSINESS_TYPES = [
   'Retail & Wholesale Distribution',
@@ -66,13 +67,11 @@ export function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-navy-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center text-navy-950 font-bold">
-            TF
-          </div>
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 animate-scale-in">
+        <div className="flex items-center gap-3 mb-6">
+          <BrandLogo size="lg" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Create your TraceFlow workspace</h1>
+            <h1 className="text-xl font-bold text-slate-900">Create your Inventra workspace</h1>
             <p className="text-xs text-slate-500">Launch your multi-tenant supply chain hub</p>
           </div>
         </div>

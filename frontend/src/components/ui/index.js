@@ -19,3 +19,4 @@ export { ErrorState } from './ErrorState';
 export { ConfirmDialog } from './ConfirmDialog';
 export { ToastContainer } from './ToastContainer';
 export { QrModal } from './QrModal';
+export { BrandLogo } from './BrandLogo';

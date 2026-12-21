@@ -6,7 +6,7 @@ export function QrModal({ open, onClose, title, qrData }) {
   if (!qrData) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title={title || 'TraceFlow QR Label'} maxWidth="max-w-sm">
+    <Modal open={open} onClose={onClose} title={title || 'Inventra QR Label'} maxWidth="max-w-sm">
       <div className="flex flex-col items-center text-center">
         <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-xs">
           <img src={qrData.qrDataUrl} alt="QR Code" className="w-48 h-48" />
@@ -21,12 +21,12 @@ export function QrModal({ open, onClose, title, qrData }) {
           {qrData.qrPayload || qrData.qrUrl}
         </p>
         <p className="text-xs text-slate-400 mt-1">
-          Requires authenticated TraceFlow session to resolve.
+          Requires authenticated Inventra session to resolve.
         </p>
         <div className="mt-4 flex items-center gap-2">
           <a
             href={qrData.qrDataUrl}
-            download={`traceflow-qr-${qrData.sku || qrData.batchNumber || 'label'}.png`}
+            download={`inventra-qr-${qrData.sku || qrData.batchNumber || 'label'}.png`}
             className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-sm font-medium rounded-lg hover:bg-navy-800 transition-colors"
           >
             <Download className="w-4 h-4" />

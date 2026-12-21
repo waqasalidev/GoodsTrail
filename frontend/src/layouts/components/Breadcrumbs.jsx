@@ -9,9 +9,9 @@ export function Breadcrumbs() {
     <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm">
       <Link
         to="/dashboard"
-        className="font-semibold text-slate-800 dark:text-slate-100 hover:text-teal-600"
+        className="font-semibold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors"
       >
-        TraceFlow
+        Inventra
       </Link>
       {segments.map((seg, idx) => {
         const path = '/' + segments.slice(0, idx + 1).join('/');

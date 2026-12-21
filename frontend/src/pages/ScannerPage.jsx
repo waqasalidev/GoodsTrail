@@ -176,7 +176,7 @@ export function ScannerPage() {
             <Input
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              placeholder="Enter SKU, Barcode, Batch #, Warehouse Code, or traceflow://..."
+              placeholder="Enter SKU, Barcode, Batch #, Warehouse Code, or inventra://..."
             />
             <Button type="submit" variant="accent" loading={loading}>
               <Search className="w-4 h-4" />

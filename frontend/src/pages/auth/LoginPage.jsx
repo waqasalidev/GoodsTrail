@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -36,13 +37,11 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen bg-navy-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center text-navy-950 font-bold">
-            TF
-          </div>
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 animate-scale-in">
+        <div className="flex items-center gap-3 mb-6">
+          <BrandLogo size="lg" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Sign in to TraceFlow</h1>
+            <h1 className="text-xl font-bold text-slate-900">Sign in to Inventra</h1>
             <p className="text-xs text-slate-500">Multi-Tenant Inventory Traceability</p>
           </div>
         </div>
