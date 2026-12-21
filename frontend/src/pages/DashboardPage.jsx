@@ -3,112 +3,137 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Package,
-  Warehouse,
   Boxes,
-  DollarSign,
+  Warehouse,
   AlertTriangle,
-  PackageX,
-  ClipboardList,
-  ShoppingCart,
+  Clock,
+  ShieldAlert,
+  BarChart3,
+  PieChart as PieChartIcon,
+  Activity,
+  MapPin,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
   RefreshCw,
-  GitBranch,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  BarChart,
-  Bar,
+  PieChart,
+  Pie,
+  Cell,
 } from 'recharts';
 import { api, getErrorMessage } from '../services/api';
-import { useOrgCurrency } from '../hooks/useOrgCurrency';
-import { formatCurrency } from '../utils/formatters';
-import { OperationsTriptych } from '../components/dashboard/OperationsTriptych';
+import { useAuth } from '../hooks/useAuth';
 import {
   fetchDashboardOverview,
   fetchInventorySummary,
-  fetchOrderSummary,
   fetchStockMovements,
   fetchLowStock,
   fetchRecentActivity,
 } from '../features/dashboard';
-import {
-  StatCard,
-  ChartCard,
-  FilterBar,
-  Select,
-  Input,
-  Badge,
-  Button,
-  LoadingState,
-  ErrorState,
-  EmptyState,
-} from '../components/ui';
+import { LoadingState, ErrorState, EmptyState } from '../components/ui';
+
+function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[116px]">
+      <div className="flex items-center gap-2.5">
+        <div className={`w-8 h-8 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
+          <Icon className="w-4 h-4" />
+        </div>
+        <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 truncate">{title}</span>
+      </div>
+      <div className="mt-3">
+        <p className="text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none">
+          {value}
+        </p>
+        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1.5 truncate">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+const getGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
+const daysAgoIso = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+};
 
 export function DashboardPage() {
-  const currency = useOrgCurrency();
-  const [warehouseId, setWarehouseId] = useState('');
-  const [category, setCategory] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const { user } = useAuth();
+  const [rangeDays, setRangeDays] = useState(7);
 
-  const filterParams = {
-    ...(warehouseId ? { warehouseId } : {}),
-    ...(category ? { category } : {}),
-    ...(startDate ? { startDate } : {}),
-    ...(endDate ? { endDate } : {}),
+  const movementParams = {
+    startDate: daysAgoIso(rangeDays),
+    endDate: new Date().toISOString().slice(0, 10),
   };
 
-  const warehousesQuery = useQuery({
-    queryKey: ['warehouses-filter'],
-    queryFn: () => api.get('/warehouses?limit=100').then((r) => r.data.data || []),
-  });
-
   const overviewQuery = useQuery({
-    queryKey: ['dashboard', 'overview', filterParams],
-    queryFn: () => fetchDashboardOverview(filterParams),
+    queryKey: ['dashboard', 'overview'],
+    queryFn: () => fetchDashboardOverview({}),
   });
 
   const inventorySummaryQuery = useQuery({
-    queryKey: ['dashboard', 'inventory-summary', filterParams],
-    queryFn: () => fetchInventorySummary(filterParams),
-  });
-
-  const orderSummaryQuery = useQuery({
-    queryKey: ['dashboard', 'order-summary', filterParams],
-    queryFn: () => fetchOrderSummary(filterParams),
+    queryKey: ['dashboard', 'inventory-summary'],
+    queryFn: () => fetchInventorySummary({}),
   });
 
   const movementsQuery = useQuery({
-    queryKey: ['dashboard', 'stock-movements', filterParams],
-    queryFn: () => fetchStockMovements(filterParams),
+    queryKey: ['dashboard', 'stock-movements', rangeDays],
+    queryFn: () => fetchStockMovements(movementParams),
   });
 
   const lowStockQuery = useQuery({
-    queryKey: ['dashboard', 'low-stock', filterParams],
-    queryFn: () => fetchLowStock({ ...filterParams, limit: 8 }),
+    queryKey: ['dashboard', 'low-stock'],
+    queryFn: () => fetchLowStock({ limit: 5 }),
+  });
+
+  const expiringQuery = useQuery({
+    queryKey: ['dashboard', 'expiring-batches'],
+    queryFn: () => api.get('/batches/expiring?days=30&limit=5').then((r) => r.data),
+  });
+
+  const quarantinedQuery = useQuery({
+    queryKey: ['dashboard', 'quarantined-batches'],
+    queryFn: () => api.get('/batches?status=QUARANTINED&limit=5').then((r) => r.data),
+  });
+
+  const warehousesQuery = useQuery({
+    queryKey: ['dashboard', 'warehouses'],
+    queryFn: () => api.get('/warehouses?limit=6').then((r) => r.data.data || []),
   });
 
   const activityQuery = useQuery({
-    queryKey: ['dashboard', 'recent-activity', filterParams],
-    queryFn: () => fetchRecentActivity({ ...filterParams, limit: 8 }),
+    queryKey: ['dashboard', 'recent-activity'],
+    queryFn: () => fetchRecentActivity({ limit: 6 }),
   });
 
   const refetchAll = () => {
     overviewQuery.refetch();
     inventorySummaryQuery.refetch();
-    orderSummaryQuery.refetch();
     movementsQuery.refetch();
     lowStockQuery.refetch();
+    expiringQuery.refetch();
+    quarantinedQuery.refetch();
+    warehousesQuery.refetch();
     activityQuery.refetch();
   };
 
   if (overviewQuery.isLoading) {
-    return <LoadingState message="Loading live organization dashboard..." rows={6} />;
+    return <LoadingState message="Loading GoodsTrail dashboard..." rows={6} />;
   }
 
   if (overviewQuery.isError) {
@@ -116,355 +141,470 @@ export function DashboardPage() {
   }
 
   const kpis = overviewQuery.data?.kpis || {};
-  const categories = overviewQuery.data?.availableCategories || [];
   const invSummary = inventorySummaryQuery.data || {};
-  const orderSummary = orderSummaryQuery.data || {};
   const movementTrends = movementsQuery.data?.trends || [];
   const lowStockItems = lowStockQuery.data?.data || [];
+  const expiringBatches = expiringQuery.data?.data || [];
+  const quarantinedBatches = quarantinedQuery.data?.data || [];
+  const quarantinedCount = quarantinedQuery.data?.meta?.total ?? quarantinedBatches.length;
+  const warehouses = warehousesQuery.data || [];
   const activities = activityQuery.data?.data || [];
 
+  const totalProducts = kpis.totalProducts ?? 0;
+  const lowCount = (kpis.lowStockProducts ?? 0) + (kpis.outOfStockProducts ?? 0);
+  const expiringCount = kpis.expiringBatchesCount ?? 0;
+  const inStockCount = Math.max(0, totalProducts - lowCount);
+
+  const healthSegments = [
+    { name: 'In Stock', value: inStockCount, color: '#16B8B0' },
+    { name: 'Low Stock', value: lowCount, color: '#F59E0B' },
+    { name: 'Expiring Soon', value: expiringCount, color: '#3B82F6' },
+    { name: 'Quarantined', value: quarantinedCount, color: '#8B5CF6' },
+  ];
+  const healthTotal = healthSegments.reduce((s, d) => s + d.value, 0);
+  const healthyPct = healthTotal > 0 ? Math.round((inStockCount / healthTotal) * 100) : 100;
+
+  // Build warehouse stock map from inventory-summary
+  const whStockMap = new Map(
+    (invSummary.valueByWarehouse || []).map((w) => [String(w.warehouseId || w.code), w.onHandQty || 0])
+  );
+  const maxWhQty = Math.max(
+    1,
+    ...warehouses.map((w) => whStockMap.get(String(w._id)) ?? whStockMap.get(String(w.code)) ?? 0)
+  );
+
+  // Merge real attention items (low stock, expiring, quarantined)
+  const attentionItems = [
+    ...lowStockItems.slice(0, 2).map((item) => ({
+      id: `ls-${item._id}`,
+      title: item.productName,
+      badge: item.alertStatus === 'OUT_OF_STOCK' ? 'Out of Stock' : 'Low Stock',
+      badgeCls: 'bg-rose-50 text-rose-700 border-rose-200',
+      detail: `${item.availableQty} left (${item.warehouseCode})`,
+      to: item.productId ? `/products/${item.productId}` : '/inventory',
+    })),
+    ...expiringBatches.slice(0, 2).map((b) => ({
+      id: `exp-${b._id}`,
+      title: b.productId?.name || b.batchNumber,
+      badge: 'Expiring Soon',
+      badgeCls: 'bg-amber-50 text-amber-700 border-amber-200',
+      detail: b.expiryDate ? `Exp ${new Date(b.expiryDate).toLocaleDateString()}` : b.batchNumber,
+      to: `/batches/${b._id}`,
+    })),
+    ...quarantinedBatches.slice(0, 2).map((b) => ({
+      id: `q-${b._id}`,
+      title: b.productId?.name || b.batchNumber,
+      badge: 'Quarantined',
+      badgeCls: 'bg-purple-50 text-purple-700 border-purple-200',
+      detail: `Batch ${b.batchNumber}`,
+      to: `/batches/${b._id}`,
+    })),
+  ].slice(0, 4);
+
+  const firstName = user?.name?.split(' ')[0] || 'there';
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Responsive Command Hero */}
-      <div className="rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border border-navy-800 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-400/30 items-center justify-center shrink-0">
-            <svg viewBox="0 0 64 64" fill="none" className="w-9 h-9">
-              <path d="M20 18L32 12L44 18V30L32 36L20 30V18Z" stroke="#2dd4bf" strokeWidth="3.2" strokeLinejoin="round" />
-              <path d="M20 18L32 24L44 18M32 24V36" stroke="#2dd4bf" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M15 45C21 45 24 39 32 39C40 39 42 47 49 47" stroke="#5eead4" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 3" />
-              <circle cx="15" cy="45" r="3.5" fill="#2dd4bf" />
-              <circle cx="49" cy="47" r="3.8" fill="#14b8a6" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-400">
-              GoodsTrail Command Center
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Supply Chain Overview</h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Live inventory, order pipeline, and batch traceability metrics.
-            </p>
-          </div>
+    <div className="space-y-5">
+      {/* Compact Welcome Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight">
+            {getGreeting()}, {firstName}!
+          </h1>
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
+            Here&apos;s your supply chain overview for today.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={refetchAll} className="bg-white/10 text-white border-white/20 hover:bg-white/20">
-            <RefreshCw className="w-4 h-4" />
-            Refresh
-          </Button>
-          <Link to="/products" className="contents sm:block">
-            <Button variant="outline" size="sm" className="w-full sm:w-auto bg-white/10 text-white border-white/20 hover:bg-white/20">
-              <Package className="w-4 h-4" />
-              Product Catalog
-            </Button>
-          </Link>
-          <Link to="/inventory" className="contents sm:block">
-            <Button variant="primary" size="sm" className="w-full sm:w-auto bg-white text-navy-950 hover:bg-slate-100">
-              <Boxes className="w-4 h-4" />
-              Manage Stock
-            </Button>
-          </Link>
-          <Link to="/traceability" className="contents sm:block">
-            <Button variant="accent" size="sm" className="w-full sm:w-auto">
-              <GitBranch className="w-4 h-4" />
-              Trace Batch
-            </Button>
-          </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-800 text-xs font-medium text-[#64748B] dark:text-slate-300">
+            <Calendar className="w-3.5 h-3.5 text-[#079FAD]" />
+            {todayLabel}
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            All Systems Operational
+          </span>
+          <button
+            type="button"
+            onClick={refetchAll}
+            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-800 text-[#64748B] hover:text-[#079FAD] transition-colors"
+            title="Refresh dashboard"
+            aria-label="Refresh dashboard"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
-      {/* Operations Triptych Showcase */}
-      <OperationsTriptych kpis={kpis} currency={currency} />
-
-      {/* Real API Filters */}
-      <FilterBar>
-        <div className="w-full sm:w-48">
-          <Select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)}>
-            <option value="">All Warehouses</option>
-            {(warehousesQuery.data || []).map((w) => (
-              <option key={w._id} value={w._id}>
-                {w.name} ({w.code})
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="w-full sm:w-44">
-          <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </Select>
-        </div>
-        <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <Input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            aria-label="Start date"
-          />
-          <span className="hidden sm:inline text-xs text-slate-400">to</span>
-          <Input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            aria-label="End date"
-          />
-        </div>
-        {(warehouseId || category || startDate || endDate) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setWarehouseId('');
-              setCategory('');
-              setStartDate('');
-              setEndDate('');
-            }}
-          >
-            Clear Filters
-          </Button>
-        )}
-      </FilterBar>
-
-      {/* 8 Real KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
+      {/* 6 KPI Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        <KpiCard
           title="Total Products"
-          value={kpis.totalProducts ?? 0}
-          subtitle="Active catalog SKUs"
+          value={totalProducts.toLocaleString()}
+          subtitle="Catalog items"
           icon={Package}
-          accent="navy"
+          iconBg="bg-teal-50 dark:bg-teal-950/50"
+          iconColor="text-[#079FAD]"
         />
-        <StatCard
-          title="Total Warehouses"
-          value={kpis.totalWarehouses ?? 0}
-          subtitle="Active storage facilities"
-          icon={Warehouse}
-          accent="teal"
-        />
-        <StatCard
+        <KpiCard
           title="Inventory Units"
           value={Number(kpis.totalInventoryUnits || 0).toLocaleString()}
-          subtitle="On-hand physical units"
+          subtitle="Across warehouses"
           icon={Boxes}
-          accent="navy"
+          iconBg="bg-sky-50 dark:bg-sky-950/50"
+          iconColor="text-sky-600"
         />
-        <StatCard
-          title="Inventory Value"
-          value={formatCurrency(kpis.totalInventoryValue || 0, currency)}
-          subtitle="Cost-basis valuation"
-          icon={DollarSign}
-          accent="emerald"
+        <KpiCard
+          title="Active Warehouses"
+          value={kpis.totalWarehouses ?? 0}
+          subtitle="All locations"
+          icon={Warehouse}
+          iconBg="bg-indigo-50 dark:bg-indigo-950/50"
+          iconColor="text-indigo-600"
         />
-        <StatCard
-          title="Low Stock Products"
+        <KpiCard
+          title="Low Stock Items"
           value={kpis.lowStockProducts ?? 0}
-          subtitle="At or below reorder level"
+          subtitle="Needs attention"
           icon={AlertTriangle}
-          accent={kpis.lowStockProducts > 0 ? 'amber' : 'teal'}
+          iconBg="bg-amber-50 dark:bg-amber-950/50"
+          iconColor="text-amber-600"
         />
-        <StatCard
-          title="Out of Stock"
-          value={kpis.outOfStockProducts ?? 0}
-          subtitle="Zero available units"
-          icon={PackageX}
-          accent={kpis.outOfStockProducts > 0 ? 'rose' : 'teal'}
+        <KpiCard
+          title="Expiring Batches"
+          value={expiringCount}
+          subtitle="Next 30 days"
+          icon={Clock}
+          iconBg="bg-emerald-50 dark:bg-emerald-950/50"
+          iconColor="text-emerald-600"
         />
-        <StatCard
-          title="Pending Purchase Orders"
-          value={kpis.pendingPurchaseOrders ?? 0}
-          subtitle="Draft / Submitted / Approved"
-          icon={ClipboardList}
-          accent="teal"
-        />
-        <StatCard
-          title="Pending Sales Orders"
-          value={kpis.pendingSalesOrders ?? 0}
-          subtitle="Draft / Confirmed / Reserved"
-          icon={ShoppingCart}
-          accent="navy"
+        <KpiCard
+          title="Quarantined Batches"
+          value={quarantinedCount}
+          subtitle="Under review"
+          icon={ShieldAlert}
+          iconBg="bg-rose-50 dark:bg-rose-950/50"
+          iconColor="text-rose-600"
         />
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard title="Stock Movement Trends" subtitle="Inbound vs outbound movement volume">
+      {/* 2 Analytics Panels */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Inventory Movement */}
+        <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#079FAD] flex items-center justify-center">
+                <BarChart3 className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100">
+                  Inventory Movement
+                </h2>
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
+                  Stock activity over the last {rangeDays} days
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-xl bg-[#F3F7FC] dark:bg-slate-800 p-1 border border-[#E5EDF5] dark:border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => setRangeDays(7)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                    rangeDays === 7
+                      ? 'bg-[#079FAD] text-white shadow-xs'
+                      : 'text-[#64748B] hover:text-[#10213F] dark:text-slate-300'
+                  }`}
+                >
+                  7 Days
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRangeDays(30)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                    rangeDays === 30
+                      ? 'bg-[#079FAD] text-white shadow-xs'
+                      : 'text-[#64748B] hover:text-[#10213F] dark:text-slate-300'
+                  }`}
+                >
+                  30 Days
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-4 text-xs text-[#64748B] mb-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#16B8B0]" />
+              Received
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#1D7AFC]" />
+              Issued
+            </span>
+          </div>
+
           {movementTrends.length > 0 ? (
-            <div className="h-64">
+            <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={movementTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                <BarChart data={movementTrends} barGap={4}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5EDF5" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="inbound" name="Inbound" stroke="#0d9488" fill="#ccfbf1" />
-                  <Area type="monotone" dataKey="outbound" name="Outbound" stroke="#0f213d" fill="#e2e8f0" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <EmptyState title="No stock movements yet" description="Receive or dispatch stock to view movement trends." />
-          )}
-        </ChartCard>
-
-        <ChartCard title="Inventory Value by Warehouse" subtitle="On-hand valuation across warehouses">
-          {(invSummary.valueByWarehouse || []).length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={invSummary.valueByWarehouse}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="code" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="value" name="Value ($)" fill="#0f213d" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="onHandQty" name="Units" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="inbound" name="Received" fill="#16B8B0" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="outbound" name="Issued" fill="#1D7AFC" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <EmptyState title="No warehouse inventory" description="Receive stock into a warehouse to view valuation." />
+            <div className="h-60 flex items-center justify-center">
+              <EmptyState
+                title="No stock movements yet"
+                description="Receive or issue stock to view movement trends."
+              />
+            </div>
           )}
-        </ChartCard>
+        </div>
 
-        <ChartCard title="Stock Distribution by Category" subtitle="Units held per product category">
-          {(invSummary.distributionByCategory || []).length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={invSummary.distributionByCategory}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="category" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="units" name="Units" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+        {/* Inventory Health */}
+        <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)] flex flex-col justify-between">
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#079FAD] flex items-center justify-center">
+              <PieChartIcon className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100">
+                Inventory Health
+              </h2>
+              <p className="text-xs text-[#64748B] dark:text-slate-400">Live stock &amp; batch breakdown</p>
+            </div>
+          </div>
+
+          {healthTotal > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 my-2">
+              <div className="relative h-44 flex items-center justify-center">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={healthSegments}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={52}
+                      outerRadius={74}
+                      paddingAngle={2}
+                      stroke="none"
+                    >
+                      {healthSegments.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-2xl font-bold text-[#10213F] dark:text-slate-100">{healthyPct}%</span>
+                  <span className="text-[11px] font-medium text-[#64748B]">Healthy</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {healthSegments.map((seg) => {
+                  const pct = healthTotal > 0 ? Math.round((seg.value / healthTotal) * 100) : 0;
+                  return (
+                    <div key={seg.name} className="flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-2 text-[#10213F] dark:text-slate-200 font-medium">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
+                        {seg.name}
+                      </span>
+                      <span className="font-semibold text-[#10213F] dark:text-slate-100">
+                        {pct}% <span className="text-[#64748B] font-normal">({seg.value})</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           ) : (
-            <EmptyState title="No category data" description="Add products and receive stock to view category distribution." />
-          )}
-        </ChartCard>
-
-        <ChartCard title="Monthly Order Trends" subtitle="Purchase orders vs sales orders by month">
-          {(orderSummary.monthlyOrderTrends || []).length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={orderSummary.monthlyOrderTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="purchaseOrders" name="Purchase Orders" fill="#0f213d" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="salesOrders" name="Sales Orders" fill="#14b8a6" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="py-8">
+              <EmptyState title="No inventory health data" description="Add products and stock to view health status." />
             </div>
-          ) : (
-            <EmptyState title="No order history" description="Create purchase or sales orders to view monthly trends." />
           )}
-        </ChartCard>
+
+          <div
+            className={`mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+              lowCount === 0 && quarantinedCount === 0
+                ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
+                : 'bg-amber-50/80 border-amber-200 text-amber-800 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>
+              {lowCount === 0 && quarantinedCount === 0
+                ? 'Your inventory is in good health!'
+                : `${lowCount} low/out-of-stock & ${quarantinedCount} quarantined batches need review.`}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Low Stock Alerts & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard
-          title="Low Stock &amp; Out-of-Stock Alerts"
-          subtitle="Products at or below configured reorder level"
-          actions={
-            <Link to="/reports" className="text-xs text-teal-600 hover:underline">
-              Full report
+      {/* 3 Bottom Sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {/* Attention Required */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+          <div className="flex items-center justify-between mb-3.5">
+            <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-500" />
+              Attention Required
+            </h2>
+            <Link to="/inventory" className="text-xs font-semibold text-[#079FAD] hover:underline">
+              View All →
             </Link>
-          }
-        >
-          {lowStockItems.length > 0 ? (
-            <>
-              <div className="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
-                {lowStockItems.map((item) => (
-                  <div key={item._id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                        {item.productName}
-                      </p>
-                      <p className="text-[11px] font-mono text-slate-400">
-                        {item.sku} · {item.warehouseCode} ·{' '}
-                        <span className="text-rose-600 font-semibold">{item.availableQty}</span>/{item.reorderLevel}
-                      </p>
-                    </div>
-                    <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
-                      {item.alertStatus}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-              <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 uppercase">
-                      <th className="py-2">Product</th>
-                      <th className="py-2">Warehouse</th>
-                      <th className="py-2">Avail / Min</th>
-                      <th className="py-2">Alert</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {lowStockItems.map((item) => (
-                      <tr key={item._id}>
-                        <td className="py-2.5">
-                          <p className="font-medium text-slate-800 dark:text-slate-200">{item.productName}</p>
-                          <p className="text-xs font-mono text-slate-400">{item.sku}</p>
-                        </td>
-                        <td className="py-2.5 text-xs">{item.warehouseCode}</td>
-                        <td className="py-2.5 text-xs">
-                          <strong className="text-rose-600">{item.availableQty}</strong> / {item.reorderLevel}
-                        </td>
-                        <td className="py-2.5">
-                          <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
-                            {item.alertStatus}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          ) : (
-            <EmptyState title="No low stock alerts" description="All stocked products are above reorder thresholds." />
-          )}
-        </ChartCard>
+          </div>
 
-        <ChartCard
-          title="Recent Organization Activity"
-          subtitle="Live audit logs and stock movement events"
-          actions={
-            <Link to="/inventory" className="text-xs text-teal-600 hover:underline">
-              Stock ledger
-            </Link>
-          }
-        >
-          {activities.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {activities.map((a) => (
-                <div key={`${a.kind}-${a.id}`} className="py-2.5 flex items-center justify-between gap-3">
+          {attentionItems.length > 0 ? (
+            <div className="divide-y divide-[#E5EDF5] dark:divide-slate-800">
+              {attentionItems.map((item) => (
+                <Link
+                  key={item.id}
+                  to={item.to}
+                  className="py-2.5 flex items-center justify-between gap-2 hover:bg-[#F3F7FC]/70 dark:hover:bg-slate-800/50 -mx-2 px-2 rounded-lg transition-colors"
+                >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {a.title}
+                    <p className="text-xs font-semibold text-[#10213F] dark:text-slate-200 truncate">
+                      {item.title}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">
-                      {a.subtitle} · by {a.actor}
-                    </p>
+                    <p className="text-[11px] text-[#64748B] truncate">{item.detail}</p>
                   </div>
-                  <span className="text-[11px] text-slate-400 whitespace-nowrap">
-                    {new Date(a.timestamp).toLocaleDateString()}
-                  </span>
-                </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${item.badgeCls}`}>
+                      {item.badge}
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  </div>
+                </Link>
               ))}
+            </div>
+          ) : (
+            <EmptyState title="No alerts" description="No low-stock, expiring, or quarantined items." />
+          )}
+        </div>
+
+        {/* Warehouse Overview */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+          <div className="flex items-center justify-between mb-3.5">
+            <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
+              <Warehouse className="w-4 h-4 text-[#079FAD]" />
+              Warehouse Overview
+            </h2>
+            <Link to="/warehouses" className="text-xs font-semibold text-[#079FAD] hover:underline">
+              View All →
+            </Link>
+          </div>
+
+          {warehouses.length > 0 ? (
+            <div className="space-y-3">
+              {warehouses.slice(0, 4).map((wh) => {
+                const qty = whStockMap.get(String(wh._id)) ?? whStockMap.get(String(wh.code)) ?? 0;
+                const barPct = maxWhQty > 0 ? Math.min(100, Math.round((qty / maxWhQty) * 100)) : 0;
+                const online = wh.isActive !== false && wh.status !== 'INACTIVE';
+                return (
+                  <Link
+                    key={wh._id}
+                    to={`/warehouses/${wh._id}`}
+                    className="block hover:bg-[#F3F7FC]/70 dark:hover:bg-slate-800/50 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#10213F] dark:text-slate-200 truncate">{wh.name}</p>
+                        <p className="text-[11px] text-[#64748B] inline-flex items-center gap-1 truncate">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {wh.city || wh.code}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-semibold text-[#10213F] dark:text-slate-200">
+                          {qty.toLocaleString()} u
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            online
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {online ? 'Online' : 'Inactive'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-1.5 w-full h-1.5 rounded-full bg-[#F3F7FC] dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#079FAD] to-[#16B8B0]"
+                        style={{ width: `${barPct}%` }}
+                      />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState title="No warehouses yet" description="Create a warehouse to track stock by location." />
+          )}
+        </div>
+
+        {/* Recent Activity */}
+        <div className="md:col-span-2 xl:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+          <div className="flex items-center justify-between mb-3.5">
+            <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
+              <Activity className="w-4 h-4 text-[#079FAD]" />
+              Recent Activity
+            </h2>
+            <Link to="/inventory" className="text-xs font-semibold text-[#079FAD] hover:underline">
+              View All →
+            </Link>
+          </div>
+
+          {activities.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-[#E5EDF5] dark:border-slate-800 text-[10px] uppercase text-[#64748B]">
+                    <th className="py-2 pr-2">Event</th>
+                    <th className="py-2 pr-2">Details</th>
+                    <th className="py-2 pr-2">By</th>
+                    <th className="py-2 text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5EDF5] dark:divide-slate-800">
+                  {activities.slice(0, 5).map((a) => (
+                    <tr key={`${a.kind}-${a.id}`}>
+                      <td className="py-2 pr-2 font-semibold text-[#10213F] dark:text-slate-200 max-w-[130px] truncate">
+                        {a.title}
+                      </td>
+                      <td className="py-2 pr-2 text-[#64748B] max-w-[130px] truncate">{a.subtitle}</td>
+                      <td className="py-2 pr-2 text-[#64748B] whitespace-nowrap">{a.actor}</td>
+                      <td className="py-2 text-right text-[#64748B] whitespace-nowrap">
+                        {new Date(a.timestamp).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
             <EmptyState title="No recent activity" description="Actions across your organization will appear here." />
           )}
-        </ChartCard>
+        </div>
       </div>
     </div>
   );

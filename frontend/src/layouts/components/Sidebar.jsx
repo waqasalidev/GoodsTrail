@@ -81,9 +81,9 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
   const dispatch = useDispatch();
 
   return (
-    <div className="flex flex-col h-full bg-navy-950 text-slate-300 border-r border-navy-800 overflow-hidden">
+    <div className="flex flex-col h-full bg-[#0B1B31] text-slate-300 border-r border-white/10 overflow-hidden">
       <div
-        className={`h-16 px-3.5 flex items-center border-b border-navy-800 shrink-0 ${
+        className={`h-16 px-3.5 flex items-center border-b border-white/10 shrink-0 ${
           collapsed ? 'justify-center' : 'justify-between'
         }`}
       >
@@ -92,13 +92,13 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
             <BrandLogo
               size="md"
               showText
-              subtitle={user?.organization?.name || 'Enterprise'}
+              subtitle="Supply Chain Intelligence"
             />
           </div>
         )}
         <button
           onClick={() => dispatch(toggleSidebar())}
-          className="hidden lg:inline-flex p-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition-colors"
+          className="hidden lg:inline-flex p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
           aria-label="Toggle sidebar"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
@@ -106,18 +106,18 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         </button>
         <button
           onClick={() => dispatch(setMobileSidebarOpen(false))}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition-colors"
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
           aria-label="Close navigation"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <nav className="flex-1 py-4 px-2.5 space-y-5 overflow-y-auto">
+      <nav className="flex-1 py-3 px-2.5 space-y-4 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">
                 {group.label}
               </p>
             )}
@@ -130,10 +130,10 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
                     to={item.to}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                         isActive
-                          ? 'bg-teal-600/20 text-teal-400 border border-teal-500/30'
-                          : 'text-slate-300 hover:bg-navy-900 hover:text-white'
+                          ? 'bg-gradient-to-r from-[#079FAD] to-[#16B8B0] text-white shadow-sm'
+                          : 'text-slate-300 hover:bg-white/8 hover:text-white'
                       }`
                     }
                     title={collapsed ? item.label : undefined}
@@ -148,13 +148,36 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         ))}
       </nav>
 
-      <div className="p-3 border-t border-navy-800 shrink-0">
+      <div className="p-3 border-t border-white/10 shrink-0 space-y-2.5">
+        {!collapsed && (
+          <div className="rounded-xl bg-white/5 border border-white/10 p-2.5">
+            <p className="text-[11px] font-semibold text-teal-300">Track · Manage · Grow</p>
+            <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">
+              Smarter supply chain for {user?.organization?.name || 'your business'}.
+            </p>
+          </div>
+        )}
+
+        {!collapsed && user && (
+          <div className="flex items-center gap-2.5 px-2 py-1">
+            <div className="w-8 h-8 rounded-full bg-[#079FAD] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              {(user.name || 'U').charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-white truncate">{user.name}</p>
+              <p className="text-[10px] text-slate-400 capitalize truncate">
+                {(user.role || 'MEMBER').toLowerCase()}
+              </p>
+            </div>
+          </div>
+        )}
+
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-rose-500/10 hover:text-rose-300 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          {!collapsed && <span>Sign out</span>}
+          {!collapsed && <span>Logout</span>}
         </button>
       </div>
     </div>

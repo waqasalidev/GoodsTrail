@@ -7,14 +7,14 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* GoodsTrail Enterprise Palette */
-  --color-navy-950: #0a1628;
+  --color-navy-950: #0B1B31;
   --color-navy-900: #0f213d;
   --color-navy-800: #162e54;
   --color-navy-700: #1e3d6e;
 
-  --color-teal-700: #0f766e;
-  --color-teal-600: #0d9488;
-  --color-teal-500: #14b8a6;
+  --color-teal-700: #068491;
+  --color-teal-600: #079FAD;
+  --color-teal-500: #16B8B0;
   --color-teal-400: #2dd4bf;
 
   --radius-card: 0.75rem;
@@ -95,7 +95,7 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-[#F3F7FC] text-[#10213F] antialiased dark:bg-slate-950 dark:text-slate-100;
   }
 
   button:not(:disabled),
