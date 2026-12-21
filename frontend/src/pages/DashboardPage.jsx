@@ -27,6 +27,7 @@ import {
 import { api, getErrorMessage } from '../services/api';
 import { useOrgCurrency } from '../hooks/useOrgCurrency';
 import { formatCurrency } from '../utils/formatters';
+import { OperationsTriptych } from '../components/dashboard/OperationsTriptych';
 import {
   fetchDashboardOverview,
   fetchInventorySummary,
@@ -172,6 +173,9 @@ export function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Operations Triptych Showcase */}
+      <OperationsTriptych kpis={kpis} currency={currency} />
 
       {/* Real API Filters */}
       <FilterBar>
