@@ -11,6 +11,7 @@ import {
   ClipboardList,
   ShoppingCart,
   RefreshCw,
+  GitBranch,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -24,6 +25,8 @@ import {
   Bar,
 } from 'recharts';
 import { api, getErrorMessage } from '../services/api';
+import { useOrgCurrency } from '../hooks/useOrgCurrency';
+import { formatCurrency } from '../utils/formatters';
 import {
   fetchDashboardOverview,
   fetchInventorySummary,
@@ -44,9 +47,9 @@ import {
   ErrorState,
   EmptyState,
 } from '../components/ui';
-import { PageHeader } from '../layouts/components/PageHeader';
 
 export function DashboardPage() {
+  const currency = useOrgCurrency();
   const [warehouseId, setWarehouseId] = useState('');
   const [category, setCategory] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -120,25 +123,55 @@ export function DashboardPage() {
   const activities = activityQuery.data?.data || [];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Supply Chain Overview"
-        subtitle="Live MongoDB-backed inventory, order pipeline, and traceability metrics."
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={refetchAll}>
-              <RefreshCw className="w-4 h-4" />
-              Refresh
+    <div className="space-y-5 sm:space-y-6">
+      {/* Responsive Command Hero */}
+      <div className="rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border border-navy-800 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-400/30 items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" fill="none" className="w-9 h-9">
+              <path d="M20 18L32 12L44 18V30L32 36L20 30V18Z" stroke="#2dd4bf" strokeWidth="3.2" strokeLinejoin="round" />
+              <path d="M20 18L32 24L44 18M32 24V36" stroke="#2dd4bf" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M15 45C21 45 24 39 32 39C40 39 42 47 49 47" stroke="#5eead4" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 3" />
+              <circle cx="15" cy="45" r="3.5" fill="#2dd4bf" />
+              <circle cx="49" cy="47" r="3.8" fill="#14b8a6" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-400">
+              GoodsTrail Command Center
+            </p>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Supply Chain Overview</h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Live inventory, order pipeline, and batch traceability metrics.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={refetchAll} className="bg-white/10 text-white border-white/20 hover:bg-white/20">
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </Button>
+          <Link to="/products" className="contents sm:block">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto bg-white/10 text-white border-white/20 hover:bg-white/20">
+              <Package className="w-4 h-4" />
+              Product Catalog
             </Button>
-            <Link to="/inventory">
-              <Button variant="primary" size="sm">Manage Stock</Button>
-            </Link>
-            <Link to="/traceability">
-              <Button variant="accent" size="sm">Trace Batch</Button>
-            </Link>
-          </>
-        }
-      />
+          </Link>
+          <Link to="/inventory" className="contents sm:block">
+            <Button variant="primary" size="sm" className="w-full sm:w-auto bg-white text-navy-950 hover:bg-slate-100">
+              <Boxes className="w-4 h-4" />
+              Manage Stock
+            </Button>
+          </Link>
+          <Link to="/traceability" className="contents sm:block">
+            <Button variant="accent" size="sm" className="w-full sm:w-auto">
+              <GitBranch className="w-4 h-4" />
+              Trace Batch
+            </Button>
+          </Link>
+        </div>
+      </div>
 
       {/* Real API Filters */}
       <FilterBar>
@@ -160,14 +193,14 @@ export function DashboardPage() {
             ))}
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <Input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             aria-label="Start date"
           />
-          <span className="text-xs text-slate-400">to</span>
+          <span className="hidden sm:inline text-xs text-slate-400">to</span>
           <Input
             type="date"
             value={endDate}
@@ -192,7 +225,7 @@ export function DashboardPage() {
       </FilterBar>
 
       {/* 8 Real KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Products"
           value={kpis.totalProducts ?? 0}
@@ -216,7 +249,7 @@ export function DashboardPage() {
         />
         <StatCard
           title="Inventory Value"
-          value={`$${Number(kpis.totalInventoryValue || 0).toLocaleString()}`}
+          value={formatCurrency(kpis.totalInventoryValue || 0, currency)}
           subtitle="Cost-basis valuation"
           icon={DollarSign}
           accent="emerald"
@@ -341,37 +374,57 @@ export function DashboardPage() {
           }
         >
           {lowStockItems.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 uppercase">
-                    <th className="py-2">Product</th>
-                    <th className="py-2">Warehouse</th>
-                    <th className="py-2">Avail / Min</th>
-                    <th className="py-2">Alert</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {lowStockItems.map((item) => (
-                    <tr key={item._id}>
-                      <td className="py-2.5">
-                        <p className="font-medium text-slate-800 dark:text-slate-200">{item.productName}</p>
-                        <p className="text-xs font-mono text-slate-400">{item.sku}</p>
-                      </td>
-                      <td className="py-2.5 text-xs">{item.warehouseCode}</td>
-                      <td className="py-2.5 text-xs">
-                        <strong className="text-rose-600">{item.availableQty}</strong> / {item.reorderLevel}
-                      </td>
-                      <td className="py-2.5">
-                        <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
-                          {item.alertStatus}
-                        </Badge>
-                      </td>
+            <>
+              <div className="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                {lowStockItems.map((item) => (
+                  <div key={item._id} className="py-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        {item.productName}
+                      </p>
+                      <p className="text-[11px] font-mono text-slate-400">
+                        {item.sku} · {item.warehouseCode} ·{' '}
+                        <span className="text-rose-600 font-semibold">{item.availableQty}</span>/{item.reorderLevel}
+                      </p>
+                    </div>
+                    <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
+                      {item.alertStatus}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 uppercase">
+                      <th className="py-2">Product</th>
+                      <th className="py-2">Warehouse</th>
+                      <th className="py-2">Avail / Min</th>
+                      <th className="py-2">Alert</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {lowStockItems.map((item) => (
+                      <tr key={item._id}>
+                        <td className="py-2.5">
+                          <p className="font-medium text-slate-800 dark:text-slate-200">{item.productName}</p>
+                          <p className="text-xs font-mono text-slate-400">{item.sku}</p>
+                        </td>
+                        <td className="py-2.5 text-xs">{item.warehouseCode}</td>
+                        <td className="py-2.5 text-xs">
+                          <strong className="text-rose-600">{item.availableQty}</strong> / {item.reorderLevel}
+                        </td>
+                        <td className="py-2.5">
+                          <Badge status={item.alertStatus === 'OUT_OF_STOCK' ? 'CRITICAL' : 'WARNING'}>
+                            {item.alertStatus}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <EmptyState title="No low stock alerts" description="All stocked products are above reorder thresholds." />
           )}

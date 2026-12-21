@@ -19,7 +19,8 @@ import {
   ShieldCheck,
   Settings,
   LogOut,
-  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   X,
 } from 'lucide-react';
 import { setMobileSidebarOpen, toggleSidebar } from '../../store/uiSlice';
@@ -80,28 +81,35 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
   const dispatch = useDispatch();
 
   return (
-    <div className="flex flex-col h-full bg-navy-950 text-slate-300 border-r border-navy-800">
-      <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800 shrink-0">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <BrandLogo
-            size="md"
-            showText={!collapsed}
-            subtitle={user?.organization?.name || 'Enterprise'}
-          />
-        </div>
+    <div className="flex flex-col h-full bg-navy-950 text-slate-300 border-r border-navy-800 overflow-hidden">
+      <div
+        className={`h-16 px-3.5 flex items-center border-b border-navy-800 shrink-0 ${
+          collapsed ? 'justify-center' : 'justify-between'
+        }`}
+      >
+        {!collapsed && (
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <BrandLogo
+              size="md"
+              showText
+              subtitle={user?.organization?.name || 'Enterprise'}
+            />
+          </div>
+        )}
         <button
           onClick={() => dispatch(toggleSidebar())}
-          className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800"
+          className="hidden lg:inline-flex p-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition-colors"
           aria-label="Toggle sidebar"
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          <Menu className="w-4 h-4" />
+          {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
         </button>
         <button
           onClick={() => dispatch(setMobileSidebarOpen(false))}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800"
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition-colors"
           aria-label="Close navigation"
         >
-          <X className="w-4 h-4" />
+          <X className="w-5 h-5" />
         </button>
       </div>
 
@@ -159,30 +167,41 @@ export function Sidebar({ user, onLogout }) {
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className={`hidden lg:block shrink-0 transition-all duration-200 ${sidebarOpen ? 'w-64' : 'w-20'}`}>
+      {/* Desktop Sidebar — smooth left-to-right width collapse */}
+      <aside
+        className={`hidden lg:block shrink-0 transition-[width] duration-300 ease-in-out ${
+          sidebarOpen ? 'w-64' : 'w-[72px]'
+        }`}
+      >
         <div className="sticky top-0 h-screen">
           <SidebarContent collapsed={!sidebarOpen} user={user} onLogout={onLogout} />
         </div>
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
-      {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
-            onClick={() => dispatch(setMobileSidebarOpen(false))}
+      {/* Mobile Drawer Sidebar — smooth left-to-right slide */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden flex transition-opacity duration-300 ${
+          mobileSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!mobileSidebarOpen}
+      >
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+          onClick={() => dispatch(setMobileSidebarOpen(false))}
+        />
+        <div
+          className={`relative z-10 w-64 h-full transform transition-transform duration-300 ease-in-out ${
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <SidebarContent
+            collapsed={false}
+            user={user}
+            onLogout={onLogout}
+            onNavigate={() => dispatch(setMobileSidebarOpen(false))}
           />
-          <div className="relative z-10 w-64 h-full">
-            <SidebarContent
-              collapsed={false}
-              user={user}
-              onLogout={onLogout}
-              onNavigate={() => dispatch(setMobileSidebarOpen(false))}
-            />
-          </div>
         </div>
-      )}
+      </div>
     </>
   );
 }
