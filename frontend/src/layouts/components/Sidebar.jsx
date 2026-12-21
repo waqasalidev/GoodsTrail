@@ -88,7 +88,7 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         }`}
       >
         {!collapsed && (
-          <div className="flex items-center gap-2.5 overflow-hidden">
+          <div className="flex items-center gap-2 min-w-0 flex-1 pr-1">
             <BrandLogo
               size="md"
               showText
@@ -113,7 +113,7 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         </button>
       </div>
 
-      <nav className="flex-1 py-3 px-2.5 space-y-4 overflow-y-auto">
+      <nav className="flex-1 py-3 px-2.5 space-y-4 overflow-y-auto sidebar-scroll">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed && (

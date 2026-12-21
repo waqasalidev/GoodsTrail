@@ -55,7 +55,7 @@ export function GlobalSearch() {
   ).slice(0, 6);
 
   return (
-    <div ref={wrapperRef} className="relative hidden md:block w-64 lg:w-80">
+    <div ref={wrapperRef} className="relative hidden md:block w-44 lg:w-64 xl:w-80 min-w-0">
       <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
         ref={inputRef}

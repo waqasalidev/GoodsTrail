@@ -11,7 +11,7 @@ export function BrandLogo({ size = 'md', showText = false, subtitle = '', light 
   const titleSize = size === 'xl' || size === 'lg' ? 'text-xl' : 'text-base';
 
   return (
-    <div className="inline-flex items-center gap-2.5 group select-none">
+    <div className="inline-flex items-center gap-2.5 group select-none min-w-0 max-w-full">
       <div
         className={`${dim} rounded-xl bg-navy-900 border border-teal-500/35 flex items-center justify-center shrink-0 shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:rotate-1 group-hover:border-teal-400/70 group-hover:shadow-teal-500/20 group-hover:shadow-md`}
       >
@@ -56,7 +56,9 @@ export function BrandLogo({ size = 'md', showText = false, subtitle = '', light 
             Goods<span className="text-teal-500">Trail</span>
           </span>
           {subtitle && (
-            <p className="text-[10px] text-teal-400 uppercase tracking-wider truncate">{subtitle}</p>
+            <p className="text-[9.5px] text-teal-400 uppercase tracking-wide leading-tight">
+              {subtitle}
+            </p>
           )}
         </div>
       )}

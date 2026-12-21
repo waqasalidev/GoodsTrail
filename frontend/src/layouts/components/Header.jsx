@@ -13,19 +13,21 @@ export function Header({ user, onLogout }) {
 
   return (
     <header className="h-16 bg-white dark:bg-slate-900 border-b border-[#E5EDF5] dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           onClick={() => dispatch(setMobileSidebarOpen(true))}
-          className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
         <OrgSwitcher />
-        <Breadcrumbs />
+        <div className="hidden xl:flex min-w-0">
+          <Breadcrumbs />
+        </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <GlobalSearch />
         <ThemeToggle />
         <NotificationPanel />

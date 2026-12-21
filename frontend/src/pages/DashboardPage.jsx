@@ -42,18 +42,20 @@ import { LoadingState, ErrorState, EmptyState } from '../components/ui';
 
 function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[116px]">
-      <div className="flex items-center gap-2.5">
+    <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[120px]">
+      <div className="flex items-start gap-2.5 min-w-0">
         <div className={`w-8 h-8 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
           <Icon className="w-4 h-4" />
         </div>
-        <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 truncate">{title}</span>
+        <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400 leading-snug break-words">
+          {title}
+        </span>
       </div>
-      <div className="mt-3">
+      <div className="mt-3 min-w-0">
         <p className="text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none">
           {value}
         </p>
-        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1.5 truncate">{subtitle}</p>
+        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1.5 leading-snug">{subtitle}</p>
       </div>
     </div>
   );
@@ -243,7 +245,7 @@ export function DashboardPage() {
       </div>
 
       {/* 6 KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3.5">
         <KpiCard
           title="Total Products"
           value={totalProducts.toLocaleString()}
@@ -297,7 +299,7 @@ export function DashboardPage() {
       {/* 2 Analytics Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Inventory Movement */}
-        <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+        <div className="lg:col-span-7 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#079FAD] flex items-center justify-center">
@@ -353,7 +355,7 @@ export function DashboardPage() {
           </div>
 
           {movementTrends.length > 0 ? (
-            <div className="h-60">
+            <div className="h-60 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={movementTrends} barGap={4}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5EDF5" vertical={false} />
@@ -376,7 +378,7 @@ export function DashboardPage() {
         </div>
 
         {/* Inventory Health */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)] flex flex-col justify-between">
+        <div className="lg:col-span-5 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)] flex flex-col justify-between">
           <div className="flex items-center gap-2.5 mb-3">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#079FAD] flex items-center justify-center">
               <PieChartIcon className="w-4 h-4" />
@@ -391,7 +393,7 @@ export function DashboardPage() {
 
           {healthTotal > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 my-2">
-              <div className="relative h-44 flex items-center justify-center">
+              <div className="relative h-44 flex items-center justify-center overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -461,7 +463,7 @@ export function DashboardPage() {
       {/* 3 Bottom Sections */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {/* Attention Required */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+        <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
           <div className="flex items-center justify-between mb-3.5">
             <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-500" />
@@ -501,7 +503,7 @@ export function DashboardPage() {
         </div>
 
         {/* Warehouse Overview */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+        <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
           <div className="flex items-center justify-between mb-3.5">
             <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
               <Warehouse className="w-4 h-4 text-[#079FAD]" />
@@ -563,7 +565,7 @@ export function DashboardPage() {
         </div>
 
         {/* Recent Activity */}
-        <div className="md:col-span-2 xl:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
+        <div className="md:col-span-2 xl:col-span-1 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
           <div className="flex items-center justify-between mb-3.5">
             <h2 className="text-sm font-semibold text-[#10213F] dark:text-slate-100 flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#079FAD]" />
