@@ -443,7 +443,7 @@ export function ProductsPage() {
       )}
 
       <FilterBar>
-        <div className="w-full sm:w-64">
+        <div className="w-full md:flex-1 md:min-w-[260px]">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -453,7 +453,7 @@ export function ProductsPage() {
             placeholder="Search name, SKU, or barcode..."
           />
         </div>
-        <div className="w-full sm:w-44">
+        <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-44">
           <Select
             aria-label="Filter by category"
             value={categoryId}
@@ -468,7 +468,7 @@ export function ProductsPage() {
             ))}
           </Select>
         </div>
-        <div className="w-full sm:w-36">
+        <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-36">
           <Input
             aria-label="Filter by brand"
             value={brandFilter}
@@ -479,7 +479,7 @@ export function ProductsPage() {
             placeholder="Filter brand..."
           />
         </div>
-        <div className="w-full sm:w-36">
+        <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-36">
           <Select
             aria-label="Filter by stock status"
             value={stockStatus}
@@ -494,7 +494,7 @@ export function ProductsPage() {
             <option value="OUT_OF_STOCK">Out of Stock</option>
           </Select>
         </div>
-        <div className="w-full sm:w-36">
+        <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-36">
           <Select
             aria-label="Filter by product status"
             value={statusFilter}
@@ -510,7 +510,7 @@ export function ProductsPage() {
           </Select>
         </div>
         {canPublish && (
-          <div className="w-full sm:w-36">
+          <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-38">
             <Select
               aria-label="Filter by storefront visibility"
               value={publishedFilter}
@@ -525,7 +525,7 @@ export function ProductsPage() {
             </Select>
           </div>
         )}
-        <div className="w-full sm:w-44">
+        <div className="w-full sm:w-[calc(50%-0.325rem)] md:w-44">
           <Select
             aria-label="Sort products"
             value={sortOption}
@@ -610,89 +610,97 @@ export function ProductsPage() {
         open={modalOpen}
         onClose={handleCloseModal}
         title={editing ? 'Edit Product' : 'Create Product'}
-        maxWidth="max-w-xl"
+        maxWidth="max-w-3xl"
       >
-        <form onSubmit={handleSave} className="space-y-3.5">
-          <FormField label="Product Name" required>
-            <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </FormField>
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Left column: core fields */}
+            <div className="md:col-span-7 space-y-3">
+              <FormField label="Product Name" required>
+                <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              </FormField>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <FormField label="SKU (auto if blank)">
-              <Input
-                value={form.sku}
-                onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                className="uppercase font-mono"
-              />
-            </FormField>
-            <FormField label="Barcode">
-              <Input
-                value={form.barcode}
-                onChange={(e) => setForm({ ...form, barcode: e.target.value })}
-                className="font-mono"
-              />
-            </FormField>
-            <FormField label="Brand">
-              <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
-            </FormField>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <FormField label="SKU (auto)">
+                  <Input
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                    className="uppercase font-mono"
+                  />
+                </FormField>
+                <FormField label="Barcode">
+                  <Input
+                    value={form.barcode}
+                    onChange={(e) => setForm({ ...form, barcode: e.target.value })}
+                    className="font-mono"
+                  />
+                </FormField>
+                <FormField label="Brand">
+                  <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <FormField label="Category">
+                  <Select
+                    value={form.categoryId}
+                    onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                  >
+                    <option value="">General</option>
+                    {categories.map((c) => (
+                      <option key={c._id} value={c._id}>{c.name}</option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField label="Unit">
+                  <Input value={form.unitOfMeasure} onChange={(e) => setForm({ ...form, unitOfMeasure: e.target.value })} />
+                </FormField>
+                <FormField label="Status">
+                  <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                  </Select>
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <FormField label="Cost ($)">
+                  <Input type="number" step="0.01" min={0} value={form.unitCost} onChange={(e) => setForm({ ...form, unitCost: e.target.value })} />
+                </FormField>
+                <FormField label="Price ($)">
+                  <Input type="number" step="0.01" min={0} value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} />
+                </FormField>
+                <FormField label="Reorder Lvl">
+                  <Input type="number" min={0} value={form.reorderLevel} onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })} />
+                </FormField>
+                <FormField label="Max Stock">
+                  <Input type="number" min={0} value={form.maxStockLevel} onChange={(e) => setForm({ ...form, maxStockLevel: e.target.value })} />
+                </FormField>
+              </div>
+            </div>
+
+            {/* Right column: image + description */}
+            <div className="md:col-span-5 space-y-3">
+              <FormField label="Product Image (optional)">
+                <ProductImageUpload
+                  imageUrl={form.imageUrl}
+                  entityId={editing?._id || ''}
+                  onUploadingChange={setImageUploading}
+                  onUploaded={({ imageUrl, imageFileId }) => {
+                    setPendingFileIds((prev) => (imageFileId ? [...prev, imageFileId] : prev));
+                    setForm((prev) => ({ ...prev, imageUrl, imageFileId }));
+                  }}
+                  onRemove={() => setForm((prev) => ({ ...prev, imageUrl: '', imageFileId: null }))}
+                />
+              </FormField>
+
+              <FormField label="Description">
+                <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
+              </FormField>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <FormField label="Category">
-              <Select
-                value={form.categoryId}
-                onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-              >
-                <option value="">General</option>
-                {categories.map((c) => (
-                  <option key={c._id} value={c._id}>{c.name}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Unit">
-              <Input value={form.unitOfMeasure} onChange={(e) => setForm({ ...form, unitOfMeasure: e.target.value })} />
-            </FormField>
-            <FormField label="Status">
-              <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="INACTIVE">INACTIVE</option>
-              </Select>
-            </FormField>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <FormField label="Cost ($)">
-              <Input type="number" step="0.01" min={0} value={form.unitCost} onChange={(e) => setForm({ ...form, unitCost: e.target.value })} />
-            </FormField>
-            <FormField label="Price ($)">
-              <Input type="number" step="0.01" min={0} value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} />
-            </FormField>
-            <FormField label="Reorder Level">
-              <Input type="number" min={0} value={form.reorderLevel} onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })} />
-            </FormField>
-            <FormField label="Max Stock">
-              <Input type="number" min={0} value={form.maxStockLevel} onChange={(e) => setForm({ ...form, maxStockLevel: e.target.value })} />
-            </FormField>
-          </div>
-
-          <FormField label="Product Image (optional)">
-            <ProductImageUpload
-              imageUrl={form.imageUrl}
-              entityId={editing?._id || ''}
-              onUploadingChange={setImageUploading}
-              onUploaded={({ imageUrl, imageFileId }) => {
-                setPendingFileIds((prev) => (imageFileId ? [...prev, imageFileId] : prev));
-                setForm((prev) => ({ ...prev, imageUrl, imageFileId }));
-              }}
-              onRemove={() => setForm((prev) => ({ ...prev, imageUrl: '', imageFileId: null }))}
-            />
-          </FormField>
-
-          <FormField label="Description">
-            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
-          </FormField>
-
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={handleCloseModal}>Cancel</Button>
             <Button type="submit" variant="accent" disabled={imageUploading}>
               {imageUploading ? 'Uploading image...' : editing ? 'Update Product' : 'Save Product'}
