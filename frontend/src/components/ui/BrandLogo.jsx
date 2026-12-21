@@ -11,11 +11,11 @@ export function BrandLogo({ size = 'md', showText = false, subtitle = '', light 
   const titleSize = size === 'xl' || size === 'lg' ? 'text-xl' : 'text-base';
 
   return (
-    <div className="inline-flex items-center gap-2.5 group select-none min-w-0 max-w-full">
+    <div className={`inline-flex items-center gap-2.5 group select-none min-w-0 max-w-full ${showText ? '' : 'shrink-0'}`}>
       <div
-        className={`${dim} rounded-xl bg-navy-900 border border-teal-500/35 flex items-center justify-center shrink-0 shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:rotate-1 group-hover:border-teal-400/70 group-hover:shadow-teal-500/20 group-hover:shadow-md`}
+        className={`${dim} rounded-xl bg-navy-900 border border-teal-500/35 flex items-center justify-center shrink-0 p-1 shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:rotate-1 group-hover:border-teal-400/70 group-hover:shadow-teal-500/20 group-hover:shadow-md`}
       >
-        <svg viewBox="0 0 64 64" fill="none" className="w-5/6 h-5/6">
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
           <defs>
             <linearGradient id="gtLogoGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2dd4bf" />

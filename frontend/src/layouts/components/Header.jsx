@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { setMobileSidebarOpen } from '../../store/uiSlice';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { Breadcrumbs } from './Breadcrumbs';
 import { OrgSwitcher } from './OrgSwitcher';
 import { GlobalSearch } from './GlobalSearch';
@@ -12,7 +13,7 @@ export function Header({ user, onLogout }) {
   const dispatch = useDispatch();
 
   return (
-    <header className="h-16 bg-white dark:bg-slate-900 border-b border-[#E5EDF5] dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+    <header className="h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-[#E5EDF5] dark:border-slate-800 px-2.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           onClick={() => dispatch(setMobileSidebarOpen(true))}
@@ -21,7 +22,12 @@ export function Header({ user, onLogout }) {
         >
           <Menu className="w-5 h-5" />
         </button>
-        <OrgSwitcher />
+        <div className="lg:hidden shrink-0">
+          <BrandLogo size="sm" />
+        </div>
+        <div className="min-w-0 max-w-[140px] sm:max-w-none">
+          <OrgSwitcher />
+        </div>
         <div className="hidden xl:flex min-w-0">
           <Breadcrumbs />
         </div>

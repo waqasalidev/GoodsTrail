@@ -42,20 +42,20 @@ import { LoadingState, ErrorState, EmptyState } from '../components/ui';
 
 function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor }) {
   return (
-    <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[120px]">
-      <div className="flex items-start gap-2.5 min-w-0">
-        <div className={`w-8 h-8 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
-          <Icon className="w-4 h-4" />
+    <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[104px] sm:min-h-[120px]">
+      <div className="flex items-start gap-2 sm:gap-2.5 min-w-0">
+        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
+          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </div>
-        <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400 leading-snug break-words">
+        <span className="text-[11px] sm:text-xs font-semibold text-[#64748B] dark:text-slate-400 leading-snug break-words">
           {title}
         </span>
       </div>
-      <div className="mt-3 min-w-0">
-        <p className="text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none tabular-nums">
+      <div className="mt-2.5 sm:mt-3 min-w-0">
+        <p className="text-xl sm:text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none tabular-nums">
           {value}
         </p>
-        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1.5 leading-snug">{subtitle}</p>
+        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 sm:mt-1.5 leading-snug">{subtitle}</p>
       </div>
     </div>
   );
@@ -245,7 +245,7 @@ export function DashboardPage() {
       </div>
 
       {/* 6 KPI Cards */}
-      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-2.5 sm:gap-3.5">
         <KpiCard
           title="Total Products"
           value={totalProducts.toLocaleString()}
@@ -355,7 +355,7 @@ export function DashboardPage() {
           </div>
 
           {movementTrends.length > 0 ? (
-            <div className="h-60 overflow-hidden">
+            <div className="h-48 sm:h-60 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={movementTrends} barGap={4}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5EDF5" vertical={false} />
