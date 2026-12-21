@@ -42,7 +42,7 @@ export function ForgotPasswordPage() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 animate-scale-in">
         <h1 className="text-xl font-bold text-slate-900 mb-2">Reset Password</h1>
         <p className="text-xs text-slate-500 mb-6">
-          Recover access to your Inventra organization account.
+          Recover access to your GoodsTrail organization account.
         </p>
 
         {error && (

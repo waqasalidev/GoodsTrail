@@ -11,7 +11,7 @@ export function Breadcrumbs() {
         to="/dashboard"
         className="font-semibold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors"
       >
-        Inventra
+        GoodsTrail
       </Link>
       {segments.map((seg, idx) => {
         const path = '/' + segments.slice(0, idx + 1).join('/');

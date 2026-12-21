@@ -357,7 +357,7 @@ export function OnboardingPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <p className="text-xs font-semibold text-teal-600 uppercase tracking-wider">
-              Inventra Workspace Onboarding
+              GoodsTrail Workspace Onboarding
             </p>
             <h1 className="text-2xl font-bold text-slate-900">
               Set up {biz.name || user?.organization?.name || 'your business'}

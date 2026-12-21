@@ -1,23 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="inventraGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+    <linearGradient id="gtGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2dd4bf" />
       <stop offset="100%" stop-color="#0d9488" />
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="16" fill="#0a1628" />
+  <!-- Goods Box -->
   <path
-    d="M32 13L49 22.5V41.5L32 51L15 41.5V22.5L32 13Z"
-    stroke="url(#inventraGrad)"
-    stroke-width="3.5"
+    d="M20 18L32 12L44 18V30L32 36L20 30V18Z"
+    stroke="url(#gtGrad)"
+    stroke-width="3.2"
     stroke-linejoin="round"
   />
   <path
-    d="M15 22.5L32 32L49 22.5M32 32V51"
-    stroke="url(#inventraGrad)"
-    stroke-width="3.2"
+    d="M20 18L32 24L44 18M32 24V36"
+    stroke="url(#gtGrad)"
+    stroke-width="2.8"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
-  <circle cx="32" cy="32" r="3.5" fill="#2dd4bf" />
+  <!-- Traceability Trail -->
+  <path
+    d="M15 44C21 44 24 39 32 39C40 39 42 47 49 47"
+    stroke="#2dd4bf"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-dasharray="4 3"
+  />
+  <circle cx="15" cy="44" r="3.5" fill="#2dd4bf" />
+  <circle cx="49" cy="47" r="3.8" fill="#14b8a6" stroke="#0a1628" stroke-width="1.5" />
 </svg>
