@@ -19,7 +19,7 @@ export const createApp = () => {
   app.use(requestLogger);
   app.use(helmet());
 
-  const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim());
+  const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim().replace(/\/+$/, ''));
   app.use(
     cors({
       origin: (origin, cb) => {

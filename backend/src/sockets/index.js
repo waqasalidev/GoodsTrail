@@ -8,7 +8,7 @@ import { setSocketIO } from '../modules/notifications/notification.service.js';
 export const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
-      origin: env.clientUrl.split(',').map((s) => s.trim()),
+      origin: env.clientUrl.split(',').map((s) => s.trim().replace(/\/+$/, '')),
       credentials: true,
     },
   });
