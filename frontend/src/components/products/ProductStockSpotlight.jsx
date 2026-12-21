@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  RotateCw,
   Plus,
   Package,
   Warehouse,
@@ -12,6 +13,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { formatCurrency, resolveProductImage } from '../../utils/formatters';
+import { Product3DViewer } from './Product3DViewer';
 
 const STOCK_PILL = {
   IN_STOCK: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/30',
@@ -20,7 +22,9 @@ const STOCK_PILL = {
 };
 
 const VIEW_MODES = [
-  { id: 'preview', label: 'Studio' },
+  { id: '3d', label: '3D View' },
+  { id: 'front', label: 'Front' },
+  { id: 'back', label: 'Back' },
   { id: 'specs', label: 'Specs' },
   { id: 'stock', label: 'Stock' },
 ];
@@ -33,10 +37,10 @@ export function ProductStockSpotlight({
   onQuickAction,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [viewMode, setViewMode] = useState('preview');
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [viewMode, setViewMode] = useState('3d');
+  const [targetYaw, setTargetYaw] = useState(null);
+  const [flipTrigger, setFlipTrigger] = useState(0);
   const [bump, setBump] = useState(false);
-  const stageRef = useRef(null);
 
   if (!products.length) return null;
 
@@ -53,24 +57,21 @@ export function ProductStockSpotlight({
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + products.length) % products.length);
-    setViewMode('preview');
+    setViewMode('3d');
+    setTargetYaw(0.42);
   };
 
   const handleNext = () => {
     setActiveIndex((prev) => (prev + 1) % products.length);
-    setViewMode('preview');
+    setViewMode('3d');
+    setTargetYaw(0.42);
   };
 
-  const handleMouseMove = (e) => {
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -ny * 14, y: nx * 18 });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
+  const handleModeSelect = (id) => {
+    setViewMode(id);
+    if (id === 'front') setTargetYaw(0);
+    else if (id === 'back') setTargetYaw(Math.PI);
+    else if (id === '3d') setTargetYaw(null);
   };
 
   const triggerAction = () => {
@@ -81,20 +82,21 @@ export function ProductStockSpotlight({
     }
   };
 
+  const is3dActive = viewMode === '3d' || viewMode === 'front' || viewMode === 'back';
+
   return (
     <section
-      aria-label="Featured Product and Stock Spotlight"
+      aria-label="Featured 3D Product and Stock Spotlight"
       className="rounded-[24px] bg-[#1b4361] dark:bg-[#10293d] p-3 sm:p-4 shadow-lg border border-[#2f5a7b]/60"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         {/* Left Column: Pale-Ice Brand/Summary Card + 2 Square Feature Cards */}
         <div className="lg:col-span-5 flex flex-col gap-3.5">
-          {/* Pale-Ice Summary Card */}
           <div className="rounded-[20px] bg-[#e1eef8] text-[#142736] p-5 sm:p-6 flex flex-col justify-between min-h-[170px]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#355a78]">
-                  {mode === 'inventory' ? 'LIVE STOCK TELEMETRY' : 'CURATED CATALOG'}
+                  {mode === 'inventory' ? 'LIVE STOCK TELEMETRY' : '3D PRODUCT SHOWCASE'}
                 </p>
                 <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f2537]">
                   GoodsTrail
@@ -122,14 +124,12 @@ export function ProductStockSpotlight({
                 </span>
               </div>
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#355a78]">
-                FEFO · REAL-TIME
+                3D · REAL-TIME
               </span>
             </div>
           </div>
 
-          {/* Two Bottom Feature Cards */}
           <div className="grid grid-cols-2 gap-3.5 flex-1">
-            {/* Card 1: Warehouse Hub */}
             <Link
               to="/warehouses"
               className="group relative rounded-[20px] overflow-hidden bg-[#102c42] min-h-[156px] flex flex-col justify-end p-4 border border-white/10 hover:border-sky-300/40 transition-all"
@@ -156,7 +156,6 @@ export function ProductStockSpotlight({
               </div>
             </Link>
 
-            {/* Card 2: Next Featured Product Switcher */}
             <button
               type="button"
               onClick={handleNext}
@@ -186,23 +185,20 @@ export function ProductStockSpotlight({
           </div>
         </div>
 
-        {/* Right Column: Hero Interactive Product & Stock Turntable Panel */}
+        {/* Right Column: Hero Interactive 3D Turntable Panel */}
         <div
-          ref={stageRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="lg:col-span-7 relative rounded-[20px] p-5 sm:p-6 flex flex-col justify-between min-h-[340px] overflow-hidden border border-white/15"
+          className="lg:col-span-7 relative rounded-[20px] p-5 sm:p-6 flex flex-col justify-between min-h-[360px] overflow-hidden border border-white/15"
           style={{
             background:
               'radial-gradient(circle at 48% 45%, #376d96 0%, #1d496a 62%, #133249 100%)',
           }}
         >
-          {/* Top Header + Vertical Thumbnail/Mode Strip */}
+          {/* Top Header + Vertical View Strip */}
           <div className="relative z-10 flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200">
-                  SPOTLIGHT
+                  3D TURNTABLE
                 </span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -219,7 +215,6 @@ export function ProductStockSpotlight({
                 {activeProduct.sku} · {activeProduct.categoryId?.name || activeProduct.category || 'General'}
               </p>
 
-              {/* Quick Spec Chips */}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <span className="px-2.5 py-1 rounded-full bg-white/12 text-white text-xs font-semibold backdrop-blur-sm">
                   {formatCurrency(activeProduct.sellingPrice ?? 0, currency)}
@@ -235,13 +230,12 @@ export function ProductStockSpotlight({
               </div>
             </div>
 
-            {/* Vertical Mode Switcher Strip (N07 thumbnail strip) */}
             <div className="flex flex-col gap-1.5 shrink-0">
               {VIEW_MODES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => setViewMode(m.id)}
+                  onClick={() => handleModeSelect(m.id)}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer border ${
                     viewMode === m.id
                       ? 'bg-white text-[#142736] border-white shadow-sm'
@@ -254,88 +248,78 @@ export function ProductStockSpotlight({
             </div>
           </div>
 
-          {/* Center 3D Perspective Stage */}
-          <div className="relative z-10 my-4 flex items-center justify-center min-h-[168px]">
-            <div
-              className="w-full max-w-[340px] transition-transform duration-200 ease-out"
-              style={{
-                transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-              }}
-            >
-              {viewMode === 'preview' && (
-                <div className="rounded-2xl overflow-hidden bg-white/95 shadow-2xl border border-white/40 aspect-[16/10] flex items-center justify-center">
-                  {activeImage ? (
-                    <img
-                      src={activeImage}
-                      alt={activeProduct.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center gap-2 text-slate-400">
-                      <Package className="w-12 h-12" />
-                      <span className="text-xs font-medium">No Product Image</span>
-                    </div>
-                  )}
-                </div>
-              )}
+          {/* Center Interactive 3D Stage */}
+          <div className="relative z-10 my-2 flex flex-col items-center justify-center min-h-[215px]">
+            {is3dActive && (
+              <>
+                <Product3DViewer
+                  product={activeProduct}
+                  targetYaw={targetYaw}
+                  flipTrigger={flipTrigger}
+                  fallbackImage={activeImage}
+                />
+                <span className="text-[10px] font-medium uppercase tracking-widest text-sky-200/70 -mt-2">
+                  Drag or scroll to spin 360°
+                </span>
+              </>
+            )}
 
-              {viewMode === 'specs' && (
-                <div className="rounded-2xl bg-[#0e2638]/90 backdrop-blur-md border border-sky-300/25 p-4 text-white shadow-2xl space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-sky-200 flex items-center gap-1.5">
-                      <Barcode className="w-3.5 h-3.5" /> Barcode
-                    </span>
-                    <span className="font-mono font-semibold">
-                      {activeProduct.barcode || 'Not assigned'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-sky-200 flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5" /> Reorder Level
-                    </span>
-                    <span className="font-semibold">{minLevel} units</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-sky-200">Selling Price</span>
-                    <span className="font-bold text-emerald-300">
-                      {formatCurrency(activeProduct.sellingPrice ?? 0, currency)}
-                    </span>
-                  </div>
+            {viewMode === 'specs' && (
+              <div className="w-full max-w-[340px] rounded-2xl bg-[#0e2638]/90 backdrop-blur-md border border-sky-300/25 p-4 text-white shadow-2xl space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-sky-200 flex items-center gap-1.5">
+                    <Barcode className="w-3.5 h-3.5" /> Barcode
+                  </span>
+                  <span className="font-mono font-semibold">
+                    {activeProduct.barcode || 'Not assigned'}
+                  </span>
                 </div>
-              )}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-sky-200 flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5" /> Reorder Level
+                  </span>
+                  <span className="font-semibold">{minLevel} units</span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-sky-200">Selling Price</span>
+                  <span className="font-bold text-emerald-300">
+                    {formatCurrency(activeProduct.sellingPrice ?? 0, currency)}
+                  </span>
+                </div>
+              </div>
+            )}
 
-              {viewMode === 'stock' && (
-                <div className="rounded-2xl bg-[#0e2638]/90 backdrop-blur-md border border-sky-300/25 p-4 text-white shadow-2xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-sky-200">Available Stock</span>
-                    <span className="text-lg font-bold text-emerald-300">
-                      {availableQty} units
-                    </span>
-                  </div>
-                  <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        availableQty <= 0
-                          ? 'bg-rose-400 w-0'
-                          : availableQty <= minLevel
-                          ? 'bg-amber-400'
-                          : 'bg-emerald-400'
-                      }`}
-                      style={{
-                        width: `${Math.min(100, Math.max(12, Math.round((availableQty / Math.max(minLevel * 2, 50)) * 100)))}%`,
-                      }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-sky-100/80">
-                    Minimum threshold: {minLevel} units · Status:{' '}
-                    <strong className="text-white">{stockStatus.replace(/_/g, ' ')}</strong>
-                  </p>
+            {viewMode === 'stock' && (
+              <div className="w-full max-w-[340px] rounded-2xl bg-[#0e2638]/90 backdrop-blur-md border border-sky-300/25 p-4 text-white shadow-2xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-sky-200">Available Stock</span>
+                  <span className="text-lg font-bold text-emerald-300">
+                    {availableQty} units
+                  </span>
                 </div>
-              )}
-            </div>
+                <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      availableQty <= 0
+                        ? 'bg-rose-400 w-0'
+                        : availableQty <= minLevel
+                        ? 'bg-amber-400'
+                        : 'bg-emerald-400'
+                    }`}
+                    style={{
+                      width: `${Math.min(100, Math.max(12, Math.round((availableQty / Math.max(minLevel * 2, 50)) * 100)))}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-[11px] text-sky-100/80">
+                  Minimum threshold: {minLevel} units · Status:{' '}
+                  <strong className="text-white">{stockStatus.replace(/_/g, ' ')}</strong>
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Bottom Controls: Arrows Left + Action "+" Right */}
+          {/* Bottom Controls: Arrows + 180° Flip Left, Action "+" Right */}
           <div className="relative z-10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
@@ -353,6 +337,18 @@ export function ProductStockSpotlight({
                 className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode('3d');
+                  setFlipTrigger((c) => c + 1);
+                }}
+                aria-label="Flip 3D product 180 degrees"
+                title="Flip 180°"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
+              >
+                <RotateCw className="w-4 h-4" />
               </button>
               <span className="text-xs text-sky-100/80 font-mono ml-1">
                 {safeIndex + 1} / {products.length}
