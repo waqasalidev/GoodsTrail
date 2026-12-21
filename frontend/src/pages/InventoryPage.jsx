@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { useOrgCurrency } from '../hooks/useOrgCurrency';
 import { addToast } from '../store/uiSlice';
 import {
   DataTable,
@@ -28,6 +29,7 @@ import {
   StatCard,
 } from '../components/ui';
 import { PageHeader } from '../layouts/components/PageHeader';
+import { ProductStockSpotlight } from '../components/products/ProductStockSpotlight';
 
 const ADJUST_REASONS = [
   { value: 'INITIAL_STOCK', label: 'Initial Stock' },
@@ -43,6 +45,7 @@ export function InventoryPage() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const { hasPermission } = useAuth();
+  const currency = useOrgCurrency();
   const canReceive = hasPermission('inventory:receive');
   const canDispatch = hasPermission('inventory:dispatch');
   const canAdjust = hasPermission('inventory:adjust');
@@ -310,6 +313,26 @@ export function InventoryPage() {
         <StatCard title="Low Stock" value={sum.lowStockCount ?? 0} icon={AlertTriangle} accent="amber" />
         <StatCard title="Out of Stock" value={sum.outOfStockCount ?? 0} icon={PackageX} accent="rose" />
       </div>
+
+      {products.length > 0 && (
+        <ProductStockSpotlight
+          products={products}
+          currency={currency}
+          mode="inventory"
+          stats={{
+            totalUnits: sum.totalUnits ?? 0,
+            lowStockCount: sum.lowStockCount ?? 0,
+          }}
+          onQuickAction={
+            canReceive
+              ? (prod) => {
+                  setRecForm((prev) => ({ ...prev, productId: prod._id }));
+                  setReceiveOpen(true);
+                }
+              : undefined
+          }
+        />
+      )}
 
       <FilterBar>
         <div className="w-full sm:w-48">

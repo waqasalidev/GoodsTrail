@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="skyWh" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B4361"/>
+      <stop offset="100%" stop-color="#0F2C43"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#skyWh)"/>
+  <!-- Subtle grid -->
+  <path d="M0 360 L640 360 M0 400 L640 400 M160 360 L100 480 M320 360 L320 480 M480 360 L540 480" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Warehouse Building -->
+  <path d="M120 190 L320 106 L520 190 L520 360 L120 360 Z" fill="#2F5A7B" stroke="#7DD3FC" stroke-width="3"/>
+  <path d="M104 196 L320 100 L536 196" stroke="#BAE6FD" stroke-width="6" stroke-linecap="round"/>
+  <!-- Loading Bays -->
+  <rect x="166" y="246" width="84" height="114" rx="8" fill="#0F2C43" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="278" y="246" width="84" height="114" rx="8" fill="#0F2C43" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="390" y="246" width="84" height="114" rx="8" fill="#0F2C43" stroke="#38BDF8" stroke-width="2"/>
+  <!-- Pallets -->
+  <rect x="182" y="302" width="52" height="44" rx="4" fill="#38BDF8" fill-opacity="0.85"/>
+  <rect x="294" y="284" width="52" height="62" rx="4" fill="#10B981" fill-opacity="0.85"/>
+  <rect x="406" y="310" width="52" height="36" rx="4" fill="#F59E0B" fill-opacity="0.85"/>
+  <circle cx="516" cy="96" r="32" fill="#38BDF8" fill-opacity="0.22"/>
+  <circle cx="516" cy="96" r="16" fill="#7DD3FC"/>
+</svg>

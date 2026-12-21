@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bgGlv" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E1EEF8"/>
+      <stop offset="100%" stop-color="#C7DFF2"/>
+    </linearGradient>
+    <linearGradient id="gloveGrad" x1="250" y1="120" x2="430" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#bgGlv)"/>
+  <ellipse cx="320" cy="402" rx="175" ry="20" fill="#0F2C43" fill-opacity="0.14"/>
+  <!-- Dispenser Box -->
+  <rect x="132" y="180" width="376" height="196" rx="22" fill="#FFFFFF" stroke="#93C5FD" stroke-width="3"/>
+  <rect x="132" y="180" width="376" height="54" rx="22" fill="#1B4361"/>
+  <rect x="132" y="212" width="376" height="22" fill="#1B4361"/>
+  <text x="164" y="214" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="18" font-weight="700">NITRILE EXAM GLOVES · 100 CT</text>
+  <!-- Box dispenser slot -->
+  <rect x="220" y="254" width="200" height="32" rx="16" fill="#E2E8F0"/>
+  <!-- Stylized Nitrile Glove emerging -->
+  <path d="M276 270 C274 220, 260 156, 268 128 C272 114, 286 116, 288 134 L294 186 L298 112 C300 96, 316 96, 318 114 L320 182 L328 106 C332 90, 348 92, 348 110 L344 184 L358 126 C364 112, 378 118, 374 134 L360 202 L384 188 C396 182, 404 196, 392 208 L352 254 L352 270 Z" fill="url(#gloveGrad)" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="164" y="308" width="128" height="38" rx="10" fill="#F1F5F9"/>
+  <text x="180" y="332" fill="#1B4361" font-family="Arial, sans-serif" font-size="14" font-weight="700">POWDER FREE</text>
+  <rect x="308" y="308" width="166" height="38" rx="10" fill="#E0F2FE"/>
+  <text x="326" y="332" fill="#0369A1" font-family="Arial, sans-serif" font-size="14" font-weight="700">MEDICAL GRADE</text>
+</svg>

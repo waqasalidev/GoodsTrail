@@ -168,6 +168,7 @@ export const seedNorthstarDemo = async ({ reset = false } = {}) => {
       sellingPrice: 78,
       minStockLevel: 20,
       reorderLevel: 20,
+      imageUrl: '/demo-products/pcr-reagent-kit.svg',
       createdBy: owner._id,
     },
     {
@@ -181,6 +182,7 @@ export const seedNorthstarDemo = async ({ reset = false } = {}) => {
       sellingPrice: 28,
       minStockLevel: 40,
       reorderLevel: 40,
+      imageUrl: '/demo-products/sterile-swab-pack.svg',
       createdBy: owner._id,
     },
     {
@@ -194,6 +196,7 @@ export const seedNorthstarDemo = async ({ reset = false } = {}) => {
       sellingPrice: 19,
       minStockLevel: 50,
       reorderLevel: 50,
+      imageUrl: '/demo-products/nitrile-gloves.svg',
       createdBy: owner._id,
     },
     {
@@ -207,6 +210,7 @@ export const seedNorthstarDemo = async ({ reset = false } = {}) => {
       sellingPrice: 44,
       minStockLevel: 30,
       reorderLevel: 30,
+      imageUrl: '/demo-products/sample-vials.svg',
       createdBy: owner._id,
     },
   ]);

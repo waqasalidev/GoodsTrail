@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, QrCode, Edit2, Globe, Archive, Eye } from 'lucide-react';
 import { Badge } from '../ui';
-import { formatCurrency, resolveImageUrl } from '../../utils/formatters';
+import { formatCurrency, resolveProductImage } from '../../utils/formatters';
 
 const STOCK_BADGE = {
   IN_STOCK: {
@@ -36,6 +36,8 @@ export function ProductCard({
   const categoryLabel = product.categoryId?.name || product.category || 'General';
   const availableQty = product.availableQty ?? 0;
 
+  const imageSrc = resolveProductImage(product);
+
   return (
     <article
       data-testid={`product-card-${product.sku}`}
@@ -45,9 +47,9 @@ export function ProductCard({
         to={`/products/${product._id}`}
         className="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800/70 flex items-center justify-center overflow-hidden"
       >
-        {product.imageUrl && !imgError ? (
+        {imageSrc && !imgError ? (
           <img
-            src={resolveImageUrl(product.imageUrl)}
+            src={imageSrc}
             alt={product.name}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"

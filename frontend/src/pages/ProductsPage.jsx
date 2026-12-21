@@ -28,6 +28,7 @@ import {
 } from '../components/ui';
 import { ProductCard } from '../components/products/ProductCard';
 import { ProductImageUpload } from '../components/products/ProductImageUpload';
+import { ProductStockSpotlight } from '../components/products/ProductStockSpotlight';
 import { PageHeader } from '../layouts/components/PageHeader';
 
 const VIEW_MODE_KEY = 'tf_products_view_mode';
@@ -427,6 +428,19 @@ export function ProductsPage() {
           </div>
         }
       />
+
+      {!productsQuery.isLoading && !productsQuery.isError && items.length > 0 && (
+        <ProductStockSpotlight
+          products={items}
+          currency={currency}
+          mode="products"
+          stats={{
+            totalUnits: items.reduce((acc, p) => acc + (p.availableQty ?? 0), 0),
+            lowStockCount: items.filter((p) => p.stockStatus === 'LOW_STOCK').length,
+          }}
+          onQuickAction={canWrite ? openEdit : undefined}
+        />
+      )}
 
       <FilterBar>
         <div className="w-full sm:w-64">

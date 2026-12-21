@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bgSwab" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6F2FA"/>
+      <stop offset="100%" stop-color="#D0E6F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#bgSwab)"/>
+  <ellipse cx="320" cy="402" rx="160" ry="20" fill="#0F2C43" fill-opacity="0.13"/>
+  <!-- Outer Sterile Pouch -->
+  <rect x="180" y="96" width="280" height="290" rx="24" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="3"/>
+  <rect x="200" y="116" width="240" height="62" rx="12" fill="#0F4C75"/>
+  <text x="220" y="145" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="17" font-weight="700">STERILE SWAB PACK</text>
+  <text x="220" y="166" fill="#BAE6FD" font-family="Arial, sans-serif" font-size="12" font-weight="600">50 CT · ISO-13485 CERTIFIED</text>
+  <!-- 3 Swab Tubes -->
+  <g transform="translate(226,204)">
+    <rect x="0" y="0" width="38" height="156" rx="19" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.5"/>
+    <rect x="5" y="0" width="28" height="28" rx="8" fill="#0284C7"/>
+    <line x1="19" y1="28" x2="19" y2="128" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="19" cy="134" rx="7" ry="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(301,204)">
+    <rect x="0" y="0" width="38" height="156" rx="19" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.5"/>
+    <rect x="5" y="0" width="28" height="28" rx="8" fill="#0D9488"/>
+    <line x1="19" y1="28" x2="19" y2="128" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="19" cy="134" rx="7" ry="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(376,204)">
+    <rect x="0" y="0" width="38" height="156" rx="19" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.5"/>
+    <rect x="5" y="0" width="28" height="28" rx="8" fill="#0284C7"/>
+    <line x1="19" y1="28" x2="19" y2="128" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="19" cy="134" rx="7" ry="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  </g>
+  <rect x="40" y="34" width="128" height="34" rx="17" fill="#0D9488"/>
+  <text x="58" y="56" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="700">EO STERILIZED</text>
+</svg>

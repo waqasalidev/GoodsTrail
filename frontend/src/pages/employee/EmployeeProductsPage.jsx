@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Package, Eye, Warehouse } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { useOrgCurrency } from '../../hooks/useOrgCurrency';
-import { formatCurrency, resolveImageUrl } from '../../utils/formatters';
+import { formatCurrency, resolveProductImage } from '../../utils/formatters';
 import {
   FilterBar,
   SearchInput,
@@ -45,9 +45,9 @@ function EmployeeProductCard({ product, currency }) {
         to={`/employee/products/${product._id}`}
         className="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800/70 flex items-center justify-center overflow-hidden"
       >
-        {product.imageUrl && !imgError ? (
+        {resolveProductImage(product) && !imgError ? (
           <img
-            src={resolveImageUrl(product.imageUrl)}
+            src={resolveProductImage(product)}
             alt={product.name}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
