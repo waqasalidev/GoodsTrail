@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Search, Store, Package, AlertCircle, X, Eye } from 'lucide-react';
-import { formatCurrency, resolveImageUrl } from '../../utils/formatters';
+import { formatCurrency, resolveProductImage } from '../../utils/formatters';
 
 const apiBase = import.meta.env.VITE_API_URL || '/api/v1';
 
@@ -24,9 +24,9 @@ function StorefrontCard({ product, organizationSlug, currency }) {
       className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-500 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 flex flex-col"
     >
       <div className="relative aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
-        {product.imageUrl && !imgError ? (
+        {resolveProductImage(product) && !imgError ? (
           <img
-            src={resolveImageUrl(product.imageUrl)}
+            src={resolveProductImage(product)}
             alt={product.name}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
@@ -113,6 +113,11 @@ export function StorefrontPage() {
     },
     retry: false,
   });
+
+  const storeName = data?.data?.store?.name;
+  useEffect(() => {
+    document.title = storeName ? `${storeName} — Storefront | GoodsTrail` : 'Storefront | GoodsTrail';
+  }, [storeName]);
 
   const hasActiveFilters = Boolean(search || category || brand || stockStatus || minPrice || maxPrice);
   const clearFilters = () => {

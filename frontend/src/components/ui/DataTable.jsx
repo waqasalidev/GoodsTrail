@@ -40,9 +40,9 @@ export function DataTable({
   }, [data, sortKey, sortDir]);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 shadow-[0_2px_10px_rgba(16,33,63,0.03)] overflow-hidden">
       {(onSearchChange || actions) && (
-        <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-3.5 border-b border-[#E5EDF5] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           {onSearchChange ? (
             <SearchInput
               value={search}
@@ -72,7 +72,11 @@ export function DataTable({
                   <span className="inline-flex items-center gap-1">
                     {col.label}
                     {col.sortable !== false && col.key !== 'actions' && (
-                      <ArrowUpDown className="w-3 h-3 opacity-40" />
+                      <ArrowUpDown
+                        className={`w-3 h-3 transition-opacity ${
+                          sortKey === col.key ? 'text-[#079FAD] opacity-100' : 'opacity-40'
+                        }`}
+                      />
                     )}
                   </span>
                 </th>

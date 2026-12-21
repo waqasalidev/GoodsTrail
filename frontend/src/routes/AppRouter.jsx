@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
 import { EmployeeLayout } from '../layouts/EmployeeLayout';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -40,9 +41,51 @@ import { EmployeeProfilePage } from '../pages/employee/EmployeeProfilePage';
 import { StorefrontPage } from '../pages/public/StorefrontPage';
 import { StorefrontProductPage } from '../pages/public/StorefrontProductPage';
 
+const ROUTE_TITLES = [
+  ['/login', 'Sign In'],
+  ['/register', 'Create Workspace'],
+  ['/forgot-password', 'Reset Password'],
+  ['/onboarding', 'Workspace Onboarding'],
+  ['/dashboard', 'Dashboard'],
+  ['/products', 'Products'],
+  ['/categories', 'Categories'],
+  ['/warehouses', 'Warehouses'],
+  ['/suppliers', 'Suppliers'],
+  ['/customers', 'Customers'],
+  ['/inventory', 'Inventory & Ledger'],
+  ['/batches', 'Batch Tracking'],
+  ['/purchase-orders', 'Purchase Orders'],
+  ['/sales-orders', 'Sales Orders'],
+  ['/transfers', 'Warehouse Transfers'],
+  ['/traceability', 'Traceability'],
+  ['/scanner', 'QR & Barcode Scanner'],
+  ['/recalls', 'Recall & Quarantine'],
+  ['/notifications', 'Notifications'],
+  ['/reports', 'Reports & Exports'],
+  ['/team', 'Team'],
+  ['/settings', 'Settings'],
+  ['/employee/dashboard', 'Employee Dashboard'],
+  ['/employee/products', 'Employee Products'],
+  ['/employee/stock', 'Employee Stock'],
+  ['/employee/warehouses', 'Employee Warehouses'],
+  ['/employee/transactions', 'Transactions'],
+  ['/employee/profile', 'Profile'],
+];
+
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname.startsWith('/store/')) return;
+    const match = ROUTE_TITLES.find(([prefix]) => pathname.startsWith(prefix));
+    document.title = match ? `${match[1]} | GoodsTrail` : 'GoodsTrail — Supply Chain Intelligence';
+  }, [pathname]);
+  return null;
+}
+
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <RouteTitleSync />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

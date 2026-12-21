@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'max-w-lg' }) {
@@ -16,10 +17,10 @@ export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'ma
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
@@ -42,6 +43,7 @@ export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'ma
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

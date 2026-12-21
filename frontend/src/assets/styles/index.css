@@ -17,6 +17,17 @@
   --color-teal-500: #16B8B0;
   --color-teal-400: #2dd4bf;
 
+  --color-surface: #FFFFFF;
+  --color-bg: #F3F7FC;
+  --color-ink: #10213F;
+  --color-muted: #64748B;
+  --color-border: #E5EDF5;
+
+  --color-success: #159B72;
+  --color-warning: #E9A23B;
+  --color-danger: #DC5252;
+  --color-info: #3182CE;
+
   --radius-card: 0.75rem;
   --radius-control: 0.5rem;
 }
@@ -80,11 +91,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-fade-in-up,
   .animate-scale-in,
   .animate-float-slow,
   .animate-pulse-glow {
     animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -96,6 +113,15 @@
 
   body {
     @apply bg-[#F3F7FC] text-[#10213F] antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  table, th, td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #079FAD;
+    outline-offset: 2px;
   }
 
   button:not(:disabled),

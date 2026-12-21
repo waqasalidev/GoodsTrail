@@ -52,7 +52,7 @@ function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor }) {
         </span>
       </div>
       <div className="mt-3 min-w-0">
-        <p className="text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none">
+        <p className="text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight leading-none tabular-nums">
           {value}
         </p>
         <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1.5 leading-snug">{subtitle}</p>
@@ -216,10 +216,10 @@ export function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight">
-            {getGreeting()}, {firstName}!
+            {getGreeting()}, {firstName}
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
-            Here&apos;s your supply chain overview for today.
+            Live inventory, batch health, and warehouse operations.
           </p>
         </div>
 

@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, CameraOff, Flashlight, Search, Package, Layers, Warehouse } from 'lucide-react';
+import jsQR from 'jsqr';
+import { Camera, CameraOff, Flashlight, Search, Package, Layers, Warehouse, Upload } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { Button, Input, Badge } from '../components/ui';
 import { PageHeader } from '../layouts/components/PageHeader';
 
 export function ScannerPage() {
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
   const streamRef = useRef(null);
   const scanTimerRef = useRef(null);
 
@@ -57,10 +60,61 @@ export function ScannerPage() {
     }
   };
 
+  const decodeFrameWithJsQr = (source, width, height) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !width || !height) return null;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(source, 0, 0, width, height);
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const decoded = jsQR(imageData.data, width, height, { inversionAttempts: 'attemptBoth' });
+    return decoded?.data || null;
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCameraError('');
+    setLookupError('');
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+
+      let found = decodeFrameWithJsQr(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+      if (!found && 'BarcodeDetector' in window) {
+        const detector = new window.BarcodeDetector({
+          formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'],
+        });
+        const codes = await detector.detect(img);
+        found = codes?.[0]?.rawValue || null;
+      }
+
+      if (found) {
+        setManualCode(found);
+        performLookup(found);
+      } else {
+        setLookupError('No QR code or barcode could be detected in the uploaded image.');
+      }
+    } catch {
+      setLookupError('Could not read the uploaded image file.');
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  };
+
   const startCamera = async () => {
     setCameraError('');
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError('Camera API is not available in this browser. Use manual code lookup below.');
+      setCameraError('Camera API is not available in this browser. Upload a QR image or use manual lookup below.');
       return;
     }
 
@@ -69,41 +123,52 @@ export function ScannerPage() {
         video: { facingMode: 'environment' },
       });
       streamRef.current = stream;
+      setCameraActive(true);
+
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       }
-      setCameraActive(true);
 
       const track = stream.getVideoTracks()[0];
       const caps = track?.getCapabilities?.();
       if (caps?.torch) setHasTorch(true);
 
-      if ('BarcodeDetector' in window) {
-        const detector = new window.BarcodeDetector({
-          formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'],
-        });
-        scanTimerRef.current = setInterval(async () => {
-          if (!videoRef.current || videoRef.current.readyState < 2) return;
-          try {
-            const codes = await detector.detect(videoRef.current);
+      const detector =
+        'BarcodeDetector' in window
+          ? new window.BarcodeDetector({
+              formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'],
+            })
+          : null;
+
+      scanTimerRef.current = setInterval(async () => {
+        const video = videoRef.current;
+        if (!video || video.readyState < 2) return;
+
+        try {
+          const qrText = decodeFrameWithJsQr(video, video.videoWidth, video.videoHeight);
+          if (qrText) {
+            setManualCode(qrText);
+            stopCamera();
+            performLookup(qrText);
+            return;
+          }
+
+          if (detector) {
+            const codes = await detector.detect(video);
             if (codes.length > 0 && codes[0].rawValue) {
               const found = codes[0].rawValue;
               setManualCode(found);
               stopCamera();
               performLookup(found);
             }
-          } catch {
-            // ignore frame decode error
           }
-        }, 400);
-      } else {
-        setCameraError(
-          'Live camera preview active, but native BarcodeDetector is unsupported in this browser. Enter code manually below.'
-        );
-      }
+        } catch {
+          // ignore frame decode error
+        }
+      }, 300);
     } catch {
-      setCameraError('Camera permission denied or unavailable. Use manual code lookup below.');
+      setCameraError('Camera permission denied or unavailable. Upload a QR image or use manual lookup below.');
     }
   };
 
@@ -133,7 +198,19 @@ export function ScannerPage() {
             <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
               Camera &amp; Manual Lookup
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+                aria-label="Upload QR code image"
+              />
+              <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                <Upload className="w-4 h-4" />
+                Scan Image
+              </Button>
               {cameraActive && hasTorch && (
                 <Button variant="outline" size="sm" onClick={toggleTorch}>
                   <Flashlight className="w-4 h-4" />
@@ -154,11 +231,15 @@ export function ScannerPage() {
             </div>
           </div>
 
-          {cameraActive && (
-            <div className="rounded-xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center">
-              <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
-            </div>
-          )}
+          <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+
+          <div
+            className={`rounded-xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center ${
+              cameraActive ? 'block' : 'hidden'
+            }`}
+          >
+            <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+          </div>
 
           {cameraError && (
             <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">
