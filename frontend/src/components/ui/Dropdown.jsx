@@ -29,7 +29,7 @@ export function Dropdown({ trigger, children, align = 'right' }) {
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className={`absolute z-40 mt-2 min-w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 ${
+          className={`absolute z-40 mt-2 min-w-48 max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-700 shadow-[0_14px_34px_rgba(11,27,49,0.16)] py-1.5 animate-scale-in origin-top ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
