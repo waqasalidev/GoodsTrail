@@ -29,6 +29,7 @@ export function ProductCard({
   onArchive,
   onQr,
   onTogglePublish,
+  onToggleStatus,
 }) {
   const [imgError, setImgError] = useState(false);
   const stockStatus = product.stockStatus || 'OUT_OF_STOCK';
@@ -87,7 +88,18 @@ export function ProductCard({
               {categoryLabel}
               {product.brand ? ` · ${product.brand}` : ''}
             </span>
-            <Badge status={product.status || (product.isArchived ? 'ARCHIVED' : 'ACTIVE')} />
+            {canWrite && !product.isArchived && onToggleStatus ? (
+              <button
+                type="button"
+                onClick={() => onToggleStatus(product)}
+                title="Click to toggle ACTIVE / INACTIVE"
+                className="shrink-0 hover:opacity-80 transition-opacity"
+              >
+                <Badge status={product.status || 'ACTIVE'} />
+              </button>
+            ) : (
+              <Badge status={product.status || (product.isArchived ? 'ARCHIVED' : 'ACTIVE')} />
+            )}
           </div>
 
           <Link

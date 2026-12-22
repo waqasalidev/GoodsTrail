@@ -241,6 +241,22 @@ export function ProductsPage() {
     }
   };
 
+  const handleStatusChange = async (product, nextStatus) => {
+    try {
+      await api.patch(`/products/${product._id}`, { status: nextStatus });
+      dispatch(addToast({ type: 'success', message: `Product set to ${nextStatus}` }));
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    }
+  };
+
+  const handleToggleStatus = (product) => {
+    const nextStatus = product.status === 'INACTIVE' ? 'ACTIVE' : 'INACTIVE';
+    handleStatusChange(product, nextStatus);
+  };
+
   const columns = [
     {
       key: 'name',
@@ -308,7 +324,21 @@ export function ProductsPage() {
       label: 'Status',
       render: (r) => (
         <div className="flex items-center gap-1.5">
-          <Badge status={r.status || (r.isArchived ? 'ARCHIVED' : 'ACTIVE')} />
+          {canWrite && !r.isArchived ? (
+            <div className="w-28">
+              <Select
+                aria-label={`Status for ${r.name}`}
+                value={r.status || 'ACTIVE'}
+                onChange={(e) => handleStatusChange(r, e.target.value)}
+                className="!h-8 !py-1 !text-xs"
+              >
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </Select>
+            </div>
+          ) : (
+            <Badge status={r.status || (r.isArchived ? 'ARCHIVED' : 'ACTIVE')} />
+          )}
           <span
             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
               r.isPublished
@@ -579,6 +609,7 @@ export function ProductsPage() {
                   onArchive={setArchiveTarget}
                   onQr={handleQr}
                   onTogglePublish={handleTogglePublish}
+                  onToggleStatus={handleToggleStatus}
                 />
               ))}
             </div>

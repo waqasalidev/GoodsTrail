@@ -143,6 +143,20 @@ export function WarehousesPage() {
     }
   };
 
+  const handleStatusChange = async (warehouse, nextStatus) => {
+    try {
+      await api.patch(`/warehouses/${warehouse._id}`, {
+        status: nextStatus,
+        isActive: nextStatus === 'ACTIVE',
+      });
+      dispatch(addToast({ type: 'success', message: `Warehouse set to ${nextStatus}` }));
+      queryClient.invalidateQueries({ queryKey: ['warehouses'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    }
+  };
+
   const columns = [
     {
       key: 'code',
@@ -168,7 +182,24 @@ export function WarehousesPage() {
     {
       key: 'status',
       label: 'Status',
-      render: (r) => <Badge status={r.status || (r.isActive ? 'ACTIVE' : 'INACTIVE')} />,
+      render: (r) => {
+        const currentStatus = r.status || (r.isActive ? 'ACTIVE' : 'INACTIVE');
+        return canWrite && !r.isArchived && currentStatus !== 'ARCHIVED' ? (
+          <div className="w-28">
+            <Select
+              aria-label={`Status for ${r.name}`}
+              value={currentStatus}
+              onChange={(e) => handleStatusChange(r, e.target.value)}
+              className="!h-8 !py-1 !text-xs"
+            >
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </Select>
+          </div>
+        ) : (
+          <Badge status={currentStatus} />
+        );
+      },
     },
     {
       key: 'actions',

@@ -93,6 +93,16 @@ export function CategoriesPage() {
     }
   };
 
+  const handleStatusChange = async (category, nextStatus) => {
+    try {
+      await api.patch(`/categories/${category._id}`, { status: nextStatus });
+      dispatch(addToast({ type: 'success', message: `Category set to ${nextStatus}` }));
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    }
+  };
+
   const columns = [
     { key: 'name', label: 'Category Name', render: (r) => <span className="font-medium">{r.name}</span> },
     {
@@ -105,7 +115,26 @@ export function CategoriesPage() {
       label: 'Description',
       render: (r) => <span className="text-xs text-slate-500">{r.description || '—'}</span>,
     },
-    { key: 'status', label: 'Status', render: (r) => <Badge status={r.status || 'ACTIVE'} /> },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (r) =>
+        canWrite ? (
+          <div className="w-28">
+            <Select
+              aria-label={`Status for ${r.name}`}
+              value={r.status || 'ACTIVE'}
+              onChange={(e) => handleStatusChange(r, e.target.value)}
+              className="!h-8 !py-1 !text-xs"
+            >
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </Select>
+          </div>
+        ) : (
+          <Badge status={r.status || 'ACTIVE'} />
+        ),
+    },
     {
       key: 'actions',
       label: 'Actions',

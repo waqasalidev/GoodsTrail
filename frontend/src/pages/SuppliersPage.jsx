@@ -143,6 +143,17 @@ export function SuppliersPage() {
     }
   };
 
+  const handleStatusChange = async (supplier, nextStatus) => {
+    try {
+      await api.patch(`/suppliers/${supplier._id}`, { status: nextStatus });
+      dispatch(addToast({ type: 'success', message: `Supplier set to ${nextStatus}` }));
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    } catch (err) {
+      dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    }
+  };
+
   const columns = [
     {
       key: 'name',
@@ -157,7 +168,27 @@ export function SuppliersPage() {
     { key: 'email', label: 'Email', render: (r) => r.email || '—' },
     { key: 'paymentTerms', label: 'Terms', render: (r) => r.paymentTerms || 'Net 30' },
     { key: 'leadTimeDays', label: 'Lead Time', render: (r) => `${r.leadTimeDays} days` },
-    { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (r) =>
+        canWrite && !r.isArchived && r.status !== 'ARCHIVED' ? (
+          <div className="w-28">
+            <Select
+              aria-label={`Status for ${r.name}`}
+              value={r.status || 'ACTIVE'}
+              onChange={(e) => handleStatusChange(r, e.target.value)}
+              className="!h-8 !py-1 !text-xs"
+            >
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+              <option value="BLOCKED">BLOCKED</option>
+            </Select>
+          </div>
+        ) : (
+          <Badge status={r.status} />
+        ),
+    },
     {
       key: 'actions',
       label: 'Actions',

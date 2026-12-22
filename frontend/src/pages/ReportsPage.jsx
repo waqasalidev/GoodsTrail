@@ -11,6 +11,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { api, getErrorMessage } from '../services/api';
+import { Select, Input } from '../components/ui';
 
 const REPORT_TABS = [
   { id: 'inventory', label: 'Inventory' },
@@ -205,7 +206,7 @@ export function ReportsPage() {
       )}
 
       {/* Report Category Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#E5EDF5] dark:border-slate-800 pb-3">
         {REPORT_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -240,12 +241,12 @@ export function ReportsPage() {
           )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Warehouse</label>
-            <select
+          <div className="min-w-0">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Warehouse</label>
+            <Select
+              aria-label="Filter report by warehouse"
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]"
             >
               <option value="">All Warehouses</option>
               {(warehousesData || []).map((w) => (
@@ -253,34 +254,33 @@ export function ReportsPage() {
                   {w.name} ({w.code})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Category</label>
-            <input
+          <div className="min-w-0">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Category</label>
+            <Input
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               placeholder="e.g. Electronics"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Start Date</label>
-            <input
+          <div className="min-w-0">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Start Date</label>
+            <Input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="dark:[color-scheme:dark]"
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">End Date</label>
-            <input
+          <div className="min-w-0">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">End Date</label>
+            <Input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="dark:[color-scheme:dark]"
             />
           </div>
         </div>
