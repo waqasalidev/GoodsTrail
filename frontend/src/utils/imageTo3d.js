@@ -293,14 +293,17 @@ export async function analyzeProductImage(imageUrl) {
   maskedTexture.colorSpace = THREE.SRGBColorSpace;
   maskedTexture.anisotropy = 4;
 
-  // Dedicated cropped label texture (only the detected label band, zero cap/shoulder bleed)
+  // Dedicated cropped label texture (padded horizontally so full logo stays visible on front cylinder arc)
   const lblCanvas = document.createElement('canvas');
   lblCanvas.width = 512;
   lblCanvas.height = 256;
   const lCtx = lblCanvas.getContext('2d');
+  lCtx.fillStyle = `#${labelColor.toString(16).padStart(6, '0')}`;
+  lCtx.fillRect(0, 0, 512, 256);
   const lsy = sy + sh * labelStartFrac;
   const lsh = Math.max(8, sh * (labelEndFrac - labelStartFrac));
-  lCtx.drawImage(img, sx, lsy, sw, lsh, 0, 0, 512, 256);
+  const padX = 24;
+  lCtx.drawImage(img, sx, lsy, sw, lsh, padX, 0, 512 - padX * 2, 256);
   const labelTexture = new THREE.CanvasTexture(lblCanvas);
   labelTexture.colorSpace = THREE.SRGBColorSpace;
   labelTexture.anisotropy = 4;
@@ -348,7 +351,7 @@ export function classifyProductCategory(product, analysis) {
 function buildSymmetricLatheProduct(analysis, isPerfume = false) {
   const group = new THREE.Group();
   const h = 2.25;
-  const maxR = Math.min(0.68, Math.max(0.28, (analysis.aspectRatio * h) / 2));
+  const maxR = Math.min(0.76, Math.max(0.35, (analysis.aspectRatio * h) / 1.72));
 
   // Smooth the extracted silhouette profile slightly to eliminate 1px segmentation jitter
   const sortedRaw = [...analysis.profile].sort((a, b) => a.t - b.t);
@@ -358,37 +361,72 @@ function buildSymmetricLatheProduct(analysis, isPerfume = false) {
     return { ...p, radiusNorm: (prev + p.radiusNorm * 2 + next) / 4 };
   });
 
-  // 1. Bottle Body LatheGeometry (t = 0.0 to 0.89, leaving cap separate)
-  const bodySlices = sorted.filter((p) => p.t <= 0.89);
+  // 1. Bottle Body LatheGeometry (t = 0.0 to 0.90, leaving cap separate)
+  const bodySlices = sorted.filter((p) => p.t <= 0.90);
   const lathePts = [new THREE.Vector2(0.01, -h / 2 + 0.03)];
   bodySlices.forEach((p) => {
     const y = -h / 2 + p.t * h;
-    const r = Math.max(0.08, p.radiusNorm * maxR);
+    const r = Math.max(0.06, p.radiusNorm * maxR);
     lathePts.push(new THREE.Vector2(r, y));
   });
-  const neckTop = bodySlices[bodySlices.length - 1] || { t: 0.89, radiusNorm: 0.35 };
+  const neckTop = bodySlices[bodySlices.length - 1] || { t: 0.90, radiusNorm: 0.35 };
   const neckR = Math.max(0.09, neckTop.radiusNorm * maxR);
-  lathePts.push(new THREE.Vector2(neckR, -h / 2 + 0.89 * h));
-  lathePts.push(new THREE.Vector2(0.01, -h / 2 + 0.89 * h));
+  lathePts.push(new THREE.Vector2(neckR, -h / 2 + 0.90 * h));
+  lathePts.push(new THREE.Vector2(0.01, -h / 2 + 0.90 * h));
 
   const bodyGeo = new THREE.LatheGeometry(lathePts, 52);
-  const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: isPerfume ? 0xf8fafc : 0xeef7ff,
-    roughness: 0.06,
-    metalness: 0.02,
-    transmission: isPerfume ? 0.58 : 0.78,
-    thickness: 0.35,
-    ior: 1.48,
-    reflectivity: 0.92,
-    transparent: true,
-    opacity: isPerfume ? 0.55 : 0.34,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-    depthWrite: false,
-  });
+  // Note: avoid WebGLRenderer transmission on alpha-transparent canvases (it greys out over CSS backgrounds)
+  const bodyMat = isPerfume
+    ? new THREE.MeshPhysicalMaterial({
+        color: 0xf8fafc,
+        roughness: 0.06,
+        metalness: 0.04,
+        transparent: true,
+        opacity: 0.46,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 1.35,
+        depthWrite: false,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.04,
+        metalness: 0.08,
+        ior: 1.49,
+        reflectivity: 1.0,
+        transparent: true,
+        opacity: 0.24,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        envMapIntensity: 1.5,
+        depthWrite: false,
+      });
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.renderOrder = 2;
   group.add(bodyMesh);
+
+  // Subtle PET structural rib rings for realistic molded bottle contour
+  if (!isPerfume) {
+    const ribMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.06,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.34,
+      clearcoat: 1.0,
+      envMapIntensity: 1.5,
+      depthWrite: false,
+    });
+    [0.14, 0.22, 0.74].forEach((tVal) => {
+      const sl = sorted.reduce((b, c) => (Math.abs(c.t - tVal) < Math.abs(b.t - tVal) ? c : b));
+      const ribR = Math.max(0.12, sl.radiusNorm * maxR * 1.005);
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(ribR, 0.011, 10, 44), ribMat);
+      rib.rotation.x = Math.PI / 2;
+      rib.position.y = -h / 2 + tVal * h;
+      rib.renderOrder = 2;
+      group.add(rib);
+    });
+  }
 
   // Subtle tinted inner liquid only for colored perfume/beverages (not clear water)
   if (isPerfume) {
@@ -443,7 +481,7 @@ function buildSymmetricLatheProduct(analysis, isPerfume = false) {
     roughness: 0.28,
     metalness: 0.05,
   });
-  const arcSpan = Math.PI * 0.86;
+  const arcSpan = Math.PI * 0.72;
   const frontArc = new THREE.Mesh(
     new THREE.CylinderGeometry(labelRadius, labelRadius, lblH, 40, 1, true, -arcSpan / 2, arcSpan),
     arcMat
@@ -463,8 +501,8 @@ function buildSymmetricLatheProduct(analysis, isPerfume = false) {
   const avgCapNorm = capSlices.length
     ? capSlices.reduce((s, p) => s + p.radiusNorm, 0) / capSlices.length
     : 0.34;
-  const capR = Math.max(0.11, avgCapNorm * maxR * 1.05);
-  const capH = h * 0.11;
+  const capR = Math.max(neckR * 1.12, avgCapNorm * maxR * 1.06);
+  const capH = h * 0.092;
   const capMat = new THREE.MeshStandardMaterial({
     color: analysis.topColor,
     roughness: isPerfume ? 0.2 : 0.32,

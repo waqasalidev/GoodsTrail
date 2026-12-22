@@ -1,19 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { analyzeProductImage, buildImageConditioned3DModel } from '../../utils/imageTo3d';
 
 function createBasePedestal() {
-  const shadowGeo = new THREE.CircleGeometry(1.38, 48);
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 122);
+  grad.addColorStop(0, 'rgba(4, 15, 28, 0.36)');
+  grad.addColorStop(0.45, 'rgba(4, 15, 28, 0.16)');
+  grad.addColorStop(0.78, 'rgba(4, 15, 28, 0.04)');
+  grad.addColorStop(1, 'rgba(4, 15, 28, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  const shadowTex = new THREE.CanvasTexture(canvas);
+  const shadowGeo = new THREE.PlaneGeometry(1.56, 1.56);
   const shadowMat = new THREE.MeshBasicMaterial({
-    color: 0x081926,
+    map: shadowTex,
     transparent: true,
-    opacity: 0.34,
+    depthWrite: false,
   });
   const shadow = new THREE.Mesh(shadowGeo, shadowMat);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -1.12;
+  shadow.position.y = -1.34;
   return shadow;
 }
 
@@ -25,7 +39,7 @@ function normalizeModel(root) {
   box.getCenter(center);
 
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const targetSize = 2.28;
+  const targetSize = 2.62;
   const scale = targetSize / maxDim;
 
   root.scale.multiplyScalar(scale);
@@ -90,7 +104,7 @@ export function Product3DViewer({
   const [webglFailed, setWebglFailed] = useState(false);
   const [reconstructing, setReconstructing] = useState(false);
   const targetYawRef = useRef(null);
-  const zoomTargetRef = useRef(4.45);
+  const zoomTargetRef = useRef(3.95);
 
   useEffect(() => {
     if (typeof targetYaw === 'number') {
@@ -127,9 +141,24 @@ export function Product3DViewer({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    let envTarget = null;
+    const envRaf = requestAnimationFrame(() => {
+      if (disposed) return;
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new RoomEnvironment();
+        envTarget = pmrem.fromScene(envScene, 0.04);
+        scene.environment = envTarget.texture;
+        envScene.dispose();
+        pmrem.dispose();
+      } catch {
+        // Ignore if software WebGL context is unavailable
+      }
+    });
+
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.42, zoomTargetRef.current);
-    camera.lookAt(0, -0.05, 0);
+    camera.position.set(0, 0.25, zoomTargetRef.current);
+    camera.lookAt(0, -0.02, 0);
 
     // 3-point studio lighting
     const hemi = new THREE.HemisphereLight(0xe1eef8, 0x133148, 1.45);
@@ -211,8 +240,8 @@ export function Product3DViewer({
 
     runReconstruction();
 
-    let yaw = 0.42;
-    let pitch = 0.08;
+    let yaw = 0.14;
+    let pitch = 0.06;
     let yawVelocity = 0;
     let isDragging = false;
     let lastX = 0;
@@ -310,9 +339,11 @@ export function Product3DViewer({
       dom.removeEventListener('pointercancel', onPointerUp);
       dom.removeEventListener('wheel', onWheel);
 
+      cancelAnimationFrame(envRaf);
       analysisRef?.texture?.dispose();
       analysisRef?.maskedTexture?.dispose();
       analysisRef?.labelTexture?.dispose();
+      envTarget?.dispose();
       disposeObject(scene);
       renderer.dispose();
     };
@@ -367,8 +398,8 @@ export function Product3DViewer({
         <button
           type="button"
           onClick={() => {
-            zoomTargetRef.current = 4.45;
-            targetYawRef.current = 0.42;
+            zoomTargetRef.current = 3.95;
+            targetYawRef.current = 0.14;
           }}
           aria-label="Reset 3D camera"
           title="Reset View"
