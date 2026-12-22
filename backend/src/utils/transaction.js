@@ -1,8 +1,36 @@
 import mongoose from 'mongoose';
 
+const isTransactionFallbackError = (err) => {
+  if (!err) return false;
+  if ([20, 112, 251, 263, 303].includes(err.code)) return true;
+  const codeName = String(err.codeName || '');
+  if (
+    [
+      'IllegalOperation',
+      'OperationNotSupportedInTransaction',
+      'NoSuchTransaction',
+      'WriteConflict',
+    ].includes(codeName)
+  ) {
+    return true;
+  }
+  if (
+    err.errorLabels?.includes('TransientTransactionError') ||
+    err.errorLabels?.includes('UnknownTransactionCommitResult')
+  ) {
+    return true;
+  }
+  const msg = String(err.message || '');
+  return (
+    msg.includes('Transaction numbers are only allowed on a replica set member') ||
+    msg.includes('in multi-document transaction') ||
+    msg.includes('Given transaction number')
+  );
+};
+
 /**
  * Executes fn(session) inside a MongoDB transaction when replica sets are supported.
- * Falls back to running fn(null) when connected to a standalone mongod instance.
+ * Falls back to running fn(null) when connected to a standalone or restricted mongod instance.
  */
 export const runWithTransaction = async (fn) => {
   const session = await mongoose.startSession();
@@ -13,15 +41,7 @@ export const runWithTransaction = async (fn) => {
     });
     return result;
   } catch (err) {
-    // Standalone MongoDB or restricted cluster tiers throw code 20 / 263 for multi-doc transactions
-    if (
-      err?.code === 20 ||
-      err?.code === 263 ||
-      err?.codeName === 'IllegalOperation' ||
-      err?.codeName === 'OperationNotSupportedInTransaction' ||
-      err?.message?.includes('Transaction numbers are only allowed on a replica set member') ||
-      err?.message?.includes('in multi-document transaction')
-    ) {
+    if (isTransactionFallbackError(err)) {
       return await fn(null);
     }
     throw err;
