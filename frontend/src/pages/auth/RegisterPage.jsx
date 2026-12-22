@@ -80,7 +80,7 @@ export function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+      <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -133,9 +133,10 @@ export function RegisterPage() {
             <label className="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
             <input
               type="email"
+              autoComplete="off"
               {...register('email')}
               className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
-              placeholder="jane@acme.com"
+              placeholder="owner@yourcompany.com"
             />
             {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email.message}</p>}
           </div>
@@ -146,6 +147,7 @@ export function RegisterPage() {
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               {...register('password')}
               className="w-full px-3.5 py-2 pr-10 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
               placeholder="Min 8 chars, upper, lower & number"
@@ -171,6 +173,7 @@ export function RegisterPage() {
           <div className="relative">
             <input
               type={showConfirm ? 'text' : 'password'}
+              autoComplete="new-password"
               {...register('confirmPassword')}
               className="w-full px-3.5 py-2 pr-10 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
               placeholder="Repeat your password"

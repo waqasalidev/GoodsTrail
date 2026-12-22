@@ -40,9 +40,12 @@ import {
 } from '../features/dashboard';
 import { LoadingState, ErrorState, EmptyState } from '../components/ui';
 
-function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor }) {
+function KpiCard({ title, value, subtitle, icon: Icon, iconBg, iconColor, delay = 0 }) {
   return (
-    <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] transition-shadow flex flex-col justify-between min-h-[104px] sm:min-h-[120px]">
+    <div
+      style={{ animationDelay: `${delay}ms` }}
+      className="animate-fade-in-up min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(16,33,63,0.03)] hover:shadow-[0_6px_18px_rgba(16,33,63,0.06)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[104px] sm:min-h-[120px]"
+    >
       <div className="flex items-start gap-2 sm:gap-2.5 min-w-0">
         <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
           <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -297,7 +300,7 @@ export function DashboardPage() {
       </div>
 
       {/* 2 Analytics Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
         {/* Inventory Movement */}
         <div className="lg:col-span-7 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-5 shadow-[0_2px_10px_rgba(16,33,63,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">

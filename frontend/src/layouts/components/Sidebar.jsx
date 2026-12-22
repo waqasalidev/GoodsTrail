@@ -83,11 +83,21 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
   return (
     <div className="flex flex-col h-full bg-[#0B1B31] text-slate-300 border-r border-white/10 overflow-hidden">
       <div
-        className={`h-16 px-3.5 flex items-center border-b border-white/10 shrink-0 ${
-          collapsed ? 'justify-center' : 'justify-between'
+        className={`h-16 flex items-center border-b border-white/10 shrink-0 ${
+          collapsed ? 'px-2 justify-center gap-1' : 'px-3.5 justify-between'
         }`}
       >
-        {!collapsed && (
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={() => dispatch(toggleSidebar())}
+            className="hidden lg:inline-flex items-center justify-center p-1.5 rounded-xl hover:bg-white/10 transition-colors"
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+          >
+            <BrandLogo size="sm" />
+          </button>
+        ) : (
           <div className="flex items-center gap-2 min-w-0 flex-1 pr-1">
             <BrandLogo
               size="md"
@@ -96,14 +106,16 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
             />
           </div>
         )}
-        <button
-          onClick={() => dispatch(toggleSidebar())}
-          className="hidden lg:inline-flex p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-          aria-label="Toggle sidebar"
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-        </button>
+        {!collapsed && (
+          <button
+            onClick={() => dispatch(toggleSidebar())}
+            className="hidden lg:inline-flex p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Toggle sidebar"
+            title="Collapse sidebar"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+        )}
         <button
           onClick={() => dispatch(setMobileSidebarOpen(false))}
           className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -113,9 +125,12 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         </button>
       </div>
 
-      <nav className="flex-1 py-3 px-2.5 space-y-4 overflow-y-auto sidebar-scroll">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
+      <nav className={`flex-1 py-3 overflow-y-auto sidebar-scroll ${collapsed ? 'px-2 space-y-2' : 'px-2.5 space-y-4'}`}>
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <div
+            key={group.label}
+            className={collapsed && groupIdx > 0 ? 'pt-2 border-t border-white/10' : ''}
+          >
             {!collapsed && (
               <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">
                 {group.label}
@@ -130,7 +145,9 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
                     to={item.to}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      `flex items-center rounded-lg text-sm font-medium transition-all ${
+                        collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2'
+                      } ${
                         isActive
                           ? 'bg-gradient-to-r from-[#079FAD] to-[#16B8B0] text-white shadow-sm'
                           : 'text-slate-300 hover:bg-white/8 hover:text-white'
@@ -158,23 +175,31 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
           </div>
         )}
 
-        {!collapsed && user && (
-          <div className="flex items-center gap-2.5 px-2 py-1">
-            <div className="w-8 h-8 rounded-full bg-[#079FAD] text-white text-xs font-bold flex items-center justify-center shrink-0">
+        {user && (
+          <div className={`flex items-center py-1 ${collapsed ? 'justify-center px-0' : 'gap-2.5 px-2'}`}>
+            <div
+              className="w-8 h-8 rounded-full bg-[#079FAD] text-white text-xs font-bold flex items-center justify-center shrink-0"
+              title={collapsed ? `${user.name} (${user.role})` : undefined}
+            >
               {(user.name || 'U').charAt(0).toUpperCase()}
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-white truncate">{user.name}</p>
-              <p className="text-[10px] text-slate-400 capitalize truncate">
-                {(user.role || 'MEMBER').toLowerCase()}
-              </p>
-            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">{user.name}</p>
+                <p className="text-[10px] text-slate-400 capitalize truncate">
+                  {(user.role || 'MEMBER').toLowerCase()}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+          title={collapsed ? 'Logout' : undefined}
+          className={`w-full flex items-center rounded-lg text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-300 transition-colors ${
+            collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2'
+          }`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {!collapsed && <span>Logout</span>}
