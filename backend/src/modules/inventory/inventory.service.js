@@ -23,10 +23,9 @@ export const computeStockStatus = (inv, product) => {
 };
 
 const ensureProductAndWarehouse = async (organizationId, productId, warehouseId, session) => {
-  const [product, warehouse] = await Promise.all([
-    withSession(Product.findOne({ _id: productId, organizationId }), session),
-    withSession(Warehouse.findOne({ _id: warehouseId, organizationId }), session),
-  ]);
+  // Run sequentially: MongoDB forbids concurrent Promise.all operations on the same ClientSession in non-sharded transactions
+  const product = await withSession(Product.findOne({ _id: productId, organizationId }), session);
+  const warehouse = await withSession(Warehouse.findOne({ _id: warehouseId, organizationId }), session);
   if (!product) throw new AppError('Product not found in organization', 404, 'PRODUCT_NOT_FOUND');
   if (!warehouse) throw new AppError('Warehouse not found in organization', 404, 'WAREHOUSE_NOT_FOUND');
   return { product, warehouse };
