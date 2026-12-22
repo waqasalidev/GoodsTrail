@@ -15,13 +15,14 @@ import {
   Info,
 } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
+import { BrandLogo, Select } from '../../components/ui';
 
 const STEPS = [
-  { id: 1, title: 'Business Profile', icon: Building2, optional: false },
-  { id: 2, title: 'Warehouse Setup', icon: WarehouseIcon, optional: false },
-  { id: 3, title: 'First Product', icon: Package, optional: true },
-  { id: 4, title: 'Opening Stock', icon: Boxes, optional: true },
-  { id: 5, title: 'Team Invites', icon: Users, optional: true },
+  { id: 1, title: 'Profile', icon: Building2, optional: false },
+  { id: 2, title: 'Warehouse', icon: WarehouseIcon, optional: false },
+  { id: 3, title: 'Product', icon: Package, optional: true },
+  { id: 4, title: 'Stock', icon: Boxes, optional: true },
+  { id: 5, title: 'Team', icon: Users, optional: true },
   { id: 6, title: 'Storefront', icon: Store, optional: false },
 ];
 
@@ -345,35 +346,38 @@ export function OnboardingPage() {
 
   if (loadingInit) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl h-80 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+      <div className="min-h-[100dvh] bg-[#F3F7FC] dark:bg-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-3xl h-80 bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold text-teal-600 uppercase tracking-wider">
-              GoodsTrail Workspace Onboarding
-            </p>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Set up {biz.name || user?.organization?.name || 'your business'}
-            </h1>
+    <div className="min-h-[100dvh] bg-[#F3F7FC] dark:bg-slate-950 py-6 sm:py-8 px-3 sm:px-4">
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo size="md" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#079FAD] uppercase tracking-wider">
+                GoodsTrail Workspace Onboarding
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#10213F] dark:text-slate-100 tracking-tight truncate">
+                Set up {biz.name || user?.organization?.name || 'your business'}
+              </h1>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
-            className="text-xs font-medium text-slate-500 hover:text-slate-800 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-800 text-xs font-medium text-[#64748B] dark:text-slate-300 hover:text-[#10213F] dark:hover:text-white self-start sm:self-auto shrink-0 transition-colors"
           >
             Exit to Dashboard
           </button>
         </div>
 
         {/* 6-Step Progress Indicator */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {STEPS.map((s) => {
             const Icon = s.icon;
             const isActive = step === s.id;
@@ -383,72 +387,72 @@ export function OnboardingPage() {
                 key={s.id}
                 type="button"
                 onClick={() => setStep(s.id)}
-                className={`p-2.5 rounded-xl border text-left transition-colors ${
+                className={`p-3 rounded-xl border text-left transition-all ${
                   isActive
-                    ? 'bg-navy-900 text-white border-navy-900'
+                    ? 'bg-[#0B1B31] text-white border-[#0B1B31] dark:bg-[#079FAD] dark:border-[#079FAD] shadow-sm'
                     : isDone
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-white text-slate-600 border-slate-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-white dark:bg-slate-900 text-[#64748B] dark:text-slate-300 border-[#E5EDF5] dark:border-slate-800 hover:border-[#079FAD]/50'
                 }`}
               >
-                <div className="flex items-center justify-between mb-1">
-                  <Icon className="w-4 h-4" />
-                  {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                <div className="flex items-center justify-between mb-1.5">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                 </div>
-                <p className="text-[11px] font-semibold truncate">{s.id}. {s.title}</p>
+                <p className="text-xs font-semibold leading-tight">{s.id}. {s.title}</p>
               </button>
             );
           })}
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-sm">
             {error}
           </div>
         )}
         {notice && (
-          <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-sm">
+          <div className="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 text-sm">
             {notice}
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5EDF5] dark:border-slate-800 shadow-sm p-5 sm:p-7">
           {/* STEP 1: Business Profile */}
           {step === 1 && (
             <form onSubmit={handleStep1} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 1: Business Profile</h2>
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 1: Business Profile</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-                  <input required value={biz.name} onChange={(e) => setBiz({ ...biz, name: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Name</label>
+                  <input required value={biz.name} onChange={(e) => setBiz({ ...biz, name: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
-                  <input value={biz.industry} onChange={(e) => setBiz({ ...biz, industry: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Type</label>
+                  <input value={biz.industry} onChange={(e) => setBiz({ ...biz, industry: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Email</label>
-                  <input type="email" value={biz.email} onChange={(e) => setBiz({ ...biz, email: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Email</label>
+                  <input type="email" value={biz.email} onChange={(e) => setBiz({ ...biz, email: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Phone</label>
-                  <input value={biz.phone} onChange={(e) => setBiz({ ...biz, phone: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Phone</label>
+                  <input value={biz.phone} onChange={(e) => setBiz({ ...biz, phone: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Address</label>
-                  <input value={biz.line1} onChange={(e) => setBiz({ ...biz, line1: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="Street address" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Address</label>
+                  <input value={biz.line1} onChange={(e) => setBiz({ ...biz, line1: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="Street address" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
-                  <input value={biz.city} onChange={(e) => setBiz({ ...biz, city: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">City</label>
+                  <input value={biz.city} onChange={(e) => setBiz({ ...biz, city: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
-                  <input value={biz.country} onChange={(e) => setBiz({ ...biz, country: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
+                  <input value={biz.country} onChange={(e) => setBiz({ ...biz, country: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Logo URL (Optional)</label>
-                  <input value={biz.logoUrl} onChange={(e) => setBiz({ ...biz, logoUrl: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="https://..." />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Business Logo URL (Optional)</label>
+                  <input value={biz.logoUrl} onChange={(e) => setBiz({ ...biz, logoUrl: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="https://..." />
                 </div>
               </div>
               <div className="flex justify-end pt-3">
@@ -463,31 +467,31 @@ export function OnboardingPage() {
           {/* STEP 2: Warehouse Setup */}
           {step === 2 && (
             <form onSubmit={handleStep2} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 2: First Warehouse Setup</h2>
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 2: First Warehouse Setup</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse Name</label>
-                  <input required value={wh.name} onChange={(e) => setWh({ ...wh, name: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Warehouse Name</label>
+                  <input required value={wh.name} onChange={(e) => setWh({ ...wh, name: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse Code</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Warehouse Code</label>
                   <input required value={wh.code} onChange={(e) => setWh({ ...wh, code: e.target.value.toUpperCase() })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono uppercase" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
-                  <input value={wh.line1} onChange={(e) => setWh({ ...wh, line1: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Address</label>
+                  <input value={wh.line1} onChange={(e) => setWh({ ...wh, line1: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
-                  <input value={wh.city} onChange={(e) => setWh({ ...wh, city: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">City</label>
+                  <input value={wh.city} onChange={(e) => setWh({ ...wh, city: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Contact Person</label>
-                  <input value={wh.contactPerson} onChange={(e) => setWh({ ...wh, contactPerson: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Contact Person</label>
+                  <input value={wh.contactPerson} onChange={(e) => setWh({ ...wh, contactPerson: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
-                  <input value={wh.phone} onChange={(e) => setWh({ ...wh, phone: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Contact Phone</label>
+                  <input value={wh.phone} onChange={(e) => setWh({ ...wh, phone: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -509,55 +513,55 @@ export function OnboardingPage() {
           {/* STEP 3: Product Setup */}
           {step === 3 && (
             <form onSubmit={handleStep3} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 3: Add Your First Product (Optional)</h2>
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 3: Add Your First Product (Optional)</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Product Name</label>
-                  <input required value={prod.name} onChange={(e) => setProd({ ...prod, name: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="e.g. Surgical Mask Box" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product Name</label>
+                  <input required value={prod.name} onChange={(e) => setProd({ ...prod, name: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="e.g. Surgical Mask Box" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">SKU (Auto-generated if blank)</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">SKU (Auto-generated if blank)</label>
                   <input value={prod.sku} onChange={(e) => setProd({ ...prod, sku: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Barcode</label>
-                  <input value={prod.barcode} onChange={(e) => setProd({ ...prod, barcode: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Barcode</label>
+                  <input value={prod.barcode} onChange={(e) => setProd({ ...prod, barcode: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
-                  <input value={prod.brand} onChange={(e) => setProd({ ...prod, brand: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Brand</label>
+                  <input value={prod.brand} onChange={(e) => setProd({ ...prod, brand: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-                  <input value={prod.category} onChange={(e) => setProd({ ...prod, category: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                  <input value={prod.category} onChange={(e) => setProd({ ...prod, category: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Unit of Measure</label>
-                  <input value={prod.unitOfMeasure} onChange={(e) => setProd({ ...prod, unitOfMeasure: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="UNIT, BOX, KG" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Unit of Measure</label>
+                  <input value={prod.unitOfMeasure} onChange={(e) => setProd({ ...prod, unitOfMeasure: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="UNIT, BOX, KG" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Cost Price</label>
-                  <input type="number" min={0} step="0.01" value={prod.unitCost} onChange={(e) => setProd({ ...prod, unitCost: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cost Price</label>
+                  <input type="number" min={0} step="0.01" value={prod.unitCost} onChange={(e) => setProd({ ...prod, unitCost: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Selling Price</label>
-                  <input type="number" min={0} step="0.01" value={prod.sellingPrice} onChange={(e) => setProd({ ...prod, sellingPrice: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Selling Price</label>
+                  <input type="number" min={0} step="0.01" value={prod.sellingPrice} onChange={(e) => setProd({ ...prod, sellingPrice: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Reorder Level</label>
-                  <input type="number" min={0} value={prod.reorderLevel} onChange={(e) => setProd({ ...prod, reorderLevel: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Reorder Level</label>
+                  <input type="number" min={0} value={prod.reorderLevel} onChange={(e) => setProd({ ...prod, reorderLevel: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Maximum Stock</label>
-                  <input type="number" min={0} value={prod.maxStockLevel} onChange={(e) => setProd({ ...prod, maxStockLevel: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Maximum Stock</label>
+                  <input type="number" min={0} value={prod.maxStockLevel} onChange={(e) => setProd({ ...prod, maxStockLevel: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Product Image URL</label>
-                  <input value={prod.imageUrl} onChange={(e) => setProd({ ...prod, imageUrl: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="https://..." />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product Image URL</label>
+                  <input value={prod.imageUrl} onChange={(e) => setProd({ ...prod, imageUrl: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="https://..." />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
-                  <textarea rows={2} value={prod.description} onChange={(e) => setProd({ ...prod, description: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                  <textarea rows={2} value={prod.description} onChange={(e) => setProd({ ...prod, description: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
@@ -580,7 +584,7 @@ export function OnboardingPage() {
           {/* STEP 4: Opening Stock */}
           {step === 4 && (
             <form onSubmit={handleStep4} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 4: Opening Stock (Optional)</h2>
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 4: Opening Stock (Optional)</h2>
               {products.length === 0 ? (
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-600">
                   No products added yet. You can skip this step and add opening stock later.
@@ -588,36 +592,46 @@ export function OnboardingPage() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Product</label>
-                    <select required value={stock.productId} onChange={(e) => setStock({ ...stock, productId: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm bg-white">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product</label>
+                    <Select
+                      aria-label="Opening stock product"
+                      required
+                      value={stock.productId}
+                      onChange={(e) => setStock({ ...stock, productId: e.target.value })}
+                    >
                       {products.map((p) => (
                         <option key={p._id} value={p._id}>{p.name} ({p.sku})</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse</label>
-                    <select required value={stock.warehouseId} onChange={(e) => setStock({ ...stock, warehouseId: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm bg-white">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Warehouse</label>
+                    <Select
+                      aria-label="Opening stock warehouse"
+                      required
+                      value={stock.warehouseId}
+                      onChange={(e) => setStock({ ...stock, warehouseId: e.target.value })}
+                    >
                       {warehouses.map((w) => (
                         <option key={w._id} value={w._id}>{w.name} ({w.code})</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Opening Quantity</label>
-                    <input type="number" required min={1} value={stock.quantity} onChange={(e) => setStock({ ...stock, quantity: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Opening Quantity</label>
+                    <input type="number" required min={1} value={stock.quantity} onChange={(e) => setStock({ ...stock, quantity: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Unit Cost</label>
-                    <input type="number" min={0} step="0.01" value={stock.unitCost} onChange={(e) => setStock({ ...stock, unitCost: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Unit Cost</label>
+                    <input type="number" min={0} step="0.01" value={stock.unitCost} onChange={(e) => setStock({ ...stock, unitCost: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Batch Number (Optional)</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Batch Number (Optional)</label>
                     <input value={stock.batchNumber} onChange={(e) => setStock({ ...stock, batchNumber: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono" placeholder="Auto if blank" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Expiry Date (Optional)</label>
-                    <input type="date" value={stock.expiryDate} onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expiry Date (Optional)</label>
+                    <input type="date" value={stock.expiryDate} onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
                   </div>
                 </div>
               )}
@@ -643,7 +657,7 @@ export function OnboardingPage() {
           {/* STEP 5: Employee Setup */}
           {step === 5 && (
             <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 5: Invite Team Members (Optional)</h2>
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 5: Invite Team Members (Optional)</h2>
               <form onSubmit={handleSendInvite} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   placeholder="Employee Name"
@@ -660,14 +674,20 @@ export function OnboardingPage() {
                   className="px-3.5 py-2 border border-slate-200 rounded-lg text-sm"
                 />
                 <div className="flex gap-2">
-                  <select value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })} className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
-                    <option value="ADMIN">Admin</option>
-                    <option value="MANAGER">Manager</option>
-                    <option value="WAREHOUSE_MANAGER">Warehouse Manager</option>
-                    <option value="EMPLOYEE">Employee</option>
-                    <option value="VIEWER">Viewer</option>
-                  </select>
-                  <button type="submit" disabled={saving} className="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-500">
+                  <div className="flex-1 min-w-0">
+                    <Select
+                      aria-label="Invite role"
+                      value={invite.role}
+                      onChange={(e) => setInvite({ ...invite, role: e.target.value })}
+                    >
+                      <option value="ADMIN">Admin</option>
+                      <option value="MANAGER">Manager</option>
+                      <option value="WAREHOUSE_MANAGER">Warehouse Manager</option>
+                      <option value="EMPLOYEE">Employee</option>
+                      <option value="VIEWER">Viewer</option>
+                    </Select>
+                  </div>
+                  <button type="submit" disabled={saving} className="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-500 shrink-0">
                     Invite
                   </button>
                 </div>
@@ -701,11 +721,11 @@ export function OnboardingPage() {
           {/* STEP 6: Storefront Setup */}
           {step === 6 && (
             <form onSubmit={handleStep6Finish} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Step 6: Public Storefront Preferences</h2>
-              <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-start gap-2">
+              <h2 className="text-lg font-bold text-[#10213F] dark:text-slate-100">Step 6: Public Storefront Preferences</h2>
+              <div className="p-3.5 bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 rounded-xl text-xs flex items-start gap-2">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  Public storefront activation (`/store/{orgSlug}`) will become available once the public catalog API and security controls are enabled in a later phase. Your preferences are saved safely now.
+                  Enable your public storefront at <code className="font-mono font-semibold">/store/{orgSlug}</code> to showcase published, active products to customers.
                 </span>
               </div>
               <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -713,12 +733,12 @@ export function OnboardingPage() {
                 Enable Public Storefront Catalog (when released)
               </label>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Storefront Headline</label>
-                <input value={storefront.headline} onChange={(e) => setStorefront({ ...storefront, headline: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" placeholder="Quality Wholesale Supplies" />
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Storefront Headline</label>
+                <input value={storefront.headline} onChange={(e) => setStorefront({ ...storefront, headline: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" placeholder="Quality Wholesale Supplies" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Storefront Description</label>
-                <textarea rows={2} value={storefront.description} onChange={(e) => setStorefront({ ...storefront, description: e.target.value })} className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm" />
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Storefront Description</label>
+                <textarea rows={2} value={storefront.description} onChange={(e) => setStorefront({ ...storefront, description: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={storefront.defaultProductVisibility} onChange={(e) => setStorefront({ ...storefront, defaultProductVisibility: e.target.checked })} />
