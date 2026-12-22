@@ -695,10 +695,10 @@ export function ProductsPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <FormField label="Cost ($)">
+                <FormField label={`Cost (${currency})`}>
                   <Input type="number" step="0.01" min={0} value={form.unitCost} onChange={(e) => setForm({ ...form, unitCost: e.target.value })} />
                 </FormField>
-                <FormField label="Price ($)">
+                <FormField label={`Price (${currency})`}>
                   <Input type="number" step="0.01" min={0} value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} />
                 </FormField>
                 <FormField label="Reorder Lvl">
