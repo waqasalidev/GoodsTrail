@@ -13,6 +13,7 @@ import {
   Badge,
   Button,
   Input,
+  DatePicker,
   Select,
   FormField,
 } from '../components/ui';
@@ -265,12 +266,22 @@ export function BatchesPage() {
               <Input type="number" min={1} required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
             </FormField>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Manufacturing Date">
-              <Input type="date" value={form.manufacturingDate} onChange={(e) => setForm({ ...form, manufacturingDate: e.target.value })} />
+              <DatePicker
+                presets="manufacturing"
+                placeholder="Select mfg date..."
+                value={form.manufacturingDate}
+                onChange={(e) => setForm({ ...form, manufacturingDate: e.target.value })}
+              />
             </FormField>
             <FormField label="Expiry Date">
-              <Input type="date" value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} />
+              <DatePicker
+                presets="expiry"
+                placeholder="Select expiry date..."
+                value={form.expiryDate}
+                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
+              />
             </FormField>
           </div>
           <div className="pt-2 flex justify-end gap-2">

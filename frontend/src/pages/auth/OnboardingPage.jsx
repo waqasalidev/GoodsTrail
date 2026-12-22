@@ -15,7 +15,7 @@ import {
   Info,
 } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
-import { BrandLogo, Select } from '../../components/ui';
+import { BrandLogo, Select, DatePicker } from '../../components/ui';
 import { getCurrencyForCountry } from '../../utils/formatters';
 
 const STEPS = [
@@ -634,7 +634,12 @@ export function OnboardingPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expiry Date (Optional)</label>
-                    <input type="date" value={stock.expiryDate} onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })} className="w-full px-3.5 py-2 border border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-[#10213F] dark:text-slate-100" />
+                    <DatePicker
+                      presets="expiry"
+                      placeholder="Select expiry date..."
+                      value={stock.expiryDate}
+                      onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })}
+                    />
                   </div>
                 </div>
               )}

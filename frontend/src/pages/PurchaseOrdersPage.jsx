@@ -11,6 +11,7 @@ import {
   Badge,
   Button,
   Input,
+  DatePicker,
   Select,
   FormField,
 } from '../components/ui';
@@ -225,7 +226,14 @@ export function PurchaseOrdersPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Batch # (auto)"><Input value={form.batchNumber} onChange={(e) => setForm({ ...form, batchNumber: e.target.value })} className="uppercase font-mono" /></FormField>
-            <FormField label="Expiry Date"><Input type="date" value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} /></FormField>
+            <FormField label="Expiry Date">
+              <DatePicker
+                presets="expiry"
+                placeholder="Select expiry..."
+                value={form.expiryDate}
+                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
+              />
+            </FormField>
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>

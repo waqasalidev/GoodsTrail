@@ -18,6 +18,7 @@ import { useOrgCurrency } from '../hooks/useOrgCurrency';
 import { addToast } from '../store/uiSlice';
 import {
   DataTable,
+  DatePicker,
   Modal,
   Badge,
   Button,
@@ -496,7 +497,12 @@ export function InventoryPage() {
               <Input value={recForm.batchNumber} onChange={(e) => setRecForm({ ...recForm, batchNumber: e.target.value })} className="uppercase font-mono" />
             </FormField>
             <FormField label="Expiry Date">
-              <Input type="date" value={recForm.expiryDate} onChange={(e) => setRecForm({ ...recForm, expiryDate: e.target.value })} />
+              <DatePicker
+                presets="expiry"
+                placeholder="Select expiry..."
+                value={recForm.expiryDate}
+                onChange={(e) => setRecForm({ ...recForm, expiryDate: e.target.value })}
+              />
             </FormField>
           </div>
           <div className="pt-2 flex justify-end gap-2">
