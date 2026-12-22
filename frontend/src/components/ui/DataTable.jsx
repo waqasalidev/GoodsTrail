@@ -65,7 +65,7 @@ export function DataTable({
                 <th
                   key={col.key}
                   onClick={() => col.sortable !== false && col.key !== 'actions' && handleSort(col.key)}
-                  className={`px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none ${
+                  className={`px-3.5 sm:px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none whitespace-nowrap ${
                     col.sortable !== false && col.key !== 'actions' ? 'cursor-pointer hover:text-slate-800 dark:hover:text-slate-200' : ''
                   }`}
                 >
@@ -109,7 +109,7 @@ export function DataTable({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className="px-5 py-3.5 text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                      className="px-3.5 sm:px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap"
                     >
                       {col.render ? col.render(row) : row[col.key]}
                     </td>

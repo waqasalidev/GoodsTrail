@@ -43,7 +43,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F3F7FC] dark:bg-slate-950 text-[#10213F] dark:text-slate-100">
+    <div className="min-h-[100dvh] flex bg-[#F3F7FC] dark:bg-slate-950 text-[#10213F] dark:text-slate-100 overflow-x-clip">
       <Sidebar user={user} onLogout={handleLogout} />
       <div className="flex-1 flex flex-col min-w-0">
         <Header user={user} onLogout={handleLogout} />

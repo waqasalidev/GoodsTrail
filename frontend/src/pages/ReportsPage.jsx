@@ -171,7 +171,7 @@ export function ReportsPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
             Refresh
@@ -180,7 +180,7 @@ export function ReportsPage() {
             type="button"
             onClick={() => handleExport('csv')}
             disabled={Boolean(exporting)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-800 text-sm font-medium rounded-lg hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 border border-[#E5EDF5] dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
             {exporting === 'csv' ? 'Exporting CSV...' : 'Export CSV'}
@@ -213,8 +213,8 @@ export function ReportsPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               activeTab === tab.id
-                ? 'bg-navy-900 text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-navy-900 text-white dark:bg-[#079FAD]'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-[#E5EDF5] dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
             {tab.label}
@@ -223,7 +223,7 @@ export function ReportsPage() {
       </div>
 
       {/* Filter Panel */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
             <Filter className="w-3.5 h-3.5" />
@@ -245,7 +245,7 @@ export function ReportsPage() {
             <select
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
+              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]"
             >
               <option value="">All Warehouses</option>
               {(warehousesData || []).map((w) => (
@@ -316,11 +316,11 @@ export function ReportsPage() {
           {summaryCards.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {summaryCards.map(([key, val]) => (
-                <div key={key} className="bg-white rounded-xl border border-slate-200 p-4">
+                <div key={key} className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-4">
                   <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
                     {formatLabel(key)}
                   </p>
-                  <p className="mt-1.5 text-xl font-bold text-slate-900 truncate" title={String(val)}>
+                  <p className="mt-1.5 text-xl font-bold text-slate-900 dark:text-slate-100 truncate tabular-nums" title={String(val)}>
                     {formatCell(key, val)}
                   </p>
                 </div>
@@ -330,10 +330,10 @@ export function ReportsPage() {
 
           {/* Chart */}
           {chartConfig && chartConfig.data.length > 0 && (
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-5">
               <div className="flex items-center gap-2 mb-4">
                 <BarChart3 className="w-4 h-4 text-teal-600" />
-                <h2 className="text-sm font-semibold text-slate-800">
+                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   Top Records by {chartConfig.valueLabel}
                 </h2>
               </div>
@@ -352,9 +352,9 @@ export function ReportsPage() {
           )}
 
           {/* Data Table */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5EDF5] dark:border-slate-800 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {REPORT_TABS.find((t) => t.id === activeTab)?.label} Records
               </h2>
               <span className="text-xs text-slate-500">{items.length} rows shown</span>
@@ -366,7 +366,7 @@ export function ReportsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500 uppercase">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-[#E5EDF5] dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 uppercase">
                     <tr>
                       {columns.map((col) => (
                         <th key={col} className="px-4 py-2.5 whitespace-nowrap font-semibold">
@@ -375,11 +375,11 @@ export function ReportsPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {items.map((row, idx) => (
-                      <tr key={row._id || idx} className="hover:bg-slate-50/60">
+                      <tr key={row._id || idx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                         {columns.map((col) => (
-                          <td key={col} className="px-4 py-2.5 whitespace-nowrap text-slate-700">
+                          <td key={col} className="px-4 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200">
                             {formatCell(col, row[col])}
                           </td>
                         ))}

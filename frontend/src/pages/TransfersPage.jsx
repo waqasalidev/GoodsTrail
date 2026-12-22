@@ -117,15 +117,15 @@ export function TransfersPage() {
         <form onSubmit={handleCreate} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Source Warehouse</label>
-              <select required value={form.sourceWarehouseId} onChange={(e) => setForm({ ...form, sourceWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Source Warehouse</label>
+              <select required value={form.sourceWarehouseId} onChange={(e) => setForm({ ...form, sourceWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
                 <option value="">Select source...</option>
                 {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name} ({w.code})</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Destination Warehouse</label>
-              <select required value={form.destinationWarehouseId} onChange={(e) => setForm({ ...form, destinationWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Destination Warehouse</label>
+              <select required value={form.destinationWarehouseId} onChange={(e) => setForm({ ...form, destinationWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
                 <option value="">Select destination...</option>
                 {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name} ({w.code})</option>)}
               </select>
@@ -133,15 +133,15 @@ export function TransfersPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Product</label>
-              <select required value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product</label>
+              <select required value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
                 <option value="">Select product...</option>
                 {products.map((p) => <option key={p._id} value={p._id}>{p.name} ({p.sku})</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
-              <input type="number" min={1} required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Quantity</label>
+              <input type="number" min={1} required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" />
             </div>
           </div>
           <div className="pt-2 flex justify-end gap-2">
