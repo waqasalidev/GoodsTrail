@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
 import { AuthShell } from '../../components/auth/AuthShell';
@@ -88,10 +88,17 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 text-white text-sm font-semibold rounded-xl hover:from-teal-700 hover:to-teal-600 hover:-translate-y-0.5 active:translate-y-0 shadow-sm hover:shadow-md disabled:opacity-50 transition-all duration-200 inline-flex items-center justify-center gap-2"
+          className={`group relative overflow-hidden w-full py-2.5 px-4 bg-gradient-to-r from-navy-900 to-navy-800 text-white text-sm font-semibold rounded-xl hover:from-teal-700 hover:to-teal-600 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] active:ring-4 active:ring-teal-500/25 shadow-sm hover:shadow-md disabled:opacity-80 transition-all duration-200 inline-flex items-center justify-center gap-2 ${
+            isSubmitting ? 'ring-4 ring-teal-500/25 from-teal-700 to-teal-600' : ''
+          }`}
         >
-          <span>{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
-          <ArrowRight className="w-4 h-4" />
+          <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          <span className="relative">{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
+          {isSubmitting ? (
+            <Loader2 className="relative w-4 h-4 animate-spin" />
+          ) : (
+            <ArrowRight className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          )}
         </button>
       </form>
 
