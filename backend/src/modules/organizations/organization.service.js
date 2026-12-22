@@ -10,6 +10,7 @@ import { AppError } from '../../utils/AppError.js';
 import { DEFAULT_ROLE_PERMISSIONS, ROLES } from '../../utils/permissions.js';
 import { recordAudit } from '../auditLogs/auditLog.service.js';
 import { sendEmail } from '../../utils/email.js';
+import { getCurrencyForCountry } from '../../utils/countryCurrency.js';
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
@@ -56,12 +57,15 @@ export const createOrganizationForUser = async (userId, payload) => {
     slug = `${baseSlug}-${suffix++}`;
   }
 
+  const countryCurrency = getCurrencyForCountry(payload.address?.country || payload.country);
   const org = await Organization.create({
     name: payload.name,
     slug,
     industry: payload.industry || 'Supply Chain & Logistics',
     email: payload.email || undefined,
     phone: payload.phone || undefined,
+    ...(payload.address ? { address: payload.address } : {}),
+    ...(countryCurrency ? { settings: { currency: countryCurrency } } : {}),
     ownerId: userId,
   });
 
@@ -115,6 +119,10 @@ export const updateOrganization = async (organizationId, payload, userId) => {
     for (const [k, v] of Object.entries(payload.settings)) {
       update[`settings.${k}`] = v;
     }
+  }
+  const mappedCurrency = getCurrencyForCountry(payload.address?.country);
+  if (mappedCurrency && (!payload.settings?.currency || payload.settings.currency === 'USD')) {
+    update['settings.currency'] = mappedCurrency;
   }
 
   const org = await Organization.findByIdAndUpdate(
