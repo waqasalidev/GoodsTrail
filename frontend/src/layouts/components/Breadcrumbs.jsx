@@ -11,7 +11,7 @@ export function Breadcrumbs() {
   const segments = location.pathname.split('/').filter(Boolean);
 
   return (
-    <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm min-w-0 max-w-full overflow-hidden">
+    <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm w-full min-w-0 overflow-hidden">
       <Link
         to="/dashboard"
         className="font-semibold text-slate-800 dark:text-slate-100 hover:text-teal-600 transition-colors shrink-0"
