@@ -25,10 +25,10 @@ export function Header({ user, onLogout }) {
         <div className="lg:hidden shrink-0">
           <BrandLogo size="sm" />
         </div>
-        <div className="min-w-0 max-w-[140px] sm:max-w-none">
+        <div className="shrink-0">
           <OrgSwitcher />
         </div>
-        <div className="hidden xl:flex min-w-0">
+        <div className="hidden xl:flex min-w-0 flex-1 overflow-hidden">
           <Breadcrumbs />
         </div>
       </div>
