@@ -18,6 +18,8 @@ import {
   BarChart3,
   ShieldCheck,
   Settings,
+  Store,
+  ExternalLink,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -79,6 +81,8 @@ const NAV_GROUPS = [
 
 function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
   const dispatch = useDispatch();
+  const orgFromStore = useSelector((s) => s.auth.organization);
+  const orgSlug = orgFromStore?.slug || user?.organization?.slug;
 
   return (
     <div className="flex flex-col h-full bg-[#0B1B31] text-slate-300 border-r border-white/10 overflow-hidden">
@@ -163,6 +167,32 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
             </div>
           </div>
         ))}
+
+        {orgSlug && (
+          <div className={collapsed ? 'pt-2 border-t border-white/10' : ''}>
+            {!collapsed && (
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">
+                Public Channel
+              </p>
+            )}
+            <a
+              href={`/store/${orgSlug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onNavigate}
+              title={collapsed ? 'Open Storefront' : undefined}
+              className={`flex items-center rounded-lg text-sm font-medium text-teal-300 hover:bg-white/8 hover:text-white transition-all ${
+                collapsed ? 'justify-center px-0 py-2.5' : 'justify-between gap-2 px-3 py-2'
+              }`}
+            >
+              <span className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3 min-w-0'}`}>
+                <Store className="w-4 h-4 shrink-0" />
+                {!collapsed && <span className="truncate">Storefront</span>}
+              </span>
+              {!collapsed && <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />}
+            </a>
+          </div>
+        )}
       </nav>
 
       <div className="p-3 border-t border-white/10 shrink-0 space-y-2.5">
