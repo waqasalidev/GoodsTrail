@@ -13,11 +13,14 @@ export const runWithTransaction = async (fn) => {
     });
     return result;
   } catch (err) {
-    // Standalone MongoDB throws code 20 (IllegalOperation) for transactions
+    // Standalone MongoDB or restricted cluster tiers throw code 20 / 263 for multi-doc transactions
     if (
       err?.code === 20 ||
+      err?.code === 263 ||
       err?.codeName === 'IllegalOperation' ||
-      err?.message?.includes('Transaction numbers are only allowed on a replica set member')
+      err?.codeName === 'OperationNotSupportedInTransaction' ||
+      err?.message?.includes('Transaction numbers are only allowed on a replica set member') ||
+      err?.message?.includes('in multi-document transaction')
     ) {
       return await fn(null);
     }

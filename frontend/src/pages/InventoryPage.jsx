@@ -57,6 +57,7 @@ export function InventoryPage() {
   const [page, setPage] = useState(1);
 
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [receiving, setReceiving] = useState(false);
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
 
@@ -145,6 +146,8 @@ export function InventoryPage() {
 
   const handleReceive = async (e) => {
     e.preventDefault();
+    if (receiving) return;
+    setReceiving(true);
     try {
       await api.post('/inventory/receive', {
         ...recForm,
@@ -158,6 +161,8 @@ export function InventoryPage() {
       invalidateAll();
     } catch (err) {
       dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    } finally {
+      setReceiving(false);
     }
   };
 
@@ -496,7 +501,9 @@ export function InventoryPage() {
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setReceiveOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="accent">Confirm Receive</Button>
+            <Button type="submit" variant="accent" disabled={receiving}>
+              {receiving ? 'Receiving...' : 'Confirm Receive'}
+            </Button>
           </div>
         </form>
       </Modal>
