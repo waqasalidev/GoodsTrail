@@ -132,6 +132,25 @@ export const getCurrencyForCountry = (country) => {
   return COUNTRY_CURRENCY_MAP[key] || null;
 };
 
+const ALIAS_KEYS = new Set(['usa', 'us', 'uk', 'gb', 'uae', 'ksa', 'europe', 'czechia', 'turkiye', 'russian federation', 'united states of america', 'great britain', 'england']);
+
+export const COUNTRY_OPTIONS = Array.from(
+  new Set(
+    Object.keys(COUNTRY_CURRENCY_MAP)
+      .filter((k) => k.length > 2 && !ALIAS_KEYS.has(k))
+      .map((k) =>
+        k
+          .split(' ')
+          .map((w) => (w === 'and' || w === 'of' || w === 'the' ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+          .join(' ')
+      )
+  )
+).sort((a, b) => a.localeCompare(b));
+
+export const CURRENCY_OPTIONS = Array.from(new Set(Object.values(COUNTRY_CURRENCY_MAP))).sort((a, b) =>
+  a.localeCompare(b)
+);
+
 export const formatCurrency = (amount, currency = 'USD') => {
   const code = String(currency || 'USD').toUpperCase();
   const locale = code === 'PKR' ? 'en-PK' : code === 'INR' ? 'en-IN' : 'en-US';

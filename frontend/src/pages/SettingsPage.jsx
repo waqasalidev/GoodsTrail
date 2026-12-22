@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Sliders, Plug, Paperclip, Store, CheckCircle2, AlertTriangle, Send, ExternalLink } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { addToast } from '../store/uiSlice';
-import { getCurrencyForCountry } from '../utils/formatters';
+import { getCurrencyForCountry, COUNTRY_OPTIONS, CURRENCY_OPTIONS } from '../utils/formatters';
+import { Select } from '../components/ui';
 import { FileAttachmentsPanel } from '../components/FileAttachmentsPanel';
 
 const TABS = [
@@ -217,7 +218,7 @@ export function SettingsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
-                <input
+                <Select
                   disabled={!canEditOrg}
                   value={org.address?.country || ''}
                   onChange={(e) => {
@@ -231,19 +232,30 @@ export function SettingsPage() {
                         : {}),
                     });
                   }}
-                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:bg-slate-50 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-300"
-                />
+                >
+                  <option value="">Select country...</option>
+                  {org.address?.country &&
+                    !COUNTRY_OPTIONS.some((c) => c.toLowerCase() === org.address.country.toLowerCase()) && (
+                      <option value={org.address.country}>{org.address.country}</option>
+                    )}
+                  {COUNTRY_OPTIONS.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </Select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Currency</label>
-                <input
+                <Select
                   disabled={!canEditOrg}
-                  value={org.settings?.currency || 'USD'}
+                  value={(org.settings?.currency || 'USD').toUpperCase()}
                   onChange={(e) =>
                     setOrg({ ...org, settings: { ...(org.settings || {}), currency: e.target.value } })
                   }
-                  className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:bg-slate-50 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-300"
-                />
+                >
+                  {CURRENCY_OPTIONS.map((code) => (
+                    <option key={code} value={code}>{code}</option>
+                  ))}
+                </Select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Timezone</label>
