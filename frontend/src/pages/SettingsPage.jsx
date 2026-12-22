@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Sliders, Plug, Paperclip, Store, CheckCircle2, AlertTriangle, Send, ExternalLink } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { addToast } from '../store/uiSlice';
+import { getCurrencyForCountry } from '../utils/formatters';
 import { FileAttachmentsPanel } from '../components/FileAttachmentsPanel';
 
 const TABS = [
@@ -15,6 +17,7 @@ const TABS = [
 
 export function SettingsPage() {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const user = useSelector((s) => s.auth.user);
   const canEditOrg = ['OWNER', 'ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 
@@ -58,6 +61,7 @@ export function SettingsPage() {
         settings: org.settings || {},
       });
       setOrg(data.data);
+      queryClient.invalidateQueries({ queryKey: ['org-current'] });
       dispatch(addToast({ type: 'success', message: 'Organization settings saved' }));
     } catch (err) {
       dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
@@ -216,9 +220,17 @@ export function SettingsPage() {
                 <input
                   disabled={!canEditOrg}
                   value={org.address?.country || ''}
-                  onChange={(e) =>
-                    setOrg({ ...org, address: { ...(org.address || {}), country: e.target.value } })
-                  }
+                  onChange={(e) => {
+                    const nextCountry = e.target.value;
+                    const mappedCurrency = getCurrencyForCountry(nextCountry);
+                    setOrg({
+                      ...org,
+                      address: { ...(org.address || {}), country: nextCountry },
+                      ...(mappedCurrency
+                        ? { settings: { ...(org.settings || {}), currency: mappedCurrency } }
+                        : {}),
+                    });
+                  }}
                   className="w-full px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:bg-slate-50 dark:disabled:bg-slate-800/70 dark:disabled:text-slate-300"
                 />
               </div>

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useAuth } from './useAuth';
+import { getCurrencyForCountry } from '../utils/formatters';
 
 export const useOrgCurrency = () => {
   const { isAuthenticated } = useAuth();
@@ -11,5 +12,8 @@ export const useOrgCurrency = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  return data?.settings?.currency || 'USD';
+  const configured = data?.settings?.currency;
+  const countryCurrency = getCurrencyForCountry(data?.address?.country);
+  if (configured && configured !== 'USD') return configured;
+  return countryCurrency || configured || 'USD';
 };

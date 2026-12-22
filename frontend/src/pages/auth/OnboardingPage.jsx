@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { BrandLogo, Select } from '../../components/ui';
+import { getCurrencyForCountry } from '../../utils/formatters';
 
 const STEPS = [
   { id: 1, title: 'Profile', icon: Building2, optional: false },
@@ -175,6 +176,7 @@ export function OnboardingPage() {
     setError('');
     setNotice('');
     try {
+      const mappedCurrency = getCurrencyForCountry(biz.country);
       await api.patch('/organizations/current', {
         name: biz.name,
         industry: biz.industry,
@@ -182,6 +184,7 @@ export function OnboardingPage() {
         phone: biz.phone,
         logoUrl: biz.logoUrl,
         address: { line1: biz.line1, city: biz.city, country: biz.country },
+        ...(mappedCurrency ? { settings: { currency: mappedCurrency } } : {}),
       });
       await saveStepProgress(2, { completedStep: 1 });
     } catch (err) {

@@ -254,6 +254,7 @@ export function ProductStockSpotlight({
               <>
                 <Product3DViewer
                   product={activeProduct}
+                  imageUrl={activeImage}
                   targetYaw={targetYaw}
                   flipTrigger={flipTrigger}
                   fallbackImage={activeImage}

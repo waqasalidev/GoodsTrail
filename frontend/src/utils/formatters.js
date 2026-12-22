@@ -1,5 +1,41 @@
-export const formatCurrency = (amount, currency = 'USD') =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(Number(amount || 0));
+const COUNTRY_CURRENCY_MAP = {
+  pakistan: 'PKR',
+  pk: 'PKR',
+  'united states': 'USD',
+  'united states of america': 'USD',
+  usa: 'USD',
+  us: 'USD',
+  'united kingdom': 'GBP',
+  uk: 'GBP',
+  gb: 'GBP',
+  'united arab emirates': 'AED',
+  uae: 'AED',
+  'saudi arabia': 'SAR',
+  ksa: 'SAR',
+  india: 'INR',
+  canada: 'CAD',
+  australia: 'AUD',
+  germany: 'EUR',
+  france: 'EUR',
+  italy: 'EUR',
+  spain: 'EUR',
+  europe: 'EUR',
+};
+
+export const getCurrencyForCountry = (country) => {
+  const key = String(country || '').trim().toLowerCase();
+  return COUNTRY_CURRENCY_MAP[key] || null;
+};
+
+export const formatCurrency = (amount, currency = 'USD') => {
+  const code = String(currency || 'USD').toUpperCase();
+  const locale = code === 'PKR' ? 'en-PK' : code === 'INR' ? 'en-IN' : 'en-US';
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(Number(amount || 0));
+  } catch {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(amount || 0));
+  }
+};
 
 export const resolveImageUrl = (url) => {
   if (!url) return '';
