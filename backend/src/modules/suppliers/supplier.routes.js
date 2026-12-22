@@ -71,8 +71,12 @@ router.post(
   requirePermission(PERMISSIONS.SUPPLIERS_WRITE),
   validate(supplierSchema),
   asyncHandler(async (req, res) => {
+    const payload = { ...req.body };
+    if (!payload.email) delete payload.email;
+    if (!payload.code) delete payload.code;
+
     const supplier = await Supplier.create({
-      ...req.body,
+      ...payload,
       organizationId: req.organizationId,
       createdBy: req.user._id,
     });

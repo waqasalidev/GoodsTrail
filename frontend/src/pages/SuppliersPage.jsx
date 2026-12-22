@@ -48,6 +48,7 @@ export function SuppliersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [archiveTarget, setArchiveTarget] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
 
   const { data, isLoading } = useQuery({
@@ -95,19 +96,22 @@ export function SuppliersPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
     try {
+      const parsedLead = Number(form.leadTimeDays);
       const payload = {
-        name: form.name,
-        contactName: form.contactName,
-        email: form.email,
-        phone: form.phone,
-        website: form.website,
-        taxId: form.taxId,
-        paymentTerms: form.paymentTerms,
-        leadTimeDays: Number(form.leadTimeDays),
+        name: form.name.trim(),
+        contactName: form.contactName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        website: form.website.trim(),
+        taxId: form.taxId.trim(),
+        paymentTerms: form.paymentTerms.trim() || 'Net 30',
+        leadTimeDays: Number.isFinite(parsedLead) && parsedLead >= 0 ? parsedLead : 7,
         status: form.status,
         notes: form.notes,
-        address: { city: form.city, country: form.country },
+        address: { city: form.city.trim(), country: form.country.trim() },
       };
       if (editing) {
         await api.patch(`/suppliers/${editing._id}`, payload);
@@ -121,6 +125,8 @@ export function SuppliersPage() {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     } catch (err) {
       dispatch(addToast({ type: 'error', message: getErrorMessage(err) }));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -244,7 +250,7 @@ export function SuppliersPage() {
             <FormField label="Tax ID"><Input value={form.taxId} onChange={(e) => setForm({ ...form, taxId: e.target.value })} /></FormField>
             <FormField label="Payment Terms"><Input value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} /></FormField>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <FormField label="City"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></FormField>
             <FormField label="Country"><Input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></FormField>
             <FormField label="Lead Time (Days)"><Input type="number" min={0} value={form.leadTimeDays} onChange={(e) => setForm({ ...form, leadTimeDays: e.target.value })} /></FormField>
@@ -260,7 +266,9 @@ export function SuppliersPage() {
 
           <div className="pt-2 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="accent">{editing ? 'Update Supplier' : 'Save Supplier'}</Button>
+            <Button type="submit" variant="accent" loading={saving}>
+              {editing ? 'Update Supplier' : 'Save Supplier'}
+            </Button>
           </div>
         </form>
       </Modal>

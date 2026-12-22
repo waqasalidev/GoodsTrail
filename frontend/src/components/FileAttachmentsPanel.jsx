@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { Upload, Download, Trash2, FileIcon, Lock } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { addToast } from '../store/uiSlice';
+import { Select } from './ui/Select';
 
 const ENTITY_TYPES = [
   { value: 'general', label: 'General Document' },
@@ -82,27 +83,29 @@ export function FileAttachmentsPanel({ defaultEntityType = 'general', entityId =
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">File Attachments</h2>
-          <p className="text-xs text-slate-500">
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-4 sm:p-6 space-y-5">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-[#10213F] dark:text-slate-100">File Attachments</h2>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
             Allowed: JPG, PNG, WEBP, PDF, CSV, XLSX (max 5MB). SVG &amp; executables are blocked.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={entityType}
-            onChange={(e) => setEntityType(e.target.value)}
-            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
-          >
-            {ENTITY_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-          <label className="inline-flex items-center gap-2 px-4 py-2 bg-navy-900 text-white text-sm font-medium rounded-lg hover:bg-navy-800 cursor-pointer">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="w-full sm:w-56">
+            <Select
+              aria-label="Attachment category"
+              value={entityType}
+              onChange={(e) => setEntityType(e.target.value)}
+            >
+              {ENTITY_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <label className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-navy-900 dark:bg-[#079FAD] text-white text-sm font-medium rounded-lg hover:bg-navy-800 dark:hover:bg-[#068491] cursor-pointer shrink-0 transition-colors">
             <Upload className="w-4 h-4" />
             <span>{uploading ? 'Uploading...' : 'Upload File'}</span>
             <input
@@ -117,32 +120,35 @@ export function FileAttachmentsPanel({ defaultEntityType = 'general', entityId =
       </div>
 
       {isLoading ? (
-        <div className="h-28 bg-slate-100 animate-pulse rounded-lg" />
+        <div className="h-28 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-lg" />
       ) : files.length === 0 ? (
-        <div className="p-8 text-center border border-dashed border-slate-200 rounded-lg text-sm text-slate-400">
+        <div className="p-8 text-center border border-dashed border-[#E5EDF5] dark:border-slate-700 rounded-lg text-sm text-[#64748B] dark:text-slate-400">
           No attachments uploaded for this category yet.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+        <div className="divide-y divide-[#E5EDF5] dark:divide-slate-800 border border-[#E5EDF5] dark:border-slate-800 rounded-lg overflow-hidden">
           {files.map((f) => (
-            <div key={f._id} className="flex items-center justify-between px-4 py-3 text-sm">
+            <div
+              key={f._id}
+              className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-3 text-sm hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+            >
               <div className="flex items-center gap-3 min-w-0">
                 <FileIcon className="w-4 h-4 text-slate-400 shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-medium text-slate-900 truncate flex items-center gap-1.5">
-                    {f.originalName}
-                    {f.isPrivate && <Lock className="w-3 h-3 text-slate-400" title="Private tenant file" />}
+                  <p className="font-medium text-[#10213F] dark:text-slate-100 truncate flex items-center gap-1.5">
+                    <span className="truncate">{f.originalName}</span>
+                    {f.isPrivate && <Lock className="w-3 h-3 text-slate-400 shrink-0" title="Private tenant file" />}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                     {(f.sizeBytes / 1024).toFixed(1)} KB • {f.provider} • {new Date(f.createdAt).toLocaleDateString()}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleDownload(f)}
-                  className="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-md"
+                  className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-navy-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
                   title="Download"
                 >
                   <Download className="w-4 h-4" />
@@ -150,7 +156,7 @@ export function FileAttachmentsPanel({ defaultEntityType = 'general', entityId =
                 <button
                   type="button"
                   onClick={() => handleDelete(f._id)}
-                  className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md"
+                  className="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-md transition-colors"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />

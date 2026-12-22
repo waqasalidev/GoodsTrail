@@ -146,15 +146,18 @@ export function TeamPage() {
         r.role === 'OWNER' || !canManage ? (
           <Badge status="ACTIVE">{r.role}</Badge>
         ) : (
-          <select
-            value={r.role}
-            onChange={(e) => handleRoleChange(r._id, e.target.value)}
-            className="px-2 py-1 border border-slate-200 dark:border-slate-700 rounded-md text-xs bg-white dark:bg-slate-900"
-          >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>{role}</option>
-            ))}
-          </select>
+          <div className="w-44">
+            <Select
+              aria-label={`Role for ${r.userId?.name || 'member'}`}
+              value={r.role}
+              onChange={(e) => handleRoleChange(r._id, e.target.value)}
+              className="!h-8 !py-1 !text-xs"
+            >
+              {ROLES.map((role) => (
+                <option key={role} value={role}>{role}</option>
+              ))}
+            </Select>
+          </div>
         ),
     },
     { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
@@ -267,9 +270,116 @@ export function TeamPage() {
       </div>
 
       {tab === 'members' ? (
-        <DataTable columns={memberColumns} data={members} loading={loading} />
+        <>
+          <div className="hidden md:block">
+            <DataTable columns={memberColumns} data={members} loading={loading} />
+          </div>
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="h-32 bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 animate-pulse" />
+            ) : members.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800">
+                No members found.
+              </div>
+            ) : (
+              members.map((r) => (
+                <div
+                  key={r._id}
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[#10213F] dark:text-slate-100 truncate">
+                        {r.userId?.name}
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">{r.userId?.email}</p>
+                    </div>
+                    <Badge status={r.status} />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
+                      Role
+                    </label>
+                    {r.role === 'OWNER' || !canManage ? (
+                      <Badge status="ACTIVE">{r.role}</Badge>
+                    ) : (
+                      <Select
+                        aria-label={`Mobile role for ${r.userId?.name || 'member'}`}
+                        value={r.role}
+                        onChange={(e) => handleRoleChange(r._id, e.target.value)}
+                      >
+                        {ROLES.map((role) => (
+                          <option key={role} value={role}>{role}</option>
+                        ))}
+                      </Select>
+                    )}
+                  </div>
+
+                  {canManage && r.role !== 'OWNER' && (
+                    <div className="pt-2 border-t border-[#E5EDF5] dark:border-slate-800 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSuspend(r)}
+                        className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      >
+                        {r.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMember(r._id)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </>
       ) : (
-        <DataTable columns={inviteColumns} data={invitations} loading={loading} />
+        <>
+          <div className="hidden md:block">
+            <DataTable columns={inviteColumns} data={invitations} loading={loading} />
+          </div>
+          <div className="md:hidden space-y-3">
+            {invitations.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800">
+                No invitations found.
+              </div>
+            ) : (
+              invitations.map((r) => (
+                <div
+                  key={r._id}
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-[#E5EDF5] dark:border-slate-800 p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-sm text-[#10213F] dark:text-slate-100 truncate">{r.email}</p>
+                    <Badge status={r.status} />
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-slate-400">
+                    <Badge status="CONFIRMED">{r.role}</Badge>
+                    <span>Expires {new Date(r.expiresAt).toLocaleDateString()}</span>
+                  </div>
+                  {canManage && r.status === 'PENDING' && (
+                    <div className="pt-2 border-t border-[#E5EDF5] dark:border-slate-800 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleRevokeInvite(r._id)}
+                        className="text-xs font-medium text-rose-600 hover:underline"
+                      >
+                        Revoke Invitation
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </>
       )}
 
       <Modal open={inviteOpen} onClose={() => setInviteOpen(false)} title="Invite Team Member">
@@ -323,7 +433,7 @@ export function TeamPage() {
           <FormField label="Email" required>
             <Input type="email" required value={empForm.email} onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })} />
           </FormField>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Temporary Password" required>
               <Input type="password" minLength={8} required value={empForm.password} onChange={(e) => setEmpForm({ ...empForm, password: e.target.value })} />
             </FormField>
