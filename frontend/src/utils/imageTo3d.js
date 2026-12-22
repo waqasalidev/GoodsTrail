@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const SIZE = 140;
+const SIZE = 220;
 
 function colorDistSq(r1, g1, b1, r2, g2, b2) {
   const dr = r1 - r2;
@@ -182,7 +182,7 @@ export async function analyzeProductImage(imageUrl) {
   };
 
   const dominantColor = sampleRegionColor(0.15, 0.85, true);
-  const topColor = sampleRegionColor(0.01, 0.09, true);
+  const topColor = sampleRegionColor(0.015, 0.075, true);
   const midColor = sampleRegionColor(0.32, 0.68, false);
   const bottomColor = sampleRegionColor(0.84, 1.0, false);
 
@@ -226,8 +226,8 @@ export async function analyzeProductImage(imageUrl) {
   }
   const labelColor = sampleRegionColor(labelStartFrac, labelEndFrac, true);
 
-  // 5. Extract vertical silhouette half-width profile & rotational symmetry score
-  const slices = 36;
+  // 5. Extract high-resolution vertical silhouette half-width profile & rotational symmetry score
+  const slices = 64;
   const profile = [];
   let symErrorSum = 0;
   let symSamples = 0;
@@ -302,7 +302,7 @@ export async function analyzeProductImage(imageUrl) {
   lCtx.fillRect(0, 0, 512, 256);
   const lsy = sy + sh * labelStartFrac;
   const lsh = Math.max(8, sh * (labelEndFrac - labelStartFrac));
-  const padX = 24;
+  const padX = 48;
   lCtx.drawImage(img, sx, lsy, sw, lsh, padX, 0, 512 - padX * 2, 256);
   const labelTexture = new THREE.CanvasTexture(lblCanvas);
   labelTexture.colorSpace = THREE.SRGBColorSpace;
@@ -353,36 +353,66 @@ function buildSymmetricLatheProduct(analysis, isPerfume = false) {
   const h = 2.25;
   const maxR = Math.min(0.76, Math.max(0.35, (analysis.aspectRatio * h) / 1.72));
 
-  // Smooth the extracted silhouette profile slightly to eliminate 1px segmentation jitter
+  // Lightly smooth the extracted silhouette profile to preserve shoulder/neck/base detail
   const sortedRaw = [...analysis.profile].sort((a, b) => a.t - b.t);
   const sorted = sortedRaw.map((p, idx) => {
     const prev = sortedRaw[Math.max(0, idx - 1)].radiusNorm;
     const next = sortedRaw[Math.min(sortedRaw.length - 1, idx + 1)].radiusNorm;
-    return { ...p, radiusNorm: (prev + p.radiusNorm * 2 + next) / 4 };
+    return { ...p, radiusNorm: prev * 0.2 + p.radiusNorm * 0.6 + next * 0.2 };
   });
 
-  // 1. Bottle Body LatheGeometry (t = 0.0 to 0.90, leaving cap separate)
-  const bodySlices = sorted.filter((p) => p.t <= 0.90);
-  const lathePts = [new THREE.Vector2(0.01, -h / 2 + 0.03)];
+  const sampleRadiusAtT = (tVal) => {
+    if (!sorted.length) return 0.35;
+    if (tVal <= sorted[0].t) return sorted[0].radiusNorm;
+    if (tVal >= sorted[sorted.length - 1].t) return sorted[sorted.length - 1].radiusNorm;
+    for (let i = 0; i < sorted.length - 1; i += 1) {
+      const a = sorted[i];
+      const b = sorted[i + 1];
+      if (tVal >= a.t && tVal <= b.t) {
+        const span = Math.max(0.0001, b.t - a.t);
+        const f = (tVal - a.t) / span;
+        return a.radiusNorm * (1 - f) + b.radiusNorm * f;
+      }
+    }
+    return sorted[sorted.length - 1].radiusNorm;
+  };
+
+  // Detect cap-to-neck transition (narrowest neck point in t = [0.85..0.95])
+  let capStartT = 0.91;
+  let minNeckR = Infinity;
+  sorted.forEach((p) => {
+    if (p.t >= 0.85 && p.t <= 0.94 && p.radiusNorm < minNeckR) {
+      minNeckR = p.radiusNorm;
+      capStartT = Math.min(0.935, p.t + 0.015);
+    }
+  });
+
+  // 1. Bottle Body LatheGeometry (t = 0.0 up to capStartT, preserving base, body, shoulder & neck)
+  const bodySlices = sorted.filter((p) => p.t <= capStartT);
+  const baseRadius = Math.max(0.08, sampleRadiusAtT(0.02) * maxR);
+  const lathePts = [
+    new THREE.Vector2(0.005, -h / 2),
+    new THREE.Vector2(baseRadius * 0.72, -h / 2 + 0.012),
+  ];
   bodySlices.forEach((p) => {
     const y = -h / 2 + p.t * h;
     const r = Math.max(0.06, p.radiusNorm * maxR);
     lathePts.push(new THREE.Vector2(r, y));
   });
-  const neckTop = bodySlices[bodySlices.length - 1] || { t: 0.90, radiusNorm: 0.35 };
-  const neckR = Math.max(0.09, neckTop.radiusNorm * maxR);
-  lathePts.push(new THREE.Vector2(neckR, -h / 2 + 0.90 * h));
-  lathePts.push(new THREE.Vector2(0.01, -h / 2 + 0.90 * h));
+  const neckR = Math.max(0.075, sampleRadiusAtT(capStartT) * maxR);
+  lathePts.push(new THREE.Vector2(neckR, -h / 2 + capStartT * h));
+  lathePts.push(new THREE.Vector2(0.005, -h / 2 + capStartT * h));
 
-  const bodyGeo = new THREE.LatheGeometry(lathePts, 52);
-  // Note: avoid WebGLRenderer transmission on alpha-transparent canvases (it greys out over CSS backgrounds)
+  const bodyGeo = new THREE.LatheGeometry(lathePts, 64);
   const bodyMat = isPerfume
     ? new THREE.MeshPhysicalMaterial({
         color: 0xf8fafc,
         roughness: 0.06,
         metalness: 0.04,
         transparent: true,
-        opacity: 0.46,
+        opacity: 0.44,
+        ior: 1.52,
+        reflectivity: 1.0,
         clearcoat: 1.0,
         clearcoatRoughness: 0.04,
         envMapIntensity: 1.35,
@@ -391,130 +421,91 @@ function buildSymmetricLatheProduct(analysis, isPerfume = false) {
     : new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         roughness: 0.04,
-        metalness: 0.08,
+        metalness: 0.06,
         ior: 1.49,
         reflectivity: 1.0,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.22,
         clearcoat: 1.0,
         clearcoatRoughness: 0.03,
-        envMapIntensity: 1.5,
+        envMapIntensity: 1.6,
         depthWrite: false,
       });
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.renderOrder = 2;
   group.add(bodyMesh);
 
-  // Subtle PET structural rib rings for realistic molded bottle contour
-  if (!isPerfume) {
-    const ribMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.06,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.34,
-      clearcoat: 1.0,
-      envMapIntensity: 1.5,
-      depthWrite: false,
-    });
-    [0.14, 0.22, 0.74].forEach((tVal) => {
-      const sl = sorted.reduce((b, c) => (Math.abs(c.t - tVal) < Math.abs(b.t - tVal) ? c : b));
-      const ribR = Math.max(0.12, sl.radiusNorm * maxR * 1.005);
-      const rib = new THREE.Mesh(new THREE.TorusGeometry(ribR, 0.011, 10, 44), ribMat);
-      rib.rotation.x = Math.PI / 2;
-      rib.position.y = -h / 2 + tVal * h;
-      rib.renderOrder = 2;
-      group.add(rib);
-    });
-  }
-
   // Subtle tinted inner liquid only for colored perfume/beverages (not clear water)
   if (isPerfume) {
     const corePts = bodySlices
       .filter((p) => p.t >= 0.05 && p.t <= 0.68)
-      .map((p) => new THREE.Vector2(Math.max(0.05, p.radiusNorm * maxR * 0.84), -h / 2 + p.t * h));
+      .map((p) => new THREE.Vector2(Math.max(0.05, p.radiusNorm * maxR * 0.82), -h / 2 + p.t * h));
     if (corePts.length >= 2) {
       const coreGeo = new THREE.LatheGeometry(
-        [new THREE.Vector2(0.01, corePts[0].y), ...corePts, new THREE.Vector2(0.01, corePts[corePts.length - 1].y)],
-        36
+        [new THREE.Vector2(0.005, corePts[0].y), ...corePts, new THREE.Vector2(0.005, corePts[corePts.length - 1].y)],
+        40
       );
       const coreMat = new THREE.MeshPhysicalMaterial({
         color: analysis.midColor,
         roughness: 0.14,
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.68,
       });
       group.add(new THREE.Mesh(coreGeo, coreMat));
     }
   }
 
-  // 2. Dedicated Label Geometry positioned at exact detected labelBounds
+  // 2. Curvature-Following Label Geometry (LatheGeometry along actual r(y) profile)
   const lblStart = analysis.labelBounds?.startFrac ?? 0.34; // from top
   const lblEnd = analysis.labelBounds?.endFrac ?? 0.7; // from top
-  const lblTopY = h / 2 - lblStart * h;
-  const lblBotY = h / 2 - lblEnd * h;
-  const lblH = Math.max(0.28, lblTopY - lblBotY);
-  const lblCenterY = (lblTopY + lblBotY) / 2;
+  const tBot = Math.max(0.06, 1 - lblEnd);
+  const tTop = Math.min(capStartT - 0.05, 1 - lblStart);
+  const labelTSteps = [tBot];
+  bodySlices.forEach((p) => {
+    if (p.t > tBot + 0.005 && p.t < tTop - 0.005) labelTSteps.push(p.t);
+  });
+  labelTSteps.push(tTop);
 
-  const midT = 1 - (lblStart + lblEnd) / 2;
-  const closestSlice = sorted.reduce((best, cur) =>
-    Math.abs(cur.t - midT) < Math.abs(best.t - midT) ? cur : best
-  );
-  const labelRadius = Math.max(0.14, closestSlice.radiusNorm * maxR * 1.015);
+  const sleevePts = labelTSteps.map((tv) => new THREE.Vector2(Math.max(0.12, sampleRadiusAtT(tv) * maxR * 1.003), -h / 2 + tv * h));
+  const arcPts = labelTSteps.map((tv) => new THREE.Vector2(Math.max(0.12, sampleRadiusAtT(tv) * maxR * 1.008), -h / 2 + tv * h));
 
   // Base 360 wrap sleeve in sampled labelColor so sides/seams never look blank
   const sleeveMat = new THREE.MeshStandardMaterial({
     color: analysis.labelColor,
-    roughness: 0.32,
-    metalness: 0.05,
+    roughness: 0.34,
+    metalness: 0.04,
   });
-  const sleeve = new THREE.Mesh(
-    new THREE.CylinderGeometry(labelRadius * 0.996, labelRadius * 0.996, lblH, 48, 1, true),
-    sleeveMat
-  );
-  sleeve.position.y = lblCenterY;
-  group.add(sleeve);
+  group.add(new THREE.Mesh(new THREE.LatheGeometry(sleevePts, 48), sleeveMat));
 
-  // Front & back dedicated UV-mapped label arcs (preserves 1:1 readable logo & typography)
+  // Front & back dedicated UV-mapped label arcs following exact bottle curvature
   const arcMat = new THREE.MeshStandardMaterial({
     map: analysis.labelTexture,
     roughness: 0.28,
-    metalness: 0.05,
+    metalness: 0.04,
   });
-  const arcSpan = Math.PI * 0.72;
-  const frontArc = new THREE.Mesh(
-    new THREE.CylinderGeometry(labelRadius, labelRadius, lblH, 40, 1, true, -arcSpan / 2, arcSpan),
-    arcMat
-  );
-  frontArc.position.y = lblCenterY;
-  group.add(frontArc);
+  const arcSpan = Math.PI * 0.78;
+  group.add(new THREE.Mesh(new THREE.LatheGeometry(arcPts, 40, -arcSpan / 2, arcSpan), arcMat));
+  group.add(new THREE.Mesh(new THREE.LatheGeometry(arcPts, 40, Math.PI - arcSpan / 2, arcSpan), arcMat));
 
-  const backArc = new THREE.Mesh(
-    new THREE.CylinderGeometry(labelRadius, labelRadius, lblH, 40, 1, true, Math.PI - arcSpan / 2, arcSpan),
-    arcMat
-  );
-  backArc.position.y = lblCenterY;
-  group.add(backArc);
-
-  // 3. Separate Cap Geometry (ribbed cap + neck collar) in exact sampled topColor
-  const capSlices = sorted.filter((p) => p.t >= 0.9);
-  const avgCapNorm = capSlices.length
-    ? capSlices.reduce((s, p) => s + p.radiusNorm, 0) / capSlices.length
-    : 0.34;
-  const capR = Math.max(neckR * 1.12, avgCapNorm * maxR * 1.06);
-  const capH = h * 0.092;
+  // 3. Separate Cap Geometry matching actual cap dimensions and rich dark color
+  const capSlices = sorted.filter((p) => p.t >= capStartT);
+  const capRadii = capSlices.map((p) => p.radiusNorm).sort((a, b) => a - b);
+  const medianCapNorm = capRadii.length ? capRadii[Math.floor(capRadii.length * 0.5)] : 0.26;
+  const capR = Math.max(neckR * 1.06, Math.min(maxR * 0.42, medianCapNorm * maxR * 0.96));
+  const capH = Math.max(h * 0.072, (1 - capStartT) * h * 0.92);
   const capMat = new THREE.MeshStandardMaterial({
     color: analysis.topColor,
-    roughness: isPerfume ? 0.2 : 0.32,
-    metalness: isPerfume ? 0.72 : 0.12,
+    roughness: isPerfume ? 0.22 : 0.44,
+    metalness: isPerfume ? 0.72 : 0.03,
+    envMapIntensity: isPerfume ? 1.1 : 0.42,
   });
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(capR, capR * 1.03, capH, 36), capMat);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(capR * 0.97, capR, capH, 32), capMat);
   cap.position.y = h / 2 - capH / 2;
   group.add(cap);
 
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(capR * 1.02, 0.018, 12, 36), capMat);
-  collar.rotation.x = Math.PI / 2;
-  collar.position.y = h / 2 - capH - 0.01;
+  // Subtle tamper-evident collar flush at base of cap
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(capR * 1.03, capR * 1.03, capH * 0.16, 32), capMat);
+  collar.position.y = h / 2 - capH - capH * 0.08;
   group.add(collar);
 
   return group;

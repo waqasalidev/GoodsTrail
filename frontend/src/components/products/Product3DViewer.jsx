@@ -27,7 +27,7 @@ function createBasePedestal() {
   });
   const shadow = new THREE.Mesh(shadowGeo, shadowMat);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -1.34;
+  shadow.position.y = -1.14;
   return shadow;
 }
 
@@ -39,7 +39,7 @@ function normalizeModel(root) {
   box.getCenter(center);
 
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const targetSize = 2.62;
+  const targetSize = 2.22;
   const scale = targetSize / maxDim;
 
   root.scale.multiplyScalar(scale);
@@ -104,7 +104,7 @@ export function Product3DViewer({
   const [webglFailed, setWebglFailed] = useState(false);
   const [reconstructing, setReconstructing] = useState(false);
   const targetYawRef = useRef(null);
-  const zoomTargetRef = useRef(3.95);
+  const zoomTargetRef = useRef(4.45);
 
   useEffect(() => {
     if (typeof targetYaw === 'number') {
@@ -141,6 +141,7 @@ export function Product3DViewer({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+
     let envTarget = null;
     const envRaf = requestAnimationFrame(() => {
       if (disposed) return;
@@ -160,11 +161,11 @@ export function Product3DViewer({
     camera.position.set(0, 0.25, zoomTargetRef.current);
     camera.lookAt(0, -0.02, 0);
 
-    // 3-point studio lighting
-    const hemi = new THREE.HemisphereLight(0xe1eef8, 0x133148, 1.45);
+    // Balanced studio lighting
+    const hemi = new THREE.HemisphereLight(0xe1eef8, 0x133148, 1.15);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.95);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
     keyLight.position.set(3.4, 4.8, 3.8);
     scene.add(keyLight);
 
@@ -398,7 +399,7 @@ export function Product3DViewer({
         <button
           type="button"
           onClick={() => {
-            zoomTargetRef.current = 3.95;
+            zoomTargetRef.current = 4.45;
             targetYawRef.current = 0.14;
           }}
           aria-label="Reset 3D camera"
