@@ -138,36 +138,93 @@ export async function analyzeProductImage(imageUrl) {
 
   const boxW = Math.max(1, maxX - minX + 1);
   const boxH = Math.max(1, maxY - minY + 1);
-  const aspectRatio = (boxW / boxH) * (srcW / srcH > 1.2 || srcH / srcW > 1.2 ? 1 : 1);
+  const aspectRatio = (boxW / boxH) * (srcW / srcH);
 
-  // 4. Sample colors (dominant, top, mid, bottom)
-  const sampleRegionColor = (yStartFrac, yEndFrac) => {
+  // 4. Sample colors (prefer chromatic pixels over white highlights for cap/label)
+  const sampleRegionColor = (yStartFrac, yEndFrac, preferChromatic = false) => {
     const y0 = minY + Math.floor(boxH * yStartFrac);
     const y1 = minY + Math.floor(boxH * yEndFrac);
     let rSum = 0;
     let gSum = 0;
     let bSum = 0;
     let n = 0;
+    let crSum = 0;
+    let cgSum = 0;
+    let cbSum = 0;
+    let cn = 0;
     for (let y = y0; y <= y1; y += 1) {
       for (let x = minX; x <= maxX; x += 1) {
         const p = y * SIZE + x;
         if (!bgMask[p]) {
           const idx = p * 4;
-          rSum += data[idx];
-          gSum += data[idx + 1];
-          bSum += data[idx + 2];
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          rSum += r;
+          gSum += g;
+          bSum += b;
           n += 1;
+          const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+          if (chroma > 28 && (r + g + b) < 690) {
+            crSum += r;
+            cgSum += g;
+            cbSum += b;
+            cn += 1;
+          }
         }
       }
+    }
+    if (preferChromatic && cn > 8) {
+      return rgbToHexInt(Math.round(crSum / cn), Math.round(cgSum / cn), Math.round(cbSum / cn));
     }
     if (!n) return 0x1b4361;
     return rgbToHexInt(Math.round(rSum / n), Math.round(gSum / n), Math.round(bSum / n));
   };
 
-  const dominantColor = sampleRegionColor(0.15, 0.85);
-  const topColor = sampleRegionColor(0.0, 0.14);
-  const midColor = sampleRegionColor(0.35, 0.65);
-  const bottomColor = sampleRegionColor(0.84, 1.0);
+  const dominantColor = sampleRegionColor(0.15, 0.85, true);
+  const topColor = sampleRegionColor(0.01, 0.09, true);
+  const midColor = sampleRegionColor(0.32, 0.68, false);
+  const bottomColor = sampleRegionColor(0.84, 1.0, false);
+
+  // Detect high-chroma label vertical bounds inside [0.22..0.78]
+  let labelStartFrac = 0.34;
+  let labelEndFrac = 0.7;
+  const rowChroma = [];
+  for (let y = minY; y <= maxY; y += 1) {
+    let cSum = 0;
+    let cCount = 0;
+    for (let x = minX; x <= maxX; x += 1) {
+      const p = y * SIZE + x;
+      if (!bgMask[p]) {
+        const idx = p * 4;
+        cSum += Math.max(data[idx], data[idx + 1], data[idx + 2]) - Math.min(data[idx], data[idx + 1], data[idx + 2]);
+        cCount += 1;
+      }
+    }
+    rowChroma.push(cCount ? cSum / cCount : 0);
+  }
+  const midRowStart = Math.floor(rowChroma.length * 0.22);
+  const midRowEnd = Math.floor(rowChroma.length * 0.78);
+  let maxRowChroma = 0;
+  for (let i = midRowStart; i <= midRowEnd; i += 1) {
+    if (rowChroma[i] > maxRowChroma) maxRowChroma = rowChroma[i];
+  }
+  if (maxRowChroma > 24) {
+    const thresh = maxRowChroma * 0.42;
+    let first = -1;
+    let last = -1;
+    for (let i = midRowStart; i <= midRowEnd; i += 1) {
+      if (rowChroma[i] >= thresh) {
+        if (first === -1) first = i;
+        last = i;
+      }
+    }
+    if (first !== -1 && last - first >= rowChroma.length * 0.14) {
+      labelStartFrac = Math.max(0.22, first / rowChroma.length);
+      labelEndFrac = Math.min(0.78, last / rowChroma.length);
+    }
+  }
+  const labelColor = sampleRegionColor(labelStartFrac, labelEndFrac, true);
 
   // 5. Extract vertical silhouette half-width profile & rotational symmetry score
   const slices = 36;
@@ -236,16 +293,31 @@ export async function analyzeProductImage(imageUrl) {
   maskedTexture.colorSpace = THREE.SRGBColorSpace;
   maskedTexture.anisotropy = 4;
 
+  // Dedicated cropped label texture (only the detected label band, zero cap/shoulder bleed)
+  const lblCanvas = document.createElement('canvas');
+  lblCanvas.width = 512;
+  lblCanvas.height = 256;
+  const lCtx = lblCanvas.getContext('2d');
+  const lsy = sy + sh * labelStartFrac;
+  const lsh = Math.max(8, sh * (labelEndFrac - labelStartFrac));
+  lCtx.drawImage(img, sx, lsy, sw, lsh, 0, 0, 512, 256);
+  const labelTexture = new THREE.CanvasTexture(lblCanvas);
+  labelTexture.colorSpace = THREE.SRGBColorSpace;
+  labelTexture.anisotropy = 4;
+
   return {
-    aspectRatio: Math.max(0.28, Math.min(2.4, aspectRatio)),
+    aspectRatio: Math.max(0.22, Math.min(2.4, aspectRatio)),
     symmetryScore,
     dominantColor,
     topColor,
     midColor,
     bottomColor,
+    labelColor,
+    labelBounds: { startFrac: labelStartFrac, endFrac: labelEndFrac },
     profile,
     texture,
     maskedTexture,
+    labelTexture,
     bgMask,
     bounds: { minX, maxX, minY, maxY, boxW, boxH },
   };
@@ -271,77 +343,141 @@ export function classifyProductCategory(product, analysis) {
 
 /**
  * Builds a LatheGeometry directly from the extracted silhouette radius profile r(y)
- * and wraps the original product label/artwork onto the body.
+ * with separated clear PET bottle body, ribbed cap, and dedicated cylindrical label arcs.
  */
 function buildSymmetricLatheProduct(analysis, isPerfume = false) {
   const group = new THREE.Group();
-  const h = 2.0;
-  const maxR = Math.min(0.68, Math.max(0.32, analysis.aspectRatio * 0.62));
+  const h = 2.25;
+  const maxR = Math.min(0.68, Math.max(0.28, (analysis.aspectRatio * h) / 2));
 
-  // Build LatheGeometry directly from extracted silhouette points
-  const lathePts = [new THREE.Vector2(0.01, -h / 2)];
-  const sorted = [...analysis.profile].sort((a, b) => a.t - b.t);
-  sorted.forEach((p) => {
+  // Smooth the extracted silhouette profile slightly to eliminate 1px segmentation jitter
+  const sortedRaw = [...analysis.profile].sort((a, b) => a.t - b.t);
+  const sorted = sortedRaw.map((p, idx) => {
+    const prev = sortedRaw[Math.max(0, idx - 1)].radiusNorm;
+    const next = sortedRaw[Math.min(sortedRaw.length - 1, idx + 1)].radiusNorm;
+    return { ...p, radiusNorm: (prev + p.radiusNorm * 2 + next) / 4 };
+  });
+
+  // 1. Bottle Body LatheGeometry (t = 0.0 to 0.89, leaving cap separate)
+  const bodySlices = sorted.filter((p) => p.t <= 0.89);
+  const lathePts = [new THREE.Vector2(0.01, -h / 2 + 0.03)];
+  bodySlices.forEach((p) => {
     const y = -h / 2 + p.t * h;
     const r = Math.max(0.08, p.radiusNorm * maxR);
     lathePts.push(new THREE.Vector2(r, y));
   });
-  lathePts.push(new THREE.Vector2(0.01, h / 2));
+  const neckTop = bodySlices[bodySlices.length - 1] || { t: 0.89, radiusNorm: 0.35 };
+  const neckR = Math.max(0.09, neckTop.radiusNorm * maxR);
+  lathePts.push(new THREE.Vector2(neckR, -h / 2 + 0.89 * h));
+  lathePts.push(new THREE.Vector2(0.01, -h / 2 + 0.89 * h));
 
-  const bodyGeo = new THREE.LatheGeometry(lathePts, 48);
+  const bodyGeo = new THREE.LatheGeometry(lathePts, 52);
   const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: isPerfume ? 0xf8fafc : 0xe6f4ff,
-    roughness: 0.08,
-    metalness: 0.05,
+    color: isPerfume ? 0xf8fafc : 0xeef7ff,
+    roughness: 0.06,
+    metalness: 0.02,
+    transmission: isPerfume ? 0.58 : 0.78,
+    thickness: 0.35,
+    ior: 1.48,
+    reflectivity: 0.92,
     transparent: true,
-    opacity: isPerfume ? 0.56 : 0.48,
+    opacity: isPerfume ? 0.55 : 0.34,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.05,
+    depthWrite: false,
   });
-  group.add(new THREE.Mesh(bodyGeo, bodyMat));
+  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+  bodyMesh.renderOrder = 2;
+  group.add(bodyMesh);
 
-  // Inner core / liquid tinted from midColor
-  const corePts = sorted
-    .filter((p) => p.t >= 0.05 && p.t <= 0.72)
-    .map((p) => new THREE.Vector2(Math.max(0.05, p.radiusNorm * maxR * 0.88), -h / 2 + p.t * h));
-  if (corePts.length >= 2) {
-    const coreGeo = new THREE.LatheGeometry(
-      [new THREE.Vector2(0.01, corePts[0].y), ...corePts, new THREE.Vector2(0.01, corePts[corePts.length - 1].y)],
-      36
-    );
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: isPerfume ? analysis.midColor : 0xbae6fd,
-      roughness: 0.14,
-      transparent: true,
-      opacity: 0.55,
-    });
-    group.add(new THREE.Mesh(coreGeo, coreMat));
+  // Subtle tinted inner liquid only for colored perfume/beverages (not clear water)
+  if (isPerfume) {
+    const corePts = bodySlices
+      .filter((p) => p.t >= 0.05 && p.t <= 0.68)
+      .map((p) => new THREE.Vector2(Math.max(0.05, p.radiusNorm * maxR * 0.84), -h / 2 + p.t * h));
+    if (corePts.length >= 2) {
+      const coreGeo = new THREE.LatheGeometry(
+        [new THREE.Vector2(0.01, corePts[0].y), ...corePts, new THREE.Vector2(0.01, corePts[corePts.length - 1].y)],
+        36
+      );
+      const coreMat = new THREE.MeshPhysicalMaterial({
+        color: analysis.midColor,
+        roughness: 0.14,
+        transparent: true,
+        opacity: 0.52,
+      });
+      group.add(new THREE.Mesh(coreGeo, coreMat));
+    }
   }
 
-  // Wrap-around 360° label using the segmented middle section of the uploaded image
-  const midSlice = sorted[Math.floor(sorted.length * 0.45)] || { radiusNorm: 0.85 };
-  const labelRadius = Math.max(0.14, midSlice.radiusNorm * maxR * 1.015);
-  const labelHeight = h * 0.48;
-  const labelMat = new THREE.MeshStandardMaterial({
-    map: analysis.texture,
-    roughness: 0.28,
-    metalness: 0.06,
-  });
-  const label = new THREE.Mesh(new THREE.CylinderGeometry(labelRadius, labelRadius, labelHeight, 48, 1, true), labelMat);
-  label.position.y = -h * 0.04;
-  group.add(label);
+  // 2. Dedicated Label Geometry positioned at exact detected labelBounds
+  const lblStart = analysis.labelBounds?.startFrac ?? 0.34; // from top
+  const lblEnd = analysis.labelBounds?.endFrac ?? 0.7; // from top
+  const lblTopY = h / 2 - lblStart * h;
+  const lblBotY = h / 2 - lblEnd * h;
+  const lblH = Math.max(0.28, lblTopY - lblBotY);
+  const lblCenterY = (lblTopY + lblBotY) / 2;
 
-  // Top cap sampled from topColor
-  const topSlice = sorted[sorted.length - 2] || { radiusNorm: 0.35 };
-  const capR = Math.max(0.12, topSlice.radiusNorm * maxR * 1.04);
+  const midT = 1 - (lblStart + lblEnd) / 2;
+  const closestSlice = sorted.reduce((best, cur) =>
+    Math.abs(cur.t - midT) < Math.abs(best.t - midT) ? cur : best
+  );
+  const labelRadius = Math.max(0.14, closestSlice.radiusNorm * maxR * 1.015);
+
+  // Base 360 wrap sleeve in sampled labelColor so sides/seams never look blank
+  const sleeveMat = new THREE.MeshStandardMaterial({
+    color: analysis.labelColor,
+    roughness: 0.32,
+    metalness: 0.05,
+  });
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(labelRadius * 0.996, labelRadius * 0.996, lblH, 48, 1, true),
+    sleeveMat
+  );
+  sleeve.position.y = lblCenterY;
+  group.add(sleeve);
+
+  // Front & back dedicated UV-mapped label arcs (preserves 1:1 readable logo & typography)
+  const arcMat = new THREE.MeshStandardMaterial({
+    map: analysis.labelTexture,
+    roughness: 0.28,
+    metalness: 0.05,
+  });
+  const arcSpan = Math.PI * 0.86;
+  const frontArc = new THREE.Mesh(
+    new THREE.CylinderGeometry(labelRadius, labelRadius, lblH, 40, 1, true, -arcSpan / 2, arcSpan),
+    arcMat
+  );
+  frontArc.position.y = lblCenterY;
+  group.add(frontArc);
+
+  const backArc = new THREE.Mesh(
+    new THREE.CylinderGeometry(labelRadius, labelRadius, lblH, 40, 1, true, Math.PI - arcSpan / 2, arcSpan),
+    arcMat
+  );
+  backArc.position.y = lblCenterY;
+  group.add(backArc);
+
+  // 3. Separate Cap Geometry (ribbed cap + neck collar) in exact sampled topColor
+  const capSlices = sorted.filter((p) => p.t >= 0.9);
+  const avgCapNorm = capSlices.length
+    ? capSlices.reduce((s, p) => s + p.radiusNorm, 0) / capSlices.length
+    : 0.34;
+  const capR = Math.max(0.11, avgCapNorm * maxR * 1.05);
+  const capH = h * 0.11;
   const capMat = new THREE.MeshStandardMaterial({
     color: analysis.topColor,
-    roughness: isPerfume ? 0.22 : 0.32,
-    metalness: isPerfume ? 0.65 : 0.15,
+    roughness: isPerfume ? 0.2 : 0.32,
+    metalness: isPerfume ? 0.72 : 0.12,
   });
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(capR, capR * 1.03, h * 0.13, 32), capMat);
-  cap.position.y = h / 2 - h * 0.05;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(capR, capR * 1.03, capH, 36), capMat);
+  cap.position.y = h / 2 - capH / 2;
   group.add(cap);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(capR * 1.02, 0.018, 12, 36), capMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = h / 2 - capH - 0.01;
+  group.add(collar);
 
   return group;
 }

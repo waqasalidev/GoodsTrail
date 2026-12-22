@@ -25,7 +25,7 @@ function normalizeModel(root) {
   box.getCenter(center);
 
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const targetSize = 2.05;
+  const targetSize = 2.28;
   const scale = targetSize / maxDim;
 
   root.scale.multiplyScalar(scale);
@@ -312,6 +312,7 @@ export function Product3DViewer({
 
       analysisRef?.texture?.dispose();
       analysisRef?.maskedTexture?.dispose();
+      analysisRef?.labelTexture?.dispose();
       disposeObject(scene);
       renderer.dispose();
     };
