@@ -38,7 +38,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell title="Sign in to GoodsTrail" subtitle="Multi-Tenant Inventory Traceability">
+    <AuthShell title="Sign in to GoodsTrail">
       {serverError && (
         <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm animate-fade-in-up">
           {serverError}

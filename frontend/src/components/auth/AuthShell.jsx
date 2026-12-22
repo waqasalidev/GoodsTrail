@@ -1,23 +1,4 @@
-import { Boxes, ShieldCheck, Store } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
-
-const HIGHLIGHTS = [
-  {
-    icon: Boxes,
-    title: 'Multi-Warehouse Ledger',
-    desc: 'Real-time stock balances with immutable movement tracking across locations.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'FEFO & Recall Traceability',
-    desc: 'Lot-level expiry control, instant quarantine, and end-to-end batch history.',
-  },
-  {
-    icon: Store,
-    title: 'Branded Public Storefront',
-    desc: 'Publish verified products to your own customer catalogue in one click.',
-  },
-];
 
 export function AuthShell({ title, subtitle, children }) {
   return (
@@ -27,43 +8,95 @@ export function AuthShell({ title, subtitle, children }) {
       <div className="pointer-events-none absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-teal-600/15 blur-3xl animate-float-slow" />
 
       <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-navy-900/60 backdrop-blur-xl">
-        {/* Left Brand Showcase (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-6 xl:p-7 bg-gradient-to-br from-navy-900 via-navy-950 to-navy-900 text-white border-r border-white/10">
-          <div className="space-y-4">
-            <BrandLogo size="lg" showText subtitle="Supply Chain SaaS" light />
+        {/* Left Visual Animation Showcase (Desktop) */}
+        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-6 xl:p-7 bg-gradient-to-br from-navy-900 via-navy-950 to-navy-900 text-white border-r border-white/10 relative overflow-hidden">
+          <BrandLogo size="lg" showText subtitle="Supply Chain Intelligence" light />
 
-            <div className="space-y-2 pt-1 animate-fade-in-up">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-400/25">
-                Multi-Tenant Traceability
-              </span>
-              <h2 className="text-xl font-bold leading-snug tracking-tight">
-                Track Every Good, Across Every Trail.
-              </h2>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Unify warehouses, batches, orders, staff portals, and your public storefront in one secure workspace.
-              </p>
+          {/* Pure GoodsTrail Animated Supply-Chain Visual (no marketing text) */}
+          <div className="relative flex-1 flex items-center justify-center my-4">
+            <div className="relative w-64 h-64 flex items-center justify-center">
+              {/* Outer orbital rings */}
+              <div className="absolute inset-2 rounded-full border border-teal-400/15 animate-[spin_26s_linear_infinite]" />
+              <div className="absolute inset-8 rounded-full border border-dashed border-sky-400/20 animate-[spin_18s_linear_infinite_reverse]" />
+
+              {/* Animated GoodsTrail Route SVG */}
+              <svg viewBox="0 0 260 220" fill="none" className="w-full h-full relative z-10">
+                <defs>
+                  <linearGradient id="gtTrailGrad" x1="20" y1="180" x2="240" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.35" />
+                    <stop offset="50%" stopColor="#079FAD" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.9" />
+                  </linearGradient>
+                  <linearGradient id="gtCubeTop" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#2dd4bf" />
+                    <stop offset="100%" stopColor="#079FAD" />
+                  </linearGradient>
+                </defs>
+
+                {/* Curved Supply Trail */}
+                <path
+                  id="goodsTrailPath"
+                  d="M28 168 C78 168, 84 110, 130 110 C176 110, 182 52, 232 52"
+                  stroke="url(#gtTrailGrad)"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray="7 6"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="26"
+                    to="0"
+                    dur="1.6s"
+                    repeatCount="indefinite"
+                  />
+                </path>
+
+                {/* Origin Node */}
+                <circle cx="28" cy="168" r="10" fill="#0B1B31" stroke="#2dd4bf" strokeWidth="2.5" />
+                <circle cx="28" cy="168" r="4" fill="#2dd4bf" />
+
+                {/* Destination Node */}
+                <circle cx="232" cy="52" r="10" fill="#0B1B31" stroke="#38bdf8" strokeWidth="2.5" />
+                <circle cx="232" cy="52" r="4" fill="#38bdf8" />
+
+                {/* Moving Pulse Packet along Trail */}
+                <circle r="5.5" fill="#5eead4">
+                  <animateMotion dur="3.4s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#goodsTrailPath" />
+                  </animateMotion>
+                </circle>
+
+                {/* Floating Central GoodsTrail Isometric Cube */}
+                <g className="animate-float-slow">
+                  <polygon
+                    points="130,68 166,88 130,108 94,88"
+                    fill="url(#gtCubeTop)"
+                    fillOpacity="0.92"
+                    stroke="#99f6e4"
+                    strokeWidth="1.5"
+                  />
+                  <polygon
+                    points="94,88 130,108 130,148 94,128"
+                    fill="#0e3a57"
+                    stroke="#38bdf8"
+                    strokeOpacity="0.5"
+                    strokeWidth="1.5"
+                  />
+                  <polygon
+                    points="166,88 130,108 130,148 166,128"
+                    fill="#134e6f"
+                    stroke="#2dd4bf"
+                    strokeOpacity="0.5"
+                    strokeWidth="1.5"
+                  />
+                </g>
+              </svg>
             </div>
           </div>
 
-          <div className="space-y-2 pt-4">
-            {HIGHLIGHTS.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  style={{ animationDelay: `${idx * 80}ms` }}
-                  className="animate-fade-in-up flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-teal-400/30 transition-all duration-200"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-300 flex items-center justify-center shrink-0">
-                    <Icon className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-white">{item.title}</p>
-                    <p className="text-[11px] text-slate-400 leading-snug">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex items-center justify-between text-[11px] font-mono text-teal-300/80 border-t border-white/10 pt-3">
+            <span>GOODSTRAIL</span>
+            <span>TRACE · VERIFY · DELIVER</span>
           </div>
         </div>
 
@@ -74,10 +107,9 @@ export function AuthShell({ title, subtitle, children }) {
               <BrandLogo size="lg" />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">{title}</h1>
-                <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+                {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
               </div>
             </div>
-
             {children}
           </div>
         </div>

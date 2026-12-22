@@ -8,6 +8,7 @@ import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
 import { AuthShell } from '../../components/auth/AuthShell';
+import { Select } from '../../components/ui/Select';
 
 const BUSINESS_TYPES = [
   'Retail & Wholesale Distribution',
@@ -48,11 +49,15 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { businessType: BUSINESS_TYPES[0] },
   });
+
+  const businessType = watch('businessType');
 
   const onSubmit = async (values) => {
     setServerError('');
@@ -68,7 +73,6 @@ export function RegisterPage() {
   return (
     <AuthShell
       title="Create your GoodsTrail workspace"
-      subtitle="Launch your multi-tenant supply chain hub"
     >
       {serverError && (
         <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm animate-fade-in-up">
@@ -94,16 +98,18 @@ export function RegisterPage() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
-            <select
-              {...register('businessType')}
-              className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+            <Select
+              aria-label="Business Type"
+              value={businessType}
+              onChange={(e) => setValue('businessType', e.target.value, { shouldValidate: true })}
+              className="!rounded-xl !bg-slate-50/60 !text-slate-900 !border-slate-200"
             >
               {BUSINESS_TYPES.map((bt) => (
                 <option key={bt} value={bt}>
                   {bt}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.businessType && (
               <p className="text-xs text-rose-600 mt-1">{errors.businessType.message}</p>
             )}
