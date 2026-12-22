@@ -85,6 +85,21 @@ const productSchema = new mongoose.Schema(
       ref: 'FileRecord',
       default: null,
     },
+    model3dUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    model3dProvider: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    model3dStatus: {
+      type: String,
+      enum: ['NONE', 'PROCESSING', 'READY', 'FAILED'],
+      default: 'NONE',
+    },
     trackBatches: {
       type: Boolean,
       default: true,
