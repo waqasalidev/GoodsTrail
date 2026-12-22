@@ -3,9 +3,7 @@ import { useDispatch } from 'react-redux';
 import { Plus } from 'lucide-react';
 import { api, getErrorMessage } from '../services/api';
 import { addToast } from '../store/uiSlice';
-import { DataTable } from '../components/ui/DataTable';
-import { Modal } from '../components/ui/Modal';
-import { Badge } from '../components/ui/Badge';
+import { DataTable, Modal, Badge, Select, Input, FormField, Button } from '../components/ui';
 
 export function TransfersPage() {
   const dispatch = useDispatch();
@@ -115,38 +113,58 @@ export function TransfersPage() {
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Request Stock Transfer">
         <form onSubmit={handleCreate} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Source Warehouse</label>
-              <select required value={form.sourceWarehouseId} onChange={(e) => setForm({ ...form, sourceWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Source Warehouse" required>
+              <Select
+                required
+                value={form.sourceWarehouseId}
+                onChange={(e) => setForm({ ...form, sourceWarehouseId: e.target.value })}
+              >
                 <option value="">Select source...</option>
-                {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name} ({w.code})</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Destination Warehouse</label>
-              <select required value={form.destinationWarehouseId} onChange={(e) => setForm({ ...form, destinationWarehouseId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
+                {warehouses.map((w) => (
+                  <option key={w._id} value={w._id}>{w.name} ({w.code})</option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="Destination Warehouse" required>
+              <Select
+                required
+                value={form.destinationWarehouseId}
+                onChange={(e) => setForm({ ...form, destinationWarehouseId: e.target.value })}
+              >
                 <option value="">Select destination...</option>
-                {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name} ({w.code})</option>)}
-              </select>
-            </div>
+                {warehouses.map((w) => (
+                  <option key={w._id} value={w._id}>{w.name} ({w.code})</option>
+                ))}
+              </Select>
+            </FormField>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product</label>
-              <select required value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Product" required>
+              <Select
+                required
+                value={form.productId}
+                onChange={(e) => setForm({ ...form, productId: e.target.value })}
+              >
                 <option value="">Select product...</option>
-                {products.map((p) => <option key={p._id} value={p._id}>{p.name} ({p.sku})</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Quantity</label>
-              <input type="number" min={1} required value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" />
-            </div>
+                {products.map((p) => (
+                  <option key={p._id} value={p._id}>{p.name} ({p.sku})</option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="Quantity" required>
+              <Input
+                type="number"
+                min={1}
+                required
+                value={form.quantity}
+                onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+              />
+            </FormField>
           </div>
           <div className="pt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" className="px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg">Create Transfer</button>
+            <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="accent">Create Transfer</Button>
           </div>
         </form>
       </Modal>
