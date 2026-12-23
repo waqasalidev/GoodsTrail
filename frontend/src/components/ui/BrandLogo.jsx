@@ -1,4 +1,7 @@
+import { useId } from 'react';
+
 export function BrandLogo({ size = 'md', showText = false, subtitle = '', light = true }) {
+  const gradId = useId();
   const dim =
     size === 'xl'
       ? 'w-12 h-12'
@@ -17,20 +20,20 @@ export function BrandLogo({ size = 'md', showText = false, subtitle = '', light 
       >
         <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
           <defs>
-            <linearGradient id="gtLogoGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+            <linearGradient id={gradId} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#2dd4bf" />
               <stop offset="100%" stopColor="#0d9488" />
             </linearGradient>
           </defs>
           <path
             d="M20 18L32 12L44 18V30L32 36L20 30V18Z"
-            stroke="url(#gtLogoGrad)"
+            stroke={`url(#${gradId})`}
             strokeWidth="3.4"
             strokeLinejoin="round"
           />
           <path
             d="M20 18L32 24L44 18M32 24V36"
-            stroke="url(#gtLogoGrad)"
+            stroke={`url(#${gradId})`}
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"

@@ -44,18 +44,22 @@ export function LoginPage() {
     }
   };
 
-  const showLoader = initialLoading || isSubmitting;
+  if (initialLoading) {
+    return (
+      <AuthSubmittingState
+        fullPage
+        heading="Welcome to GoodsTrail"
+        subheading="Supply Chain Intelligence · Preparing sign-in"
+      />
+    );
+  }
 
   return (
-    <AuthShell title={showLoader ? '' : 'Sign in to GoodsTrail'}>
-      {showLoader ? (
+    <AuthShell title={isSubmitting ? '' : 'Sign in to GoodsTrail'}>
+      {isSubmitting ? (
         <AuthSubmittingState
-          heading={isSubmitting ? 'Signing in to your workspace...' : 'Welcome to GoodsTrail'}
-          subheading={
-            isSubmitting
-              ? 'Verifying credentials & loading supply chain intelligence'
-              : 'Preparing secure sign-in...'
-          }
+          heading="Signing in to your workspace..."
+          subheading="Verifying credentials & loading supply chain intelligence"
         />
       ) : (
         <>

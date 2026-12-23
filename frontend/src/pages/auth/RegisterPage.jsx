@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -46,6 +46,12 @@ export function RegisterPage() {
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setInitialLoading(false), 750);
+    return () => clearTimeout(timer);
+  }, []);
 
   const {
     register,
@@ -70,6 +76,16 @@ export function RegisterPage() {
       setServerError(getErrorMessage(err));
     }
   };
+
+  if (initialLoading) {
+    return (
+      <AuthSubmittingState
+        fullPage
+        heading="Welcome to GoodsTrail"
+        subheading="Supply Chain Intelligence · Preparing workspace registration"
+      />
+    );
+  }
 
   return (
     <AuthShell

@@ -11,7 +11,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { api, getErrorMessage } from '../services/api';
-import { Select, Input } from '../components/ui';
+import { Select, Input, DatePicker } from '../components/ui';
 
 const REPORT_TABS = [
   { id: 'inventory', label: 'Inventory' },
@@ -162,8 +162,8 @@ export function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reports &amp; Analytics</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#10213F] dark:text-slate-100">Reports &amp; Analytics</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Real-time organization-scoped operational reports with CSV and PDF export.
           </p>
         </div>
@@ -267,20 +267,20 @@ export function ReportsPage() {
           </div>
           <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Start Date</label>
-            <Input
-              type="date"
+            <DatePicker
+              presets="manufacturing"
+              placeholder="Start date..."
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="dark:[color-scheme:dark]"
             />
           </div>
           <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">End Date</label>
-            <Input
-              type="date"
+            <DatePicker
+              presets="expiry"
+              placeholder="End date..."
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="dark:[color-scheme:dark]"
             />
           </div>
         </div>
@@ -303,12 +303,12 @@ export function ReportsPage() {
       {/* Loading Skeleton */}
       {isLoading ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 bg-slate-100 animate-pulse rounded-xl" />
+              <div key={i} className="h-24 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl" />
             ))}
           </div>
-          <div className="h-64 bg-slate-100 animate-pulse rounded-xl" />
+          <div className="h-64 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl" />
         </div>
       ) : (
         <>
