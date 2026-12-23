@@ -4,10 +4,11 @@ import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { api, getErrorMessage } from '../../services/api';
 import { setCredentials } from '../../store/authSlice';
 import { AuthShell } from '../../components/auth/AuthShell';
+import { AuthSubmittingState } from '../../components/auth/AuthSubmittingState';
 import { Select } from '../../components/ui/Select';
 
 const BUSINESS_TYPES = [
@@ -72,15 +73,22 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create your GoodsTrail workspace"
+      title={isSubmitting ? '' : 'Create your GoodsTrail workspace'}
     >
-      {serverError && (
-        <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm animate-fade-in-up">
-          {serverError}
-        </div>
-      )}
+      {isSubmitting ? (
+        <AuthSubmittingState
+          heading="Creating your GoodsTrail workspace..."
+          subheading="Setting up your organization, roles & supply chain engine"
+        />
+      ) : (
+        <>
+          {serverError && (
+            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm animate-fade-in-up">
+              {serverError}
+            </div>
+          )}
 
-      <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" className="space-y-3.5">
+          <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -195,17 +203,11 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`group relative overflow-hidden w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-teal-500 text-white text-sm font-semibold rounded-xl hover:from-teal-500 hover:to-teal-400 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] active:ring-4 active:ring-teal-500/25 shadow-sm hover:shadow-md disabled:opacity-80 transition-all duration-200 inline-flex items-center justify-center gap-2 ${
-            isSubmitting ? 'ring-4 ring-teal-500/25' : ''
-          }`}
+          className="group relative overflow-hidden w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-teal-500 text-white text-sm font-semibold rounded-xl hover:from-teal-500 hover:to-teal-400 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] active:ring-4 active:ring-teal-500/25 shadow-sm hover:shadow-md disabled:opacity-80 transition-all duration-200 inline-flex items-center justify-center gap-2"
         >
           <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-          <span className="relative">{isSubmitting ? 'Creating workspace...' : 'Create Organization'}</span>
-          {isSubmitting ? (
-            <Loader2 className="relative w-4 h-4 animate-spin" />
-          ) : (
-            <ArrowRight className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-          )}
+          <span className="relative">Create Organization</span>
+          <ArrowRight className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
         </button>
       </form>
 
@@ -215,6 +217,8 @@ export function RegisterPage() {
           Sign in
         </Link>
       </p>
+        </>
+      )}
     </AuthShell>
   );
 }
