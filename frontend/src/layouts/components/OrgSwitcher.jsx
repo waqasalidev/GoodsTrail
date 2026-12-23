@@ -62,10 +62,10 @@ export function OrgSwitcher() {
         trigger={
           <button
             type="button"
-            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 max-w-full"
           >
             <Building2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-            <span className="max-w-[88px] sm:max-w-[150px] truncate">{user?.organization?.name || 'Organization'}</span>
+            <span className="max-w-[92px] sm:max-w-[150px] truncate">{user?.organization?.name || 'Organization'}</span>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           </button>
         }

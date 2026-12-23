@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -20,6 +20,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setInitialLoading(false), 650);
+    return () => clearTimeout(timer);
+  }, []);
 
   const {
     register,
@@ -38,12 +44,18 @@ export function LoginPage() {
     }
   };
 
+  const showLoader = initialLoading || isSubmitting;
+
   return (
-    <AuthShell title={isSubmitting ? '' : 'Sign in to GoodsTrail'}>
-      {isSubmitting ? (
+    <AuthShell title={showLoader ? '' : 'Sign in to GoodsTrail'}>
+      {showLoader ? (
         <AuthSubmittingState
-          heading="Signing in to your workspace..."
-          subheading="Verifying credentials & loading supply chain intelligence"
+          heading={isSubmitting ? 'Signing in to your workspace...' : 'Welcome to GoodsTrail'}
+          subheading={
+            isSubmitting
+              ? 'Verifying credentials & loading supply chain intelligence'
+              : 'Preparing secure sign-in...'
+          }
         />
       ) : (
         <>

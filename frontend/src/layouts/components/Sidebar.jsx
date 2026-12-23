@@ -92,15 +92,17 @@ function SidebarContent({ collapsed, user, onLogout, onNavigate }) {
         }`}
       >
         {collapsed ? (
-          <button
-            type="button"
-            onClick={() => dispatch(toggleSidebar())}
-            className="hidden lg:inline-flex items-center justify-center p-1.5 rounded-xl hover:bg-white/10 transition-colors"
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            <BrandLogo size="sm" />
-          </button>
+          <div className="flex flex-col items-center gap-1">
+            <button
+              type="button"
+              onClick={() => dispatch(toggleSidebar())}
+              className="hidden lg:inline-flex items-center justify-center p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          </div>
         ) : (
           <div className="flex items-center gap-2 min-w-0 flex-1 pr-1">
             <BrandLogo

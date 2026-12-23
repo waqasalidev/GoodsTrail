@@ -2,12 +2,12 @@ import { BrandLogo } from '../ui/BrandLogo';
 
 export function AuthShell({ title, subtitle, children }) {
   return (
-    <div className="min-h-[100dvh] bg-navy-950 relative overflow-x-hidden flex items-center justify-center p-2.5 sm:p-4">
+    <div className="h-[100dvh] overflow-hidden overscroll-none bg-navy-950 relative flex items-center justify-center p-2.5 sm:p-4">
       {/* Ambient animated background glows */}
       <div className="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-teal-500/15 blur-3xl animate-pulse-glow" />
       <div className="pointer-events-none absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-teal-600/15 blur-3xl animate-float-slow" />
 
-      <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-navy-900/60 backdrop-blur-xl">
+      <div className="relative z-10 w-full max-w-4xl max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-2rem)] grid grid-cols-1 lg:grid-cols-12 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-navy-900/60 backdrop-blur-xl">
         {/* Left Visual Animation Showcase (Desktop) */}
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-6 xl:p-7 bg-gradient-to-br from-navy-900 via-navy-950 to-navy-900 text-white border-r border-white/10 relative overflow-hidden">
           <BrandLogo size="lg" showText subtitle="Supply Chain Intelligence" light />
@@ -101,15 +101,17 @@ export function AuthShell({ title, subtitle, children }) {
         </div>
 
         {/* Right Form Card */}
-        <div className="lg:col-span-7 bg-white p-4 sm:p-7 flex flex-col justify-center animate-scale-in">
+        <div className="lg:col-span-7 bg-white p-4 sm:p-7 flex flex-col justify-center overflow-y-auto animate-scale-in">
           <div className="w-full max-w-md mx-auto">
-            <div className="flex items-center gap-3 mb-3.5 sm:mb-4">
-              <BrandLogo size="lg" />
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">{title}</h1>
-                {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+            {title && (
+              <div className="flex items-center gap-3 mb-3.5 sm:mb-4">
+                <BrandLogo size="lg" />
+                <div className="min-w-0">
+                  <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">{title}</h1>
+                  {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+                </div>
               </div>
-            </div>
+            )}
             {children}
           </div>
         </div>

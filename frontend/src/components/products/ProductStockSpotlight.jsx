@@ -129,7 +129,7 @@ export function ProductStockSpotlight({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
             <Link
               to="/warehouses"
               className="group relative rounded-[20px] overflow-hidden bg-[#102c42] min-h-[156px] flex flex-col justify-end p-4 border border-white/10 hover:border-sky-300/40 transition-all"

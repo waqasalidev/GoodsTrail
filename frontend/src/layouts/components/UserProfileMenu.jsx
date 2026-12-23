@@ -6,7 +6,7 @@ export function UserProfileMenu({ user, onLogout }) {
   return (
     <Dropdown
       trigger={
-        <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-slate-700 hover:opacity-80">
+        <div className="flex items-center gap-2 pl-1.5 sm:pl-3 border-l border-slate-200 dark:border-slate-700 hover:opacity-80">
           <div className="w-8 h-8 rounded-full bg-navy-900 dark:bg-teal-600 text-white text-xs font-semibold flex items-center justify-center">
             {user?.name?.charAt(0)?.toUpperCase() || 'U'}
           </div>
