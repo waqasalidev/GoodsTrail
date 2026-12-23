@@ -9,7 +9,7 @@ import {
   Warehouse,
   Layers,
   Barcode,
-  Sparkles,
+  PackageCheck,
   ArrowUpRight,
 } from 'lucide-react';
 import { formatCurrency, resolveProductImage } from '../../utils/formatters';
@@ -103,7 +103,7 @@ export function ProductStockSpotlight({
                 </h2>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#1b4361] shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                <PackageCheck className="w-3.5 h-3.5 text-teal-600" />
                 {products.length} Active SKUs
               </span>
             </div>

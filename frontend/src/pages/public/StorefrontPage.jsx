@@ -11,7 +11,6 @@ import {
   ArrowRight,
   SlidersHorizontal,
   ShieldCheck,
-  Sparkles,
   CheckCircle2,
 } from 'lucide-react';
 import { formatCurrency, resolveImageUrl, resolveProductImage } from '../../utils/formatters';
@@ -292,7 +291,7 @@ export function StorefrontPage() {
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#079FAD]/20 border border-[#16B8B0]/30 text-[#5eead4] text-[11px] font-semibold uppercase tracking-wider">
-                <Sparkles className="w-3 h-3" />
+                <Store className="w-3 h-3" />
                 {store?.name}
               </span>
               {store?.industry && (
